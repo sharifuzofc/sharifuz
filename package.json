@@ -2,8 +2,9 @@
   "name": "sharifuzofc-portfolio",
   "private": true,
   "version": "1.0.0",
+  "license": "UNLICENSED",
   "type": "module",
-  "author": "Sharifuz Zaman <sharifuzofc@gmail.com> (https://azantor.xyz/)",
+  "author": "Sharifuz Zaman <sharifuzofc@gmail.com> (https://sharifuzofc.github.io/)",
   "homepage": "https://sharifuzofc.github.io/",
   "repository": {
     "type": "git",
@@ -19,7 +20,8 @@
     "lint": "eslint assets/js src --ext .js",
     "format": "prettier --write \"**/*.{html,css,js,json,md}\"",
     "audit": "node scripts/audit.mjs",
-    "cases": "node scripts/generate-cases.mjs"
+    "cases": "node scripts/generate-cases.mjs",
+    "vercel-build": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
