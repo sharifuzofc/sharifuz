@@ -1,6 +1,6 @@
 /**
- * Generates all case-study HTML pages under /work/.
- * Run: node scripts/generate-cases.mjs
+ * Generates all case-study HTML pages under /work/ and public/sitemap.xml.
+ * Run: node scripts/generate-cases.mjs  (also runs before `npm run build`)
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -9,6 +9,10 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const OUT = resolve(ROOT, "work");
+const PUBLIC = resolve(ROOT, "public");
+const SITE = "https://sharifuzofc.github.io";
+/** Fallback when a case has no project raster (SVG art). Prefer shipping og-cover.jpg at 1200×630. */
+const FALLBACK_OG = `${SITE}/assets/profile-large.jpg`;
 
 const ACCENT = {
   web: { badge: "Web App", class: "badge-web", accent: "cyan", css: "web" },
@@ -448,6 +452,53 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+/** Clamp copy to a target band without cutting mid-word when possible. */
+function clampText(text, min, max) {
+  let t = String(text).replace(/\s+/g, " ").trim();
+  if (t.length > max) {
+    const cut = t.slice(0, max - 1);
+    const sp = cut.lastIndexOf(" ");
+    t = `${(sp > min * 0.6 ? cut.slice(0, sp) : cut).trim()}…`;
+  }
+  if (t.length < min) {
+    t = `${t}${t.endsWith(".") ? "" : "."} Hire Sharifuz Zaman in Dhaka.`;
+    if (t.length > max) t = clampText(t, 1, max);
+  }
+  return t;
+}
+
+/** Unique ~50–60 char title — primary keyword first. */
+function seoTitle(c) {
+  const candidates = [
+    `${c.short} ${c.type} Case Study | Sharifuz Zaman`,
+    `${c.short} ${c.type} — Sharifuz Zaman`,
+    `${c.short} Case Study — Sharifuz Zaman`,
+  ];
+  for (const t of candidates) {
+    if (t.length >= 45 && t.length <= 60) return t;
+  }
+  return clampText(candidates[0], 45, 60).replace(/…$/, "");
+}
+
+/** Unique ~140–160 char meta description from case content. */
+function seoDescription(c) {
+  const briefOk = c.brief && !c.brief.startsWith("<!--");
+  const lead = briefOk
+    ? c.brief
+    : `${c.outcome}. ${c.role} work covering ${c.tools.slice(0, 3).join(", ")}`;
+  const raw = `${lead} Case study by Sharifuz Zaman — web, SQA, design & video from Dhaka.`;
+  return clampText(raw, 140, 160);
+}
+
+function ogImageFor(c) {
+  if (c.image) return `${SITE}${c.image}`;
+  return FALLBACK_OG;
+}
+
+function datePublished(c) {
+  return `${c.year}-06-01`;
+}
+
 function draftAttr(c) {
   return c.draft ? ' data-draft="true"' : "";
 }
@@ -518,7 +569,7 @@ function pulseSvg() {
 function caseArt(c) {
   if (c.useSvg === "pulse") return pulseSvg();
   if (c.useSvg === "finance" || c.useSvg === true) return financeSvg();
-  return `<img src="${esc(c.image)}" alt="${esc(c.title)}" width="1200" height="750" decoding="async" />`;
+  return `<img src="${esc(c.image)}" alt="${esc(c.title)} project preview" width="1200" height="750" loading="lazy" decoding="async" />`;
 }
 
 function proofBlock(c) {
@@ -768,8 +819,12 @@ function footerHtml() {
 
 function renderCase(c, next) {
   const meta = ACCENT[c.cat];
-  const url = `https://sharifuzofc.github.io/work/${c.slug}.html`;
+  const url = `${SITE}/work/${c.slug}.html`;
   const art = caseArt(c);
+  const title = seoTitle(c);
+  const description = seoDescription(c);
+  const ogImage = ogImageFor(c);
+  const published = datePublished(c);
 
   const briefBody = c.brief.startsWith("<!--")
     ? `${c.brief}\n          <p class="cs-draft-copy"${draftAttr(c)}>Product needed a clear, shippable outcome — scoped tightly, executed end-to-end, and validated before handoff.</p>`
@@ -780,28 +835,62 @@ function renderCase(c, next) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${esc(c.title)} | Sharifuz Zaman</title>
-  <meta name="description" content="${esc(c.outcome)} — case study by Sharifuz Zaman." />
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}" />
+  <meta name="author" content="Sharifuz Zaman" />
   <link rel="canonical" href="${url}" />
-  <meta property="og:title" content="${esc(c.title)} | Sharifuz Zaman" />
-  <meta property="og:description" content="${esc(c.outcome)}" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(description)}" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="${url}" />
-  <meta property="og:image" content="https://sharifuzofc.github.io/assets/images/logo.svg" />
+  <meta property="og:site_name" content="Sharifuz Zaman" />
+  <meta property="og:image" content="${esc(ogImage)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="${url}" />
+  <meta name="twitter:title" content="${esc(title)}" />
+  <meta name="twitter:description" content="${esc(description)}" />
+  <meta name="twitter:image" content="${esc(ogImage)}" />
   <link rel="shortcut icon" href="/assets/images/logo.ico" type="image/x-icon" />
   <link rel="apple-touch-icon" href="/assets/images/logo.svg" />
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" />
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Work", "item": "https://sharifuzofc.github.io/#work" },
-      { "@type": "ListItem", "position": 2, "name": "${esc(c.short)}", "item": "${url}" }
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": "${url}#work",
+        "name": "${esc(c.title)}",
+        "headline": "${esc(title)}",
+        "description": "${esc(description)}",
+        "url": "${url}",
+        "image": "${esc(ogImage)}",
+        "datePublished": "${published}",
+        "inLanguage": "en",
+        "author": {
+          "@type": "Person",
+          "@id": "${SITE}/#person",
+          "name": "Sharifuz Zaman",
+          "url": "${SITE}/",
+          "jobTitle": ["Web App Developer", "SQA Engineer", "Graphics Designer", "Video Editor"]
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "${url}#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "${SITE}/" },
+          { "@type": "ListItem", "position": 2, "name": "Work", "item": "${SITE}/#work" },
+          { "@type": "ListItem", "position": 3, "name": "${esc(c.short)}", "item": "${url}" }
+        ]
+      }
     ]
   }
   </script>
@@ -890,14 +979,14 @@ function renderCase(c, next) {
           <p class="cs-next-title">${esc(next.title)}</p>
         </div>
         <div class="cs-next-actions">
-          <a class="cs-next-link" href="/work/${next.slug}.html">View case →</a>
-          <a class="cs-all-link mono" href="/#work">← All work</a>
+          <a class="cs-next-link" href="/work/${next.slug}.html">View ${esc(next.short)} case study <span aria-hidden="true">→</span></a>
+          <a class="cs-all-link mono" href="/#work">← Back to selected work</a>
         </div>
       </aside>
 
       <p class="cs-cta-slim">
         Want results like this?
-        <a href="/#contact">Start a project <span aria-hidden="true">→</span></a>
+        <a href="/#contact">Contact Sharifuz to start a project <span aria-hidden="true">→</span></a>
       </p>
     </div>
   </main>
@@ -908,6 +997,36 @@ function renderCase(c, next) {
 `;
 }
 
+function writeSitemap() {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: `${SITE}/`, priority: "1.0" },
+    ...CASES.map((c) => ({
+      loc: `${SITE}/work/${c.slug}.html`,
+      priority: "0.8",
+    })),
+  ];
+  const body = urls
+    .map(
+      (u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`
+    )
+    .join("\n");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</urlset>
+`;
+  mkdirSync(PUBLIC, { recursive: true });
+  const path = resolve(PUBLIC, "sitemap.xml");
+  writeFileSync(path, xml, "utf8");
+  console.log("wrote", path);
+}
+
 mkdirSync(OUT, { recursive: true });
 CASES.forEach((c, i) => {
   const next = CASES[(i + 1) % CASES.length];
@@ -916,5 +1035,6 @@ CASES.forEach((c, i) => {
   writeFileSync(path, html, "utf8");
   console.log("wrote", path);
 });
+writeSitemap();
 
-console.log(`\nGenerated ${CASES.length} case pages.`);
+console.log(`\nGenerated ${CASES.length} case pages + sitemap.`);

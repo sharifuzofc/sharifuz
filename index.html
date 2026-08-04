@@ -4,34 +4,57 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="YX6t-_fqW6P0uBzF7qk8kandtDpxl9VAuAgq4Vjpoew" />
-  <title>Sharifuz Zaman | Web-App Developer, SQA Engineer &amp; Designer</title>
-  <meta name="description" content="Sharifuz Zaman — web-app developer, SQA engineer, graphics designer and video editor from Dhaka, Bangladesh. AZAdemy Studio." />
+  <title>Sharifuz Zaman — Web App Developer &amp; SQA Engineer | Dhaka</title>
+  <meta name="description" content="Hire Sharifuz Zaman for web apps, SQA, graphics, and video — one accountable pipeline from Dhaka to worldwide clients. Build, test, design, and ship." />
+  <meta name="author" content="Sharifuz Zaman" />
   <link rel="canonical" href="https://sharifuzofc.github.io/" />
-  <meta property="og:title" content="Sharifuz Zaman | Web-App Developer, SQA Engineer &amp; Designer" />
-  <meta property="og:description" content="Web-app developer, SQA engineer, graphics designer and video editor from Dhaka, Bangladesh. One pipeline: build → test → design → edit." />
+  <meta property="og:title" content="Sharifuz Zaman — Web App Developer &amp; SQA Engineer | Dhaka" />
+  <meta property="og:description" content="Hire Sharifuz Zaman for web apps, SQA, graphics, and video — one accountable pipeline from Dhaka to worldwide clients. Build, test, design, and ship." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sharifuzofc.github.io/" />
-  <meta property="og:image" content="https://sharifuzofc.github.io/assets/images/logo.svg" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Sharifuz Zaman | Web-App Developer, SQA Engineer &amp; Designer" />
-  <meta name="twitter:description" content="Web-app developer, SQA engineer, graphics designer and video editor from Dhaka, Bangladesh." />
+  <meta property="og:site_name" content="Sharifuz Zaman" />
+  <meta property="og:image" content="https://sharifuzofc.github.io/assets/profile-large.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://sharifuzofc.github.io/" />
+  <meta name="twitter:title" content="Sharifuz Zaman — Web App Developer &amp; SQA Engineer | Dhaka" />
+  <meta name="twitter:description" content="Hire Sharifuz Zaman for web apps, SQA, graphics, and video — one accountable pipeline from Dhaka to worldwide clients. Build, test, design, and ship." />
+  <meta name="twitter:image" content="https://sharifuzofc.github.io/assets/profile-large.jpg" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Sharifuz Zaman",
-    "url": "https://sharifuzofc.github.io/",
-    "email": "sharifuzofc@gmail.com",
-    "telephone": "+8801919729159",
-    "jobTitle": ["Web-App Developer", "SQA Engineer", "Graphics Designer", "Video Editor"],
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Dhaka",
-      "addressCountry": "BD"
-    },
-    "sameAs": [
-      "https://www.linkedin.com/in/sharifuzofc/",
-      "https://github.com/sharifuzofc"
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://sharifuzofc.github.io/#person",
+        "name": "Sharifuz Zaman",
+        "url": "https://sharifuzofc.github.io/",
+        "image": "https://sharifuzofc.github.io/assets/profile-large.jpg",
+        "description": "Web app developer, SQA engineer, graphics designer, and video editor based in Dhaka, Bangladesh — working with clients worldwide.",
+        "email": "sharifuzofc@gmail.com",
+        "telephone": "+8801919729159",
+        "jobTitle": ["Web App Developer", "SQA Engineer", "Graphics Designer", "Video Editor"],
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Dhaka",
+          "addressCountry": "BD"
+        },
+        "sameAs": [
+          "https://github.com/sharifuzofc",
+          "https://www.linkedin.com/in/sharifuzofc/",
+          "https://azantor.xyz/"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://sharifuzofc.github.io/#website",
+        "url": "https://sharifuzofc.github.io/",
+        "name": "Sharifuz Zaman",
+        "description": "Portfolio of Sharifuz Zaman — web apps, SQA, design, and video editing.",
+        "publisher": { "@id": "https://sharifuzofc.github.io/#person" },
+        "inLanguage": "en"
+      }
     ]
   }
   </script>
@@ -51,77 +74,15 @@
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" />
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <!-- Intro: if seen → NEVER insert #intro. Else insert solid shell before paint. -->
-  <style>
-    html.awaiting-intro, html.awaiting-intro body { overflow: hidden !important; }
-  </style>
-  <!-- Failsafe OUTSIDE the loader module — unlocks even if every external script 404s -->
-  <script>
-    (function () {
-      var FAILSAFE_MS = 3500;
-      window.__introFailsafe = setTimeout(function () {
-        var root = document.documentElement;
-        var intro = document.getElementById("intro");
-        if (intro && intro.parentNode) intro.parentNode.removeChild(intro);
-        root.classList.add("intro-done");
-        root.classList.remove("awaiting-intro");
-        try {
-          document.body.style.overflow = "";
-          root.style.overflow = "";
-        } catch (e) {}
-        try {
-          sessionStorage.setItem("introSeen", "1");
-        } catch (e) {}
-      }, FAILSAFE_MS);
-    })();
-  </script>
+  <link rel="stylesheet" href="/css/intro-critical.css" />
+  <!-- Failsafe + intro shell — external classic scripts (CSP-safe, no inline) -->
+  <script src="/js/intro-boot.js"></script>
 </head>
 
 <body>
-  <script>
-    (function () {
-      try {
-        if (sessionStorage.getItem("introSeen")) {
-          document.documentElement.classList.add("intro-skip", "intro-done");
-          return; /* NEVER insert #intro */
-        }
-      } catch (e) {
-        document.documentElement.classList.add("intro-skip", "intro-done");
-        return;
-      }
-      document.documentElement.classList.add("awaiting-intro");
-      var intro = document.createElement("div");
-      intro.id = "intro";
-      intro.setAttribute("role", "status");
-      intro.setAttribute("aria-live", "polite");
-      intro.setAttribute("aria-label", "Loading portfolio");
-      /* Solid paint only — no backdrop-filter (haze source) */
-      intro.style.cssText =
-        "position:fixed;inset:0;z-index:9999;background:#070b14;" +
-        "display:flex;align-items:center;justify-content:center;" +
-        "padding:1.25rem;color:#e8eefb;opacity:1";
-      intro.innerHTML =
-        '<div class="boot-intro__panel">' +
-          '<div class="boot-intro__window">' +
-            '<div class="boot-intro__chrome" aria-hidden="true">' +
-              '<span class="boot-intro__traffic">' +
-                '<i class="boot-intro__dot boot-intro__dot--red"></i>' +
-                '<i class="boot-intro__dot boot-intro__dot--yellow"></i>' +
-                '<i class="boot-intro__dot boot-intro__dot--green"></i>' +
-              "</span>" +
-              '<span class="boot-intro__chrome-title">sharifuz.dev — compile</span>' +
-            "</div>" +
-            '<div class="boot-intro__scroll"><div class="boot-intro__term" data-boot-term></div></div>' +
-          "</div>" +
-          '<div class="boot-intro__bar-wrap"><div class="boot-intro__bar" data-boot-bar></div></div>' +
-          '<div class="boot-intro__pct" data-boot-pct>0%</div>' +
-        "</div>";
-      document.body.appendChild(intro);
-    })();
-  </script>
-
   <!-- Liquid Glass edge refraction (optional; CSS omits filter for 60fps — SVG kept for HIG parity) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%">
@@ -241,9 +202,10 @@
             <span class="hero-photo-ring" aria-hidden="true"></span>
             <img
               src="/assets/profile-large.jpg"
-              alt="Sharifuz Zaman"
+              alt="Sharifuz Zaman, web app developer and SQA engineer based in Dhaka"
               width="220"
               height="220"
+              loading="eager"
               decoding="async"
               fetchpriority="high"
             />
@@ -784,7 +746,7 @@
               <li>Tailwind</li>
               <li>REST API</li>
             </ul>
-            <a class="flagship-cta liquid-glass liquid-glass--cyan" href="/work/finance.html">View case study <span aria-hidden="true">→</span></a>
+            <a class="flagship-cta liquid-glass liquid-glass--cyan" href="/work/finance.html">View Finance fintech case study <span aria-hidden="true">→</span></a>
           </div>
         </article>
       </div>
@@ -839,7 +801,7 @@
                   <li>Chart.js</li>
                   <li>REST API</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -881,7 +843,7 @@
                   <li>JavaScript</li>
                   <li>REST API</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -918,7 +880,7 @@
                   <li>Illustrator</li>
                   <li>Figma</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -956,7 +918,7 @@
                   <li>Selenium</li>
                   <li>JIRA</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -994,7 +956,7 @@
                   <li>Illustrator</li>
                   <li>Brand</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1032,7 +994,7 @@
                   <li>After Effects</li>
                   <li>Photoshop</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1075,7 +1037,7 @@
                   <li>CSS3</li>
                   <li>SEO</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1115,7 +1077,7 @@
                   <li>JMeter</li>
                   <li>TestRail</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1153,7 +1115,7 @@
                   <li>CSS3</li>
                   <li>Performance</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1191,7 +1153,7 @@
                   <li>TestRail</li>
                   <li>JIRA</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1234,7 +1196,7 @@
                   <li>Figma</li>
                   <li>Illustrator</li>
                 </ul>
-                <span class="show-proj">View case →</span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>

@@ -2,15 +2,18 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  // User site: https://sharifuzofc.github.io/ (not a /repo-name/ project site)
+  // User site: https://sharifuzofc.github.io/ (domain root — not a /repo-name/ project site)
   base: "/",
   root: ".",
   publicDir: "public",
   build: {
+    // Must match .github/workflows/deploy-pages.yml artifact path
     outDir: "dist",
+    emptyOutDir: true,
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
+        notFound: resolve(__dirname, "404.html"),
         finance: resolve(__dirname, "work/finance.html"),
         pulse: resolve(__dirname, "work/pulse.html"),
         orizon: resolve(__dirname, "work/orizon.html"),
@@ -23,7 +26,6 @@ export default defineConfig({
         arrival: resolve(__dirname, "work/arrival.html"),
         shoplane: resolve(__dirname, "work/shoplane.html"),
         lumen: resolve(__dirname, "work/lumen.html"),
-        notFound: resolve(__dirname, "404.html"),
       },
     },
   },

@@ -3,9 +3,18 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "author": "Sharifuz Zaman <sharifuzofc@gmail.com> (https://azantor.xyz/)",
+  "homepage": "https://sharifuzofc.github.io/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sharifuzofc/sharifuzofc.github.io.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sharifuzofc/sharifuzofc.github.io/issues"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/generate-cases.mjs && vite build",
     "preview": "vite preview",
     "lint": "eslint assets/js src --ext .js",
     "format": "prettier --write \"**/*.{html,css,js,json,md}\"",

@@ -40,7 +40,17 @@
     if (node.parentNode) node.remove();
   };
 
+  /*
+   * Production race (Vite moves <script type="module"> into <head>):
+   * intro-boot.js may still be waiting for DOMContentLoaded to append #intro.
+   * Modules run before that event — so wait instead of finishing early.
+   */
   let intro = document.getElementById("intro");
+  if (!intro && document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initBootIntro, { once: true });
+    return;
+  }
+
   if (!intro || root.classList.contains("intro-skip")) {
     if (intro) forceRemoveIntro(intro);
     finishPage();
