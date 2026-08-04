@@ -1,11 +1,17 @@
 /* 404 page — externalized for CSP (no inline <style>) */
 
 .nf-wrap {
-  min-height: 100vh;
+  min-height: 100vh; /* fallback */
+  min-height: 100svh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   text-align: center;
-  padding: 2rem;
+  padding:
+    max(2rem, env(safe-area-inset-top, 0px))
+    max(2rem, env(safe-area-inset-right, 0px))
+    max(2rem, env(safe-area-inset-bottom, 0px))
+    max(2rem, env(safe-area-inset-left, 0px));
 }
 
 .nf-code {

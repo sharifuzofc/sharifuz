@@ -16,6 +16,8 @@ export default defineConfig({
     // Published to sharifuzofc/sharifuzofc.github.io via .github/workflows/deploy-pages.yml
     outDir: "dist",
     emptyOutDir: true,
+    // One render-blocking CSS file — avoids FOUC from late-loaded CSS chunks
+    cssCodeSplit: false,
     // Never ship sourcemaps to the public Pages repo (would expose original source)
     sourcemap: false,
     minify: "esbuild",

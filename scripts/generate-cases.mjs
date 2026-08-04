@@ -931,7 +931,7 @@ function renderCase(c, next, prev) {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 ${securityMetaHtml()}
   <title>${esc(seo.title)}</title>
   <meta name="description" content="${esc(seo.description)}" />
@@ -955,8 +955,10 @@ ${securityMetaHtml()}
   <meta name="twitter:image" content="${esc(ogImage)}" />
   <meta name="twitter:image:alt" content="${esc(seo.ogAlt)}" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="shortcut icon" href="/assets/images/logo.ico" type="image/x-icon" />
-  <link rel="apple-touch-icon" href="/assets/images/logo.svg" />
+  <link rel="icon" href="/assets/images/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png" />
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

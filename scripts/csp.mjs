@@ -13,8 +13,8 @@ export const CSP_CONTENT = [
   "style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com",
   "font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com",
-  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://formspree.io",
-  "form-action 'self' https://formspree.io mailto:",
+  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://api.web3forms.com https://formspree.io",
+  "form-action 'self' https://api.web3forms.com https://formspree.io mailto:",
   "upgrade-insecure-requests",
 ].join("; ");
 

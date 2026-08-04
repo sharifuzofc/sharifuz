@@ -1,0 +1,152 @@
+/* ============================================================
+   Cross-platform responsive foundations (vanilla — no Tailwind).
+   Visual language unchanged; robustness only.
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+video,
+svg,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+img {
+  display: block;
+}
+
+/* Long tokens (emails, URLs, mono) must not blow the layout */
+p,
+li,
+td,
+th,
+.mono,
+a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+.hero-name,
+.sec-title {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Safe-area utilities (equivalent of Tailwind pt-safe / pb-safe) */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.py-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.inset-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+/* Flex/grid children that truncate must shrink */
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Tap targets */
+button,
+a.btn-primary,
+a.btn-secondary,
+.nav-hire,
+.nav-dots,
+.contact-submit,
+.contact-type-pill,
+.filter-track .f-btn {
+  min-height: 44px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Hover-only polish lives in component CSS; this gate is documented here */
+}
+
+/* iOS: fixed backgrounds cause jank — scroll on coarse pointers */
+@media (hover: none), (max-width: 899px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+/* Short landscape phones — keep hero usable */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero {
+    min-height: auto;
+    padding-block: calc(var(--nav-h) + 0.35rem) 1.25rem;
+  }
+  .hero-photo {
+    width: min(88px, 22vw);
+    height: min(88px, 22vw);
+  }
+  .hero-stats {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.85);
+  outline-offset: 3px;
+}

@@ -1,13 +1,12 @@
 /**
  * Pre-paint intro shell + failsafe unlock.
  * Classic script in /public so it ships to dist unchanged (CSP-safe, no inline).
- * Static markup only — no untrusted data.
  *
  * Mounts #intro immediately (html or body) so Vite's head-hoisted module can
  * find it before DOMContentLoaded — avoids a stuck empty compile screen.
  */
 (function introFailsafe() {
-  var FAILSAFE_MS = 3500;
+  var FAILSAFE_MS = 4500;
   window.__introFailsafe = setTimeout(function () {
     var root = document.documentElement;
     var intro = document.getElementById("intro");
@@ -22,6 +21,7 @@
     }
     try {
       sessionStorage.setItem("introSeen", "1");
+      sessionStorage.setItem("introPlayed", "true");
     } catch (e) {
       /* ignore */
     }
@@ -30,13 +30,25 @@
 
 (function introShell() {
   try {
-    if (sessionStorage.getItem("introSeen")) {
+    if (
+      sessionStorage.getItem("introSeen") ||
+      sessionStorage.getItem("introPlayed")
+    ) {
       document.documentElement.classList.add("intro-skip", "intro-done");
       return;
     }
   } catch (e) {
     document.documentElement.classList.add("intro-skip", "intro-done");
     return;
+  }
+
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("intro-skip", "intro-done");
+      return;
+    }
+  } catch (e) {
+    /* ignore */
   }
 
   document.documentElement.classList.add("awaiting-intro");
@@ -99,9 +111,25 @@
   panel.appendChild(pct);
   intro.appendChild(panel);
 
-  /* Prefer body; fall back to <html> so getElementById works before </body> exists */
+  var skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "boot-intro__skip";
+  skip.setAttribute("data-boot-skip", "");
+  skip.setAttribute("aria-label", "Skip intro animation");
+  skip.textContent = "Skip →";
+  skip.hidden = true;
+  intro.appendChild(skip);
+
   var mount = document.body || document.documentElement;
   mount.appendChild(intro);
+
+  /* Static FOUC shield can go — animated #intro now owns the first paint */
+  if (typeof window.__dismissBootScreen === "function") {
+    window.__dismissBootScreen(true);
+  } else {
+    var boot = document.getElementById("boot-screen");
+    if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+  }
 
   if (!document.body) {
     document.addEventListener(

@@ -1,4 +1,6 @@
+/* CSS first — Vite emits these as (ideally single) render-blocking stylesheet(s) */
 import "./styles/tokens.css";
+import "../assets/css/responsive-foundations.css";
 import "../assets/css/style.css";
 import "../assets/css/liquid-glass.css";
 import "../assets/css/boot-intro.css";
@@ -24,3 +26,12 @@ import "../assets/js/srf-mark.js";
 import "../assets/js/scroll-xp.js";
 import "../assets/js/cursor.js";
 import "../assets/js/bubble-strip.js";
+
+/* Module CSS applied — reveal page chrome; dismiss static FOUC shield */
+document.documentElement.classList.add("assets-ready");
+if (typeof window.__dismissBootScreen === "function") {
+  const introActive =
+    !!document.getElementById("intro") &&
+    !document.documentElement.classList.contains("intro-skip");
+  window.__dismissBootScreen(introActive);
+}

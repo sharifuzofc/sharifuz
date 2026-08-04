@@ -36,6 +36,9 @@ jobs:
         run: node scripts/generate-cases.mjs
 
       - name: Build
+        env:
+          # Repo Settings → Secrets → Actions → VITE_WEB3FORMS_KEY
+          VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}
         run: npm run build
 
       - name: Ensure .nojekyll

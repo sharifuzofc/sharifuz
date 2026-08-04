@@ -1,4 +1,5 @@
 import "./styles/tokens.css";
+import "../assets/css/responsive-foundations.css";
 import "../assets/css/nav-mobile.css";
 import "../assets/css/style.css";
 import "../assets/css/liquid-glass.css";
@@ -99,6 +100,19 @@ document.documentElement.classList.add("intro-done", "intro-skip");
       if (e.key === "Escape") {
         e.preventDefault();
         setOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     });
     matchMedia("(min-width: 900px)").addEventListener?.("change", (e) => {

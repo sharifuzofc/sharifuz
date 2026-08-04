@@ -1,16 +1,25 @@
 /* ============================================================
-   Boot intro — solid #070b14 shell. NEVER use backdrop-filter.
+   Boot intro — solid #0a0e1a shell. NEVER use backdrop-filter.
    ============================================================ */
 
 #intro {
   position: fixed;
   inset: 0;
   z-index: 9999;
+  width: 100%;
+  width: 100dvw;
+  height: 100%;
+  height: 100vh; /* fallback */
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem;
-  background: #070b14;
+  padding:
+    max(1.25rem, env(safe-area-inset-top, 0px))
+    max(1.25rem, env(safe-area-inset-right, 0px))
+    max(1.25rem, env(safe-area-inset-bottom, 0px))
+    max(1.25rem, env(safe-area-inset-left, 0px));
+  background: #0a0e1a;
   color: #e8eefb;
   opacity: 1;
   transform: translate3d(0, 0, 0);
@@ -24,11 +33,11 @@
   will-change: opacity, transform;
 }
 
-/* Exit: wipe up + fade */
+/* Exit: wipe up + fade (panel scales up slightly via JS) */
 #intro.intro-done,
 #intro.intro-wipe {
   opacity: 0;
-  transform: translate3d(0, -12%, 0);
+  transform: translate3d(0, -10%, 0);
   pointer-events: none;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -37,7 +46,7 @@
 
 #intro.intro-done .boot-intro__panel,
 #intro.intro-wipe .boot-intro__panel {
-  transform: scale(0.98);
+  transform: scale(1.02);
   opacity: 0;
   transition:
     transform 200ms cubic-bezier(0.65, 0, 0.35, 1),
@@ -54,6 +63,7 @@
 
 .boot-intro__panel {
   width: min(92vw, 640px);
+  max-width: 100%;
   transition:
     transform 200ms cubic-bezier(0.65, 0, 0.35, 1),
     opacity 200ms cubic-bezier(0.65, 0, 0.35, 1);
@@ -67,14 +77,14 @@
   border-radius: 14px;
   background: linear-gradient(
     180deg,
-    rgba(20, 30, 48, 0.96) 0%,
-    rgba(10, 16, 30, 0.98) 100%
+    rgba(18, 26, 42, 0.98) 0%,
+    rgba(8, 12, 22, 0.99) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(34, 211, 238, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 28px 72px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(34, 211, 238, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
@@ -116,9 +126,12 @@
 }
 
 .boot-intro__scroll {
-  height: calc(9 * 1.55em);
-  overflow: hidden;
-  padding: 0.85rem 1rem 1rem;
+  height: calc(6.5 * 1.6em);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1rem 1.15rem 1.15rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
 
 .boot-intro__term {
@@ -126,8 +139,9 @@
   flex-direction: column;
   justify-content: flex-end;
   min-height: 100%;
+  min-width: 0;
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: clamp(0.65rem, 2.6vw, 0.95rem);
   line-height: 1.55;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -137,14 +151,15 @@
 
 .boot-intro__line {
   display: block;
-  white-space: pre-wrap;
-  word-break: break-word;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
   color: #e8eefb;
   opacity: 0;
-  transform: translateY(5px);
+  transform: translateY(6px);
   transition:
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -167,11 +182,12 @@
 }
 
 .boot-intro__tag--cyan { color: #22d3ee; }
+.boot-intro__tag--pink { color: #f472b6; }
 .boot-intro__tag--green { color: #34d399; }
 .boot-intro__tag--violet { color: #a78bfa; }
 .boot-intro__tag--orange { color: #fb923c; }
 
-.boot-intro__text { color: #e8eefb; }
+.boot-intro__text { color: #c8d5e8; }
 
 .boot-intro__ok {
   display: inline-block;
@@ -182,7 +198,8 @@
   opacity: 0;
 }
 .boot-intro__ok--cyan { color: #22d3ee; }
-.boot-intro__ok--green { color: #34d399; }
+.boot-intro__ok--green { color: #4ade80; }
+.boot-intro__ok--pink { color: #f472b6; }
 .boot-intro__ok--violet { color: #a78bfa; }
 .boot-intro__ok--orange { color: #fb923c; }
 
@@ -209,10 +226,11 @@
   height: 100%;
   width: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6);
+  background: linear-gradient(90deg, #22d3ee 0%, #67e8f9 35%, #a78bfa 70%, #f472b6 100%);
   transform: scaleX(0);
   transform-origin: left center;
   will-change: transform;
+  transition: none;
 }
 
 .boot-intro__pct {
@@ -223,6 +241,41 @@
   color: rgba(125, 211, 252, 0.75);
   text-align: left;
   font-variant-numeric: tabular-nums;
+}
+
+.boot-intro__skip {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 14, 26, 0.72);
+  color: rgba(200, 221, 240, 0.85);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 0.55rem 0.85rem;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.boot-intro__skip:hover,
+.boot-intro__skip:focus-visible {
+  color: #fff;
+  border-color: rgba(34, 211, 238, 0.55);
+  background: rgba(14, 22, 40, 0.9);
+  outline: none;
+}
+
+.boot-intro__skip[hidden] {
+  display: none !important;
 }
 
 /*
@@ -268,9 +321,23 @@ html.intro-done .hero-stats {
 }
 
 @media (max-width: 767px) {
-  .boot-intro__term { font-size: 11.5px; }
+  #intro {
+    padding:
+      max(1rem, env(safe-area-inset-top, 0px))
+      max(1rem, env(safe-area-inset-right, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px))
+      max(1rem, env(safe-area-inset-left, 0px));
+  }
+  .boot-intro__panel { width: min(92vw, 640px); max-width: 100%; }
   .boot-intro__chrome-title { font-size: 10px; margin-right: 1.4rem; }
-  .boot-intro__scroll { padding: 0.75rem 0.85rem 0.9rem; }
+  .boot-intro__scroll { height: calc(6.5 * 1.65em); padding: 0.8rem 0.9rem 0.95rem; }
+  .boot-intro__skip { font-size: 11px; padding: 0.5rem 0.75rem; }
+}
+
+/* Abbreviate visual density on very small phones via shorter line height */
+@media (max-width: 400px) {
+  .boot-intro__term { letter-spacing: 0; }
+  .boot-intro__line { white-space: pre; }
 }
 
 @media (prefers-reduced-motion: reduce) {

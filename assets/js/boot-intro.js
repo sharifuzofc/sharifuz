@@ -1,30 +1,25 @@
 "use strict";
 
 /**
- * Boot intro v4 — 2.0s hard target, buttery continuous pour.
- * Lifecycle:
- *   - Insert #intro only when sessionStorage introSeen is unset
- *   - Solid #070b14, never backdrop-filter
- *   - 12 stream lines @ 90ms (no group pauses) → type final @ 35ms/char → hold 250ms → exit
- *   - Progress: single rAF scaleX tween 0→100%, ends with last typed char
- *   - Exit: panel .98/200ms + wipe-up 450ms; hero letters lead by 100ms
- *   - Failsafe force-remove at 3500ms
+ * Boot intro v7 — premium classic compile, hard ~3.0s.
+ * Smooth continuous progress + soft line pour + short final type.
  */
 (function initBootIntro() {
   const FLAG = "introSeen";
-  const FAILSAFE_MS = 3500;
-  const MAX_LINES = 9;
-  const LINE_MS = 90;
-  const ENTER_MS = 200;
-  const CHAR_MS = 35;
-  const HOLD_MS = 250;
-  const SCROLL_MS = 220;
+  const FLAG_ALT = "introPlayed";
+  const FAILSAFE_MS = 4500;
+  const TOTAL_MS = 2600; /* stream + type window */
+  const HOLD_MS = 350;
+  const LINE_STAGGER = 95;
+  const CHAR_MS = 22;
+  const SCROLL_MS = 200;
   const PANEL_EXIT_MS = 200;
-  const WIPE_MS = 450;
+  const WIPE_MS = 420;
   const HERO_LEAD_MS = 100;
+  const MAX_LINES = 7;
+  const FINAL_TEXT = "launching portfolio";
   const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
   const EASE_WIPE = "cubic-bezier(0.65, 0, 0.35, 1)";
-  const FINAL_TEXT = "launching portfolio";
   const root = document.documentElement;
 
   const finishPage = () => {
@@ -40,11 +35,23 @@
     if (node.parentNode) node.remove();
   };
 
-  /*
-   * Production race (Vite moves <script type="module"> into <head>):
-   * intro-boot.js may still be waiting for DOMContentLoaded to append #intro.
-   * Modules run before that event — so wait instead of finishing early.
-   */
+  const markSeen = () => {
+    try {
+      sessionStorage.setItem(FLAG, "1");
+      sessionStorage.setItem(FLAG_ALT, "true");
+    } catch (_) {
+      /* private mode */
+    }
+  };
+
+  const hasSeen = () => {
+    try {
+      return !!(sessionStorage.getItem(FLAG) || sessionStorage.getItem(FLAG_ALT));
+    } catch (_) {
+      return true;
+    }
+  };
+
   let intro = document.getElementById("intro");
   if (!intro && document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initBootIntro, { once: true });
@@ -57,14 +64,7 @@
     return;
   }
 
-  let seen = false;
-  try {
-    seen = !!sessionStorage.getItem(FLAG);
-  } catch (_) {
-    seen = true;
-  }
-
-  if (seen) {
+  if (hasSeen()) {
     forceRemoveIntro(intro);
     finishPage();
     return;
@@ -75,60 +75,50 @@
   const pctEl = intro.querySelector("[data-boot-pct]");
   const scrollEl = intro.querySelector(".boot-intro__scroll");
   const panel = intro.querySelector(".boot-intro__panel");
+  const skipBtn = intro.querySelector("[data-boot-skip]");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = matchMedia("(max-width: 400px)").matches;
 
   document.body.style.overflow = "hidden";
   document.documentElement.style.overflow = "hidden";
 
-  /* 12 stream lines — no group pauses. Final type line is separate. */
-  const LINES = [
-    { kind: "prompt", color: "cyan", text: "$ init sharifuz.dev --mode=production", check: false },
-    { kind: "log", color: "cyan", label: "▸ web", text: "import { React, REST, Tailwind } … ok", check: false },
-    { kind: "log", color: "cyan", label: "▸ web", text: "building responsive layouts … 90+ Lighthouse", check: true },
-    { kind: "log", color: "cyan", label: "▸ web", text: "auth flows + API integration … deployed", check: true },
-    { kind: "log", color: "green", label: "▸ sqa", text: "selenium.start() · cypress run · postman sync", check: false },
-    { kind: "log", color: "green", label: "▸ sqa", text: "412 test cases executed … 98% pass", check: true },
-    { kind: "log", color: "green", label: "▸ sqa", text: "0 P1 escapes in production", check: true },
-    { kind: "log", color: "violet", label: "▸ design", text: "photoshop + illustrator + figma … loaded", check: false },
-    { kind: "log", color: "violet", label: "▸ design", text: "brand kits · thumbnails · UI graphics", check: true },
-    { kind: "log", color: "orange", label: "▸ video", text: "premiere render --preset=retention-cut", check: false },
-    { kind: "log", color: "orange", label: "▸ video", text: "hooks in 3s · captions styled · 4K", check: true },
-    { kind: "log", color: "cyan", label: "▸ boot", text: "assets hashed · routes warm · fonts ready", check: true },
-    { kind: "type", color: "cyan", text: FINAL_TEXT, check: false },
-  ];
-
-  const STREAM = LINES.filter((l) => l.kind !== "type");
-  const PROGRESS_MS = STREAM.length * LINE_MS + FINAL_TEXT.length * CHAR_MS;
+  /* Classic 5-line compile — premium, not crowded */
+  const STREAM = narrow
+    ? [
+        { kind: "prompt", color: "cyan", text: "$ init sharifuz.dev --mode=production" },
+        { kind: "log", color: "cyan", label: "▸ web", text: "React · REST · Tailwind … ok", check: false },
+        { kind: "log", color: "cyan", label: "▸ web", text: "layouts … 90+ Lighthouse", check: true },
+        { kind: "log", color: "cyan", label: "▸ web", text: "auth + API … deployed", check: true },
+        { kind: "log", color: "pink", label: "▸ sqa", text: "selenium · cypress · postman", check: false },
+      ]
+    : [
+        { kind: "prompt", color: "cyan", text: "$ init sharifuz.dev --mode=production" },
+        { kind: "log", color: "cyan", label: "▸ web", text: "import { React, REST, Tailwind } … ok", check: false },
+        { kind: "log", color: "cyan", label: "▸ web", text: "building responsive layouts … 90+ Lighthouse", check: true },
+        { kind: "log", color: "cyan", label: "▸ web", text: "auth flows + API integration … deployed", check: true },
+        { kind: "log", color: "pink", label: "▸ sqa", text: "selenium.start() · cypress run · postman sync", check: false },
+      ];
 
   let completed = false;
   let failsafeTimer = 0;
   let termOffsetY = 0;
-  let progressCurrent = 0;
   let progressRaf = 0;
   let scrollRaf = 0;
-  let enterRaf = 0;
-  const pendingEnter = [];
+  let activeCaret = null;
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const setBarVisual = (n) => {
     const pct = Math.max(0, Math.min(100, n));
     if (bar) bar.style.transform = `scaleX(${pct / 100})`;
-    if (pctEl) {
-      /* Sub-integer until the end — no visible integer stepping */
-      pctEl.textContent = pct >= 99.95 ? "100%" : `${pct.toFixed(1)}%`;
-    }
+    if (pctEl) pctEl.textContent = pct >= 99.95 ? "100%" : `${pct.toFixed(1)}%`;
   };
 
-  /** One continuous 0→100% rAF tween, duration = stream + type */
+  /** Single smooth 0→100% ease-out over TOTAL_MS */
   const startProgressTween = (duration) => {
-    const from = 0;
-    const target = 100;
     const start = performance.now();
     cancelAnimationFrame(progressRaf);
-    progressCurrent = 0;
     setBarVisual(0);
-
     return new Promise((resolve) => {
       const tick = (now) => {
         if (completed) {
@@ -136,14 +126,11 @@
           return;
         }
         const t = Math.min(1, (now - start) / duration);
-        /* ease-out cubic — continuous, never stepped */
-        const eased = 1 - Math.pow(1 - t, 3);
-        progressCurrent = from + (target - from) * eased;
-        setBarVisual(progressCurrent);
-        if (t < 1) {
-          progressRaf = requestAnimationFrame(tick);
-        } else {
-          progressCurrent = 100;
+        /* smoothstep-ish ease-out for premium feel */
+        const eased = 1 - Math.pow(1 - t, 2.6);
+        setBarVisual(eased * 100);
+        if (t < 1) progressRaf = requestAnimationFrame(tick);
+        else {
           setBarVisual(100);
           resolve();
         }
@@ -156,11 +143,11 @@
     if (!el) return;
     el.animate(
       [
-        { transform: "scale(1)", opacity: 0 },
-        { transform: "scale(1.1)", opacity: 1, offset: 0.55 },
+        { transform: "scale(0.7)", opacity: 0 },
+        { transform: "scale(1.12)", opacity: 1, offset: 0.55 },
         { transform: "scale(1)", opacity: 1 },
       ],
-      { duration: 160, easing: EASE_OUT, fill: "forwards" }
+      { duration: 200, easing: EASE_OUT, fill: "forwards" }
     ).finished.catch(() => {});
   };
 
@@ -175,14 +162,11 @@
     term.style.transform = `translate3d(0, ${y}px, 0)`;
   };
 
-  /** Batch scroll + trim + aged classes into one rAF (no layout thrash mid-frame) */
   const scheduleScrollSync = () => {
-    if (!term || !scrollEl) return;
-    if (scrollRaf) return;
+    if (!term || !scrollEl || scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = 0;
       if (completed || !term) return;
-
       while (term.children.length > MAX_LINES) {
         const first = term.firstElementChild;
         if (!first) break;
@@ -194,97 +178,45 @@
           term.style.transform = `translate3d(0, ${termOffsetY}px, 0)`;
         }
       }
-
-      const kids = term.children;
-      for (let i = 0; i < kids.length; i++) {
-        const age = kids.length - 1 - i;
-        kids[i].classList.toggle("is-aged", age >= 5);
-      }
-
       const overflow = term.scrollHeight - scrollEl.clientHeight;
       const target = overflow > 0 ? -overflow : 0;
       if (Math.abs(target - termOffsetY) >= 0.5) {
-        /* Re-enable transition after any trim compensate */
-        if (term.style.transition === "none") {
-          void term.offsetHeight;
-        }
+        if (term.style.transition === "none") void term.offsetHeight;
         termOffsetY = target;
         applyTermOffset(termOffsetY, true);
       }
     });
   };
 
-  /** Queue is-in on next frame so CSS transition always fires; overlaps freely */
-  const queueEnter = (row) => {
-    pendingEnter.push(row);
-    if (enterRaf) return;
-    enterRaf = requestAnimationFrame(() => {
-      enterRaf = 0;
-      const batch = pendingEnter.splice(0, pendingEnter.length);
-      for (let i = 0; i < batch.length; i++) {
-        batch[i].classList.add("is-in");
-      }
-    });
+  const placeCaret = (row) => {
+    if (activeCaret?.parentNode) activeCaret.remove();
+    const caret = document.createElement("span");
+    caret.className = "boot-intro__caret";
+    caret.setAttribute("aria-hidden", "true");
+    caret.textContent = "_";
+    row.appendChild(caret);
+    activeCaret = caret;
   };
 
-  const buildRow = (line, opts = {}) => {
-    const row = document.createElement("div");
-    row.className = "boot-intro__line";
-    row.style.willChange = "opacity, transform";
-
-    if (line.kind === "prompt" || line.kind === "type") {
-      const prompt = document.createElement("span");
-      prompt.className = `boot-intro__tag boot-intro__tag--${line.color}`;
-      const rest = document.createElement("span");
-      rest.className = "boot-intro__text";
-      if (opts.typeTarget) {
-        prompt.textContent = "$ ";
-        row.append(prompt, rest);
-        return { row, typeEl: rest };
-      }
-      prompt.textContent = line.text;
-      row.append(prompt);
-      return { row, typeEl: null };
+  const typeInto = async (el, text) => {
+    for (let i = 0; i < text.length; i++) {
+      if (completed) return;
+      el.textContent += text[i];
+      await sleep(CHAR_MS);
     }
-
-    const tag = document.createElement("span");
-    tag.className = `boot-intro__tag boot-intro__tag--${line.color}`;
-    tag.textContent = line.label;
-
-    const text = document.createElement("span");
-    text.className = "boot-intro__text";
-    text.textContent = ` ${line.text}`;
-
-    row.append(tag, text);
-
-    if (line.check) {
-      const ok = document.createElement("span");
-      ok.className = `boot-intro__ok boot-intro__ok--${line.color}`;
-      ok.textContent = "✓";
-      row.appendChild(ok);
-      return { row, typeEl: null, ok };
-    }
-    return { row, typeEl: null };
   };
 
-  /** Exit: panel .98/200ms, overlay wipe 450ms; hero leads by 100ms */
   const destroyOverlay = () => {
     if (completed) return;
     completed = true;
     clearTimeout(failsafeTimer);
     cancelAnimationFrame(progressRaf);
     cancelAnimationFrame(scrollRaf);
-    cancelAnimationFrame(enterRaf);
+    markSeen();
     try {
       clearTimeout(window.__introFailsafe);
     } catch (_) {
-      /* inline failsafe may be absent */
-    }
-
-    try {
-      sessionStorage.setItem(FLAG, "1");
-    } catch (_) {
-      /* private mode */
+      /* absent */
     }
 
     intro = document.getElementById("intro");
@@ -297,32 +229,30 @@
     const removeNow = () => {
       if (removed) return;
       removed = true;
-      const node = document.getElementById("intro");
-      if (node) node.remove();
+      document.getElementById("intro")?.remove();
       root.classList.remove("awaiting-intro");
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
       if (!root.classList.contains("intro-done")) finishPage();
     };
 
-    const onEnd = (e) => {
-      if (e.target !== intro) return;
-      intro.removeEventListener("transitionend", onEnd);
-      removeNow();
-    };
-
     if (panel) {
       panel.style.transition = `transform ${PANEL_EXIT_MS}ms ${EASE_WIPE}, opacity ${PANEL_EXIT_MS}ms ${EASE_WIPE}`;
-      panel.style.transform = "scale(0.98)";
+      panel.style.transform = "scale(1.015)";
       panel.style.opacity = "0";
     }
 
-    intro.addEventListener("transitionend", onEnd);
+    intro.addEventListener(
+      "transitionend",
+      (e) => {
+        if (e.target === intro) removeNow();
+      },
+      { once: true }
+    );
     intro.style.transition = `opacity ${WIPE_MS}ms ${EASE_WIPE}, transform ${WIPE_MS}ms ${EASE_WIPE}`;
     intro.classList.add("intro-done", "intro-wipe");
     intro.style.pointerEvents = "none";
 
-    /* Hero letter-rise starts 100ms before wipe fully clears */
     setTimeout(() => {
       if (!root.classList.contains("intro-done")) {
         root.classList.add("intro-done");
@@ -334,41 +264,56 @@
     setTimeout(removeNow, WIPE_MS + 80);
   };
 
-  const renderStaticComplete = () => {
-    if (!term) return;
-    term.replaceChildren();
-    termOffsetY = 0;
-    term.style.transform = "none";
-    LINES.forEach((line) => {
-      const { row, ok } = buildRow(line);
-      row.classList.add("is-in");
-      if (ok) ok.style.transform = "scale(1)";
-      if (line.kind === "type") {
-        row.replaceChildren();
-        const prompt = document.createElement("span");
-        prompt.className = "boot-intro__tag boot-intro__tag--cyan";
-        prompt.textContent = "$ ";
-        const text = document.createElement("span");
-        text.className = "boot-intro__text";
-        text.textContent = FINAL_TEXT;
-        const caret = document.createElement("span");
-        caret.className = "boot-intro__caret";
-        caret.textContent = "_";
-        row.append(prompt, text, caret);
-      }
-      term.appendChild(row);
-    });
-    scheduleScrollSync();
-    progressCurrent = 100;
-    setBarVisual(100);
+  const bindSkip = () => {
+    const onSkip = (e) => {
+      e?.preventDefault();
+      destroyOverlay();
+    };
+    if (skipBtn) {
+      skipBtn.hidden = false;
+      skipBtn.addEventListener("click", onSkip);
+    }
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape") onSkip(e);
+      },
+      { once: true }
+    );
   };
 
-  const typeText = async (el, text, ms) => {
-    for (let i = 0; i < text.length; i++) {
-      if (completed) return;
-      el.textContent += text[i];
-      await sleep(ms);
+  const pourLine = (line) => {
+    const row = document.createElement("div");
+    row.className = "boot-intro__line";
+    row.style.willChange = "opacity, transform";
+
+    if (line.kind === "prompt") {
+      const tag = document.createElement("span");
+      tag.className = "boot-intro__tag boot-intro__tag--cyan";
+      tag.textContent = line.text;
+      row.appendChild(tag);
+    } else {
+      const tag = document.createElement("span");
+      tag.className = `boot-intro__tag boot-intro__tag--${line.color}`;
+      tag.textContent = line.label;
+      const text = document.createElement("span");
+      text.className = "boot-intro__text";
+      text.textContent = ` ${line.text}`;
+      row.append(tag, text);
+      if (line.check) {
+        const ok = document.createElement("span");
+        ok.className = "boot-intro__ok boot-intro__ok--green";
+        ok.textContent = "✓";
+        row.appendChild(ok);
+        requestAnimationFrame(() => stampOk(ok));
+      }
     }
+
+    term.appendChild(row);
+    requestAnimationFrame(() => row.classList.add("is-in"));
+    placeCaret(row);
+    scheduleScrollSync();
+    return row;
   };
 
   const runSequence = async () => {
@@ -376,10 +321,7 @@
       destroyOverlay();
       return;
     }
-
     if (reduceMotion) {
-      renderStaticComplete();
-      await sleep(250);
       destroyOverlay();
       return;
     }
@@ -387,38 +329,37 @@
     term.replaceChildren();
     termOffsetY = 0;
     term.style.transform = "translate3d(0,0,0)";
-    progressCurrent = 0;
     setBarVisual(0);
+    bindSkip();
 
-    /* Continuous bar — finishes exactly when typing completes (~2.0s from first line) */
-    const progressDone = startProgressTween(PROGRESS_MS);
+    const progressDone = startProgressTween(TOTAL_MS);
 
+    /* Soft pour — full line fade/slide, classic premium pacing */
     for (let i = 0; i < STREAM.length; i++) {
       if (completed) return;
-      const line = STREAM[i];
-      const { row, ok } = buildRow(line);
-      term.appendChild(row);
-      queueEnter(row);
-      scheduleScrollSync();
-      if (ok) stampOk(ok);
-      await sleep(LINE_MS);
+      pourLine(STREAM[i]);
+      await sleep(LINE_STAGGER);
     }
 
     if (completed) return;
 
-    const typeLine = LINES[LINES.length - 1];
-    const { row, typeEl } = buildRow(typeLine, { typeTarget: true });
-    const caret = document.createElement("span");
-    caret.className = "boot-intro__caret";
-    caret.textContent = "_";
-    row.appendChild(caret);
+    /* Short final type — classic cursor finish */
+    const row = document.createElement("div");
+    row.className = "boot-intro__line is-in";
+    const prompt = document.createElement("span");
+    prompt.className = "boot-intro__tag boot-intro__tag--cyan";
+    prompt.textContent = "$ ";
+    const typed = document.createElement("span");
+    typed.className = "boot-intro__text";
+    row.append(prompt, typed);
     term.appendChild(row);
-    queueEnter(row);
+    placeCaret(row);
     scheduleScrollSync();
-    await typeText(typeEl, typeLine.text, CHAR_MS);
+    await typeInto(typed, FINAL_TEXT);
     if (completed) return;
 
     await progressDone;
+    setBarVisual(100);
     await sleep(HOLD_MS);
     if (!completed) destroyOverlay();
   };

@@ -61,6 +61,38 @@ Vite copies these as-is (must stay under `public/`):
 - `robots.txt`, `sitemap.xml`, `sitemap-images.xml`, `llms.txt`  
 - `site.webmanifest`, `assets/`, `js/`, `css/`
 
+## Contact form (Web3Forms)
+
+The “Start a project” form posts JSON to [Web3Forms](https://web3forms.com/) (`https://api.web3forms.com/submit`). There is no app server — the access key is baked into the Vite build via `import.meta.env.VITE_WEB3FORMS_KEY`.
+
+Logic lives in:
+
+- `src/contact/useContactForm.js` — state machine, validation, spam traps, submit  
+- `src/contact/ContactForm.js` — DOM binder / UI states  
+
+### Local setup
+
+1. Create a form at [web3forms.com](https://web3forms.com/) with destination `sharifuzofc@gmail.com`
+2. Copy `.env.example` → `.env`
+3. Set `VITE_WEB3FORMS_KEY=<your access key>`
+4. `npm run dev` and submit a test inquiry
+
+`.env` is gitignored. Never commit the real key.
+
+### GitHub Actions / Pages deploy
+
+1. Repo → **Settings → Secrets and variables → Actions**
+2. New repository secret: **`VITE_WEB3FORMS_KEY`** = your Web3Forms access key  
+3. `deploy-pages.yml` (and `deploy.yml`) inject it into `npm run build`
+
+### Vercel
+
+Project → **Settings → Environment Variables** → add `VITE_WEB3FORMS_KEY` for Production (and Preview if you want form tests on PR URLs).
+
+### Autoresponder (visitor confirmation)
+
+In the Web3Forms dashboard → your form → **Autoresponse**, enable a short confirmation email. No extra client payload is required on the free tier.
+
 ## License
 
 Proprietary — see `LICENSE`. All rights reserved.

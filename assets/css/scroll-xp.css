@@ -275,7 +275,7 @@
 .scroll-xp-win-card {
   position: relative;
   z-index: 1;
-  width: min(360px, calc(100vw - 2.5rem));
+  width: min(360px, calc(100% - 2.5rem));
   padding: 1.65rem 1.5rem 1.45rem;
   text-align: center;
   --lg-radius: 22px;
@@ -409,7 +409,7 @@
   12% { opacity: 1; }
   100% {
     opacity: 0;
-    transform: translate3d(var(--drift, 0), 105vh, 0) rotate(var(--rot, 360deg));
+    transform: translate3d(var(--drift, 0), 105dvh, 0) rotate(var(--rot, 360deg));
   }
 }
 
@@ -451,7 +451,7 @@
   }
 
   .scroll-xp-toast {
-    max-width: min(230px, calc(100vw - 2rem));
+    max-width: min(230px, calc(100% - 2rem));
     white-space: normal;
   }
 }

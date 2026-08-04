@@ -5,3 +5,5 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Set VITE_WEB3FORMS_KEY in Netlify → Site settings → Environment variables
+  # (injected automatically into `npm run build` when present).

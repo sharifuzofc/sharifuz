@@ -47,6 +47,8 @@ jobs:
         run: node scripts/generate-cases.mjs
 
       - name: Production build
+        env:
+          VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}
         run: npm run build
 
       - name: Publish dist/ to public Pages repo

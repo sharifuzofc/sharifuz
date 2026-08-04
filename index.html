@@ -2,8 +2,111 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://formspree.io; form-action 'self' https://formspree.io mailto:; upgrade-insecure-requests" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- Critical FOUC shield — paints before any external CSS/JS -->
+  <style>
+    html, body {
+      margin: 0;
+      background: #0a0e1a;
+      color: #e6edf3;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img, video { max-width: 100%; height: auto; display: block; }
+    /* Icon SVGs without explicit size — never blow up to intrinsic viewBox pixels */
+    svg:not([width]):not([height]) { width: 1.25em; height: 1.25em; display: block; }
+    svg[width][height], svg[viewBox="0 0 280 160"], svg[viewBox="0 0 360 220"] {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    svg.lg-refract-defs { position: absolute; width: 0 !important; height: 0 !important; overflow: hidden; }
+    /* Hide unstyled app chrome until module CSS has applied */
+    html:not(.assets-ready) body > *:not(#boot-screen):not(script):not(style):not(noscript) {
+      visibility: hidden !important;
+    }
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      box-sizing: border-box;
+      background: #0a0e1a;
+      color: #e6edf3;
+      transition: opacity 320ms ease, visibility 320ms ease;
+    }
+    #boot-screen.boot-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #boot-screen .boot-panel { width: min(92vw, 640px); }
+    #boot-screen .boot-window {
+      border-radius: 14px;
+      background: linear-gradient(180deg, #141e30 0%, #0a101e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    #boot-screen .boot-chrome {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+      background: rgba(7, 11, 20, 0.55);
+    }
+    #boot-screen .boot-dot {
+      width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+    }
+    #boot-screen .boot-dot--r { background: #ff5f57; }
+    #boot-screen .boot-dot--y { background: #febc2e; }
+    #boot-screen .boot-dot--g { background: #28c840; }
+    #boot-screen .boot-title {
+      flex: 1;
+      text-align: center;
+      font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(200, 221, 240, 0.55);
+      margin-right: 2rem;
+    }
+    #boot-screen .boot-body {
+      min-height: 7.5rem;
+      padding: 1rem 1.1rem;
+      font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+      font-size: clamp(0.7rem, 2.6vw, 0.9rem);
+      color: #22d3ee;
+    }
+    #boot-screen .boot-bar-wrap {
+      margin-top: 1rem;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      overflow: hidden;
+    }
+    #boot-screen .boot-bar {
+      height: 100%;
+      width: 18%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6);
+    }
+    #boot-screen .boot-pct {
+      margin-top: 0.5rem;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: rgba(125, 211, 252, 0.75);
+    }
+  </style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://api.web3forms.com https://formspree.io; form-action 'self' https://api.web3forms.com https://formspree.io mailto:; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="google-site-verification" content="YX6t-_fqW6P0uBzF7qk8kandtDpxl9VAuAgq4Vjpoew" />
   <title>Sharifuz Zaman — Web App Developer &amp; SQA Engineer | Dhaka</title>
@@ -152,9 +255,10 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EQM31CXY13"></script>
   <script src="/js/analytics.js"></script>
 
-  <link rel="shortcut icon" href="/assets/images/logo.ico" type="image/x-icon" />
-  <link rel="icon" href="/assets/images/logo.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/assets/images/logo.svg" />
+  <link rel="icon" href="/assets/images/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png" />
   <!-- Hero portrait — LCP-critical; reserved size matches CSS to avoid CLS -->
   <link rel="preload" as="image" href="/assets/profile-large.jpg" fetchpriority="high" />
   <link rel="preconnect" href="https://api.fontshare.com" />
@@ -162,15 +266,39 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://www.googletagmanager.com" />
+  <link rel="stylesheet" href="/css/fonts-fallback.css" />
   <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" />
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/intro-critical.css" />
   <!-- Failsafe + intro shell — external classic scripts (CSP: no inline) -->
   <script src="/js/intro-boot.js"></script>
+  <script src="/js/boot-dismiss.js"></script>
 </head>
 
 <body data-sz-origin="sharifuzofc.github.io">
+  <!-- Static first paint: dark terminal — never raw HTML (FOUC shield) -->
+  <div id="boot-screen" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="boot-panel">
+      <div class="boot-window">
+        <div class="boot-chrome" aria-hidden="true">
+          <span><i class="boot-dot boot-dot--r"></i> <i class="boot-dot boot-dot--y"></i> <i class="boot-dot boot-dot--g"></i></span>
+          <span class="boot-title">sharifuz.dev — compile</span>
+        </div>
+        <div class="boot-body">$ init sharifuz.dev --mode=production<span aria-hidden="true">_</span></div>
+      </div>
+      <div class="boot-bar-wrap"><div class="boot-bar"></div></div>
+      <div class="boot-pct">0%</div>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="position:relative;z-index:100000;padding:2rem;max-width:40rem;margin:0 auto;font-family:system-ui,sans-serif;background:#0a0e1a;color:#e6edf3;min-height:100vh;box-sizing:border-box">
+      <h1 style="font-size:1.5rem;margin:0 0 0.75rem">Sharifuz Zaman</h1>
+      <p style="line-height:1.6;margin:0 0 1rem;color:#c8ddf0">This portfolio needs JavaScript for the full experience. Email <a href="mailto:sharifuzofc@gmail.com" style="color:#7dd3fc">sharifuzofc@gmail.com</a> or open <a href="https://sharifuzofc.github.io/" style="color:#7dd3fc">sharifuzofc.github.io</a> with JS enabled.</p>
+    </div>
+  </noscript>
+
   <!-- Liquid Glass edge refraction (optional; CSS omits filter for 60fps — SVG kept for HIG parity) -->
   <svg width="0" height="0" class="lg-refract-defs" aria-hidden="true" focusable="false">
     <filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%">
@@ -323,7 +451,7 @@
               aria-controls="hero-tagline-web"
               tabindex="0"
             >
-              <svg class="hero-switcher-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <svg class="hero-switcher-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                 <path d="M5.2 3.2 2.4 8l2.8 4.8M10.8 3.2 13.6 8l-2.8 4.8M9.2 3.5 6.8 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
               <span>Web App</span>
@@ -339,7 +467,7 @@
               aria-controls="hero-tagline-sqa"
               tabindex="-1"
             >
-              <svg class="hero-switcher-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <svg class="hero-switcher-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                 <path d="M8 1.6 13.2 3.6v3.4c0 3.3-2.1 5.5-5.2 6.4C4.9 12.5 2.8 10.3 2.8 7V3.6L8 1.6z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
                 <path d="M5.6 7.6 7.2 9.1l3.2-3.3" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -356,7 +484,7 @@
               aria-controls="hero-tagline-design"
               tabindex="-1"
             >
-              <svg class="hero-switcher-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <svg class="hero-switcher-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                 <path d="M8 2.2 13.2 8 8 13.8 2.8 8z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
               </svg>
               <span>Design</span>
@@ -372,7 +500,7 @@
               aria-controls="hero-tagline-video"
               tabindex="-1"
             >
-              <svg class="hero-switcher-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <svg class="hero-switcher-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                 <path d="M5.2 3.4v9.2L12.4 8z" fill="currentColor"/>
               </svg>
               <span>Video</span>
@@ -396,34 +524,54 @@
           <li class="stat-tile liquid-glass liquid-glass--tile">
             <span class="lg-shine"></span>
             <span class="hero-stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16"/><path d="M6 12h12"/><path d="M8 16h8"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16"/><path d="M6 12h12"/><path d="M8 16h8"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
             </span>
-            <span class="stat-tile-value" data-count="4" data-suffix="+">0</span>
-            <span class="stat-tile-label">Core skills</span>
+            <span class="stat-tile-copy">
+              <span class="stat-tile-value" data-count="4" data-suffix="+">0</span>
+              <span class="stat-tile-label">
+                <span class="stat-label-full">Core skills</span>
+                <span class="stat-label-short">Skills</span>
+              </span>
+            </span>
           </li>
           <li class="stat-tile liquid-glass liquid-glass--tile">
             <span class="lg-shine"></span>
             <span class="hero-stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/><path d="M3 12h18"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/><path d="M3 12h18"/></svg>
             </span>
-            <span class="stat-tile-value" data-count="60" data-suffix="+">0</span>
-            <span class="stat-tile-label">Projects completed</span>
+            <span class="stat-tile-copy">
+              <span class="stat-tile-value" data-count="60" data-suffix="+">0</span>
+              <span class="stat-tile-label">
+                <span class="stat-label-full">Projects completed</span>
+                <span class="stat-label-short">Projects</span>
+              </span>
+            </span>
           </li>
           <li class="stat-tile liquid-glass liquid-glass--tile">
             <span class="lg-shine"></span>
             <span class="hero-stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
             </span>
-            <span class="stat-tile-value" data-count="3" data-suffix="+">0</span>
-            <span class="stat-tile-label">Years freelancing</span>
+            <span class="stat-tile-copy">
+              <span class="stat-tile-value" data-count="3" data-suffix="+">0</span>
+              <span class="stat-tile-label">
+                <span class="stat-label-full">Years freelancing</span>
+                <span class="stat-label-short">Years freelance</span>
+              </span>
+            </span>
           </li>
           <li class="stat-tile liquid-glass liquid-glass--tile">
             <span class="lg-shine"></span>
             <span class="hero-stat-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a5 5 0 0 1 5 5c0 2.2-1.2 3.6-2.4 4.7-.8.7-1.6 1.5-1.6 2.3h-2c0-1.3.9-2.2 1.8-3 .9-.8 2.2-2 2.2-4a3 3 0 1 0-6 0"/><path d="M9.5 10.5A3.5 3.5 0 0 1 12 7"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a5 5 0 0 1 5 5c0 2.2-1.2 3.6-2.4 4.7-.8.7-1.6 1.5-1.6 2.3h-2c0-1.3.9-2.2 1.8-3 .9-.8 2.2-2 2.2-4a3 3 0 1 0-6 0"/><path d="M9.5 10.5A3.5 3.5 0 0 1 12 7"/></svg>
             </span>
-            <span class="stat-tile-value" data-count="inf">∞</span>
-            <span class="stat-tile-label">Ideas shipping</span>
+            <span class="stat-tile-copy">
+              <span class="stat-tile-value" data-count="inf">∞</span>
+              <span class="stat-tile-label">
+                <span class="stat-label-full">Ideas shipping</span>
+                <span class="stat-label-short">Ideas</span>
+              </span>
+            </span>
           </li>
         </ul>
       </div>
@@ -514,7 +662,7 @@
             <div class="svc-poster" aria-hidden="true">
               <div class="svc-poster-grid"></div>
               <div class="svc-layer svc-l1">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <g class="svc-anim svc-anim-phone">
                     <rect x="28" y="36" width="70" height="110" rx="10" stroke="rgba(34,211,238,0.45)" stroke-width="1.5" fill="rgba(7,21,37,0.55)"/>
                     <rect x="38" y="50" width="50" height="78" rx="4" fill="rgba(34,211,238,0.12)" stroke="rgba(34,211,238,0.35)"/>
@@ -523,7 +671,7 @@
                 </svg>
               </div>
               <div class="svc-layer svc-l2">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <g class="svc-anim svc-anim-browser">
                     <rect x="70" y="28" width="180" height="112" rx="10" fill="rgba(11,31,56,0.75)" stroke="rgba(34,211,238,0.55)" stroke-width="1.5"/>
                     <rect x="70" y="28" width="180" height="18" rx="10" fill="rgba(34,211,238,0.12)"/>
@@ -579,7 +727,7 @@
             <div class="svc-poster" aria-hidden="true">
               <div class="svc-poster-grid"></div>
               <div class="svc-layer svc-l1">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="214" cy="78" r="36" stroke="rgba(52,211,153,0.35)" stroke-width="6" fill="none"/>
                   <circle class="svc-anim svc-anim-gauge" cx="214" cy="78" r="36" stroke="#34d399" stroke-width="6" stroke-linecap="round" pathLength="100" transform="rotate(-90 214 78)"/>
                   <g class="svc-anim-gauge-label">
@@ -589,7 +737,7 @@
                 </svg>
               </div>
               <div class="svc-layer svc-l2">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="28" y="30" width="150" height="100" rx="8" fill="rgba(6,30,18,0.85)" stroke="rgba(52,211,153,0.5)" stroke-width="1.5"/>
                   <rect x="28" y="30" width="150" height="16" rx="8" fill="rgba(52,211,153,0.12)"/>
                   <circle cx="40" cy="38" r="2.5" fill="#f87171"/><circle cx="50" cy="38" r="2.5" fill="#fbbf24"/><circle cx="60" cy="38" r="2.5" fill="#34d399"/>
@@ -637,14 +785,14 @@
             <div class="svc-poster" aria-hidden="true">
               <div class="svc-poster-grid"></div>
               <div class="svc-layer svc-l1">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="160" y="40" width="88" height="88" rx="8" fill="rgba(167,139,250,0.1)" stroke="rgba(167,139,250,0.45)" stroke-width="1.5"/>
                   <text class="svc-anim svc-anim-aa svc-anim-aa--reg" x="204" y="96" text-anchor="middle" fill="#e9d5ff" font-size="36" font-family="system-ui,sans-serif" font-weight="400">Aa</text>
                   <text class="svc-anim svc-anim-aa svc-anim-aa--bold" x="204" y="96" text-anchor="middle" fill="#e9d5ff" font-size="36" font-family="system-ui,sans-serif" font-weight="700">Aa</text>
                 </svg>
               </div>
               <div class="svc-layer svc-l2">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <defs>
                     <linearGradient id="svcDesignRing" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stop-color="#a78bfa"/>
@@ -702,7 +850,7 @@
             <div class="svc-poster" aria-hidden="true">
               <div class="svc-poster-grid"></div>
               <div class="svc-layer svc-l1">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="36" y="108" width="208" height="36" rx="6" fill="rgba(11,31,56,0.8)" stroke="rgba(251,146,60,0.4)"/>
                   <rect x="44" y="116" width="120" height="8" rx="2" fill="rgba(251,146,60,0.18)"/>
                   <rect class="svc-anim svc-anim-progress" x="44" y="116" width="120" height="8" rx="2" fill="rgba(251,146,60,0.55)"/>
@@ -711,7 +859,7 @@
                 </svg>
               </div>
               <div class="svc-layer svc-l2">
-                <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="280" height="160" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="56" y="24" width="168" height="78" rx="10" fill="rgba(11,31,56,0.75)" stroke="rgba(251,146,60,0.55)" stroke-width="1.5"/>
                   <rect x="66" y="34" width="148" height="58" rx="4" fill="rgba(251,146,60,0.1)"/>
                   <g class="svc-anim svc-anim-play">
@@ -796,7 +944,7 @@
                 </div>
                 <figure class="flagship-poster">
                   <div class="dash-poster">
-                    <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <rect width="360" height="220" rx="0" fill="#071525"/>
                       <rect x="14" y="14" width="332" height="192" rx="10" fill="rgba(11,31,56,0.9)" stroke="rgba(34,211,238,0.4)"/>
                       <rect x="14" y="14" width="332" height="28" rx="10" fill="rgba(34,211,238,0.1)"/>
@@ -847,7 +995,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/pulse.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(34,211,238,0.35)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(129,140,248,0.12)"/>
@@ -900,7 +1048,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/orizon.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(34,211,238,0.35)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(34,211,238,0.1)"/>
@@ -942,7 +1090,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/fundo.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(167,139,250,0.4)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(167,139,250,0.12)"/>
@@ -979,7 +1127,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/brawlhalla.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(52,211,153,0.4)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(52,211,153,0.12)"/>
@@ -1017,7 +1165,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/dsm.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(167,139,250,0.4)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(167,139,250,0.12)"/>
@@ -1055,7 +1203,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/metaspark.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(251,146,60,0.4)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(251,146,60,0.12)"/>
@@ -1093,7 +1241,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/summary.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(34,211,238,0.35)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(34,211,238,0.1)"/>
@@ -1136,7 +1284,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/taskflow.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(52,211,153,0.4)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(52,211,153,0.12)"/>
@@ -1176,7 +1324,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/arrival.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(34,211,238,0.35)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(34,211,238,0.1)"/>
@@ -1214,7 +1362,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/shoplane.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(52,211,153,0.4)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(52,211,153,0.12)"/>
@@ -1252,7 +1400,7 @@
           <a class="proj-card liquid-glass liquid-glass--card" href="/work/lumen.html">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
-                <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="360" height="220" rx="12" fill="#071525"/>
                   <rect x="12" y="12" width="336" height="196" rx="10" fill="rgba(11,31,56,0.92)" stroke="rgba(167,139,250,0.4)"/>
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(167,139,250,0.12)"/>
@@ -1326,7 +1474,7 @@
         <article class="process-step step-web liquid-glass liquid-glass--card">
           <span class="process-num mono">I</span>
           <span class="process-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg>
           </span>
           <h3>Discover</h3>
           <p class="mono">Scope, goals, and constraints — so we ship the right thing.</p>
@@ -1335,7 +1483,7 @@
         <article class="process-step step-design liquid-glass liquid-glass--card">
           <span class="process-num mono">II</span>
           <span class="process-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/><path d="M7 9h4M7 12h6"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/><path d="M7 9h4M7 12h6"/></svg>
           </span>
           <h3>Build</h3>
           <p class="mono">UI, code, brand, or edit — executed in focused milestones.</p>
@@ -1344,7 +1492,7 @@
         <article class="process-step step-sqa is-qa liquid-glass liquid-glass--card">
           <span class="process-num mono">III</span>
           <span class="process-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
           </span>
           <h3>Test</h3>
           <p class="mono">I QA my own work — no handoff gaps before delivery.</p>
@@ -1357,7 +1505,7 @@
         <article class="process-step step-video liquid-glass liquid-glass--card">
           <span class="process-num mono">IV</span>
           <span class="process-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M12 6l6 6-6 6"/><path d="M4 7v10"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M12 6l6 6-6 6"/><path d="M4 7v10"/></svg>
           </span>
           <h3>Deliver</h3>
           <p class="mono">Handoff, docs, and a clean launch — ready for production.</p>
@@ -1514,88 +1662,107 @@
       <aside class="contact-card liquid-glass liquid-glass--card" aria-label="Start a project form">
         <h3>Start a project</h3>
 
-        <!-- EDIT-ME: form endpoint — set data-endpoint to your Formspree URL, e.g. https://formspree.io/f/xxxxxx -->
+        <!--
+          Web3Forms backend (static site — no server).
+          Key: VITE_WEB3FORMS_KEY in .env (local) or GitHub Actions secret (deploy).
+          Autoresponder: enable in Web3Forms dashboard → Autoresponse (visitor confirmation).
+        -->
         <form
           class="contact-form"
           data-contact-form
-          data-endpoint=""
           data-mailto="sharifuzofc@gmail.com"
           novalidate
         >
-          <!-- Honeypot — leave empty; hidden from humans -->
-          <div class="contact-hp" aria-hidden="true">
-            <label for="contact-company">Company</label>
+          <div class="visually-hidden contact-hp" aria-hidden="true" inert>
+            <label for="contact-botcheck"></label>
             <input
               type="text"
-              id="contact-company"
-              name="company"
+              id="contact-botcheck"
+              name="botcheck"
               tabindex="-1"
               autocomplete="off"
+              aria-hidden="true"
             />
           </div>
-          <input type="hidden" id="contact-loaded-at" name="loaded_at" value="" />
 
-          <div class="contact-field">
-            <label for="contact-name">Name</label>
-            <input
-              class="contact-input"
-              id="contact-name"
-              name="name"
-              type="text"
-              autocomplete="name"
-              required
-              aria-describedby="contact-name-error"
-            />
-            <p class="contact-error" id="contact-name-error" role="alert" hidden></p>
+          <div class="contact-status-live visually-hidden" data-contact-status role="status" aria-live="polite"></div>
+
+          <div class="contact-success" data-contact-success hidden aria-hidden="true">
+            <p class="contact-success-title" data-success-title></p>
+            <p class="contact-success-body" data-success-body></p>
+            <button type="button" class="contact-send-another" data-contact-reset>
+              Send another <span aria-hidden="true">→</span>
+            </button>
           </div>
 
-          <div class="contact-field">
-            <label for="contact-email">Email</label>
-            <input
-              class="contact-input"
-              id="contact-email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              inputmode="email"
-              required
-              aria-describedby="contact-email-error"
-            />
-            <p class="contact-error" id="contact-email-error" role="alert" hidden></p>
-          </div>
-
-          <div class="contact-field">
-            <label for="contact-message">What are you building?</label>
-            <textarea
-              class="contact-input contact-textarea"
-              id="contact-message"
-              name="message"
-              rows="4"
-              required
-              aria-describedby="contact-message-error"
-            ></textarea>
-            <p class="contact-error" id="contact-message-error" role="alert" hidden></p>
-          </div>
-
-          <fieldset class="contact-type">
-            <legend id="contact-type-label">Project type</legend>
-            <div class="contact-type-row" role="radiogroup" aria-labelledby="contact-type-label">
-              <button type="button" class="contact-type-pill contact-type-pill--web" data-type="web" aria-pressed="false">Web</button>
-              <button type="button" class="contact-type-pill contact-type-pill--sqa" data-type="sqa" aria-pressed="false">SQA</button>
-              <button type="button" class="contact-type-pill contact-type-pill--design" data-type="design" aria-pressed="false">Design</button>
-              <button type="button" class="contact-type-pill contact-type-pill--video" data-type="video" aria-pressed="false">Video</button>
-              <button type="button" class="contact-type-pill contact-type-pill--mixed" data-type="mixed" aria-pressed="false">Mixed</button>
+          <div class="contact-fields" data-contact-fields>
+            <div class="contact-field">
+              <label for="contact-name">Name</label>
+              <input
+                class="contact-input"
+                id="contact-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                aria-describedby="contact-name-error"
+              />
+              <p class="contact-error" id="contact-name-error" hidden></p>
             </div>
-            <input type="hidden" name="project_type" id="contact-type" value="" />
-            <p class="contact-error" id="contact-type-error" role="alert" hidden></p>
-          </fieldset>
 
-          <button type="submit" class="contact-submit liquid-glass liquid-glass--cyan">
-            <span class="lg-shine"></span>
-            Send it <span aria-hidden="true">→</span>
-          </button>
+            <div class="contact-field">
+              <label for="contact-email">Email</label>
+              <input
+                class="contact-input"
+                id="contact-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                inputmode="email"
+                spellcheck="false"
+                required
+                aria-describedby="contact-email-error"
+              />
+              <p class="contact-error" id="contact-email-error" hidden></p>
+            </div>
 
-          <div class="contact-toast" data-contact-toast role="status" aria-live="polite" hidden></div>
+            <div class="contact-field">
+              <label for="contact-message">What are you building?</label>
+              <textarea
+                class="contact-input contact-textarea"
+                id="contact-message"
+                name="message"
+                rows="4"
+                required
+                aria-describedby="contact-message-error"
+              ></textarea>
+              <p class="contact-error" id="contact-message-error" hidden></p>
+            </div>
+
+            <fieldset class="contact-type">
+              <legend id="contact-type-label">Project type</legend>
+              <div class="contact-type-row" role="radiogroup" aria-labelledby="contact-type-label" aria-describedby="contact-type-error">
+                <button type="button" class="contact-type-pill contact-type-pill--web" data-type="Web" role="radio" aria-checked="true" tabindex="0">Web</button>
+                <button type="button" class="contact-type-pill contact-type-pill--sqa" data-type="SQA" role="radio" aria-checked="false" tabindex="-1">SQA</button>
+                <button type="button" class="contact-type-pill contact-type-pill--design" data-type="Design" role="radio" aria-checked="false" tabindex="-1">Design</button>
+                <button type="button" class="contact-type-pill contact-type-pill--video" data-type="Video" role="radio" aria-checked="false" tabindex="-1">Video</button>
+                <button type="button" class="contact-type-pill contact-type-pill--mixed" data-type="Mixed" role="radio" aria-checked="false" tabindex="-1">Mixed</button>
+              </div>
+              <input type="hidden" name="project_type" id="contact-type" value="Web" />
+              <p class="contact-error" id="contact-type-error" hidden></p>
+            </fieldset>
+
+            <div class="contact-error-banner" data-contact-error role="status" aria-live="polite" hidden></div>
+            <p class="contact-rate-hint" data-contact-rate-hint hidden></p>
+
+            <div class="contact-actions">
+              <button type="submit" class="contact-submit liquid-glass liquid-glass--cyan" data-contact-submit>
+                <span class="lg-shine"></span>
+                <span data-contact-submit-label>Send it <span aria-hidden="true">→</span></span>
+              </button>
+              <button type="button" class="contact-retry" data-contact-retry hidden>Retry</button>
+            </div>
+          </div>
         </form>
       </aside>
     </section>

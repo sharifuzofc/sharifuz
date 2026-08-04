@@ -7,9 +7,11 @@
 }
 
 .cs-page {
-  min-height: 60vh;
-  padding-top: calc(var(--nav-h) + 2rem);
-  padding-bottom: 3rem;
+  min-height: 60vh; /* fallback */
+  min-height: 60svh;
+  padding-top: calc(var(--nav-h) + 2rem + env(safe-area-inset-top, 0px));
+  padding-bottom: max(3rem, env(safe-area-inset-bottom, 0px));
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
 
 .cs-wrap {
@@ -122,6 +124,8 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
   border-radius: 12px;
 }
 
