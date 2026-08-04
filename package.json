@@ -15,6 +15,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/check-web3forms-key.mjs",
     "build": "node scripts/generate-cases.mjs && vite build",
     "preview": "vite preview",
     "lint": "eslint assets/js src --ext .js",

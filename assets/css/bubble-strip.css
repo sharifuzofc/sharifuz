@@ -16,7 +16,9 @@
 
 .hero-content .bubble-strip {
   width: min(100%, 36rem);
+  height: min(64px, 8vh);
   margin: 0;
+  flex-shrink: 1;
 }
 
 .contact-left .bubble-strip {

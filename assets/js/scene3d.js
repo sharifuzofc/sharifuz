@@ -1,8 +1,6 @@
 "use strict";
 
 (function () {
-  if (typeof THREE === "undefined") return;
-
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sky = 0x38bdf8;
   const skySoft = 0x7dd3fc;
@@ -10,24 +8,68 @@
   const ice = 0xe0f2fe;
   const navy = 0x0b1f38;
 
+  /** CSS aurora + static dots when WebGL cannot run */
+  function enableHeroFallback(reason) {
+    const canvas = document.getElementById("hero-canvas");
+    const heroEl = document.getElementById("home") || canvas?.closest(".hero");
+    if (canvas) canvas.style.display = "none";
+    if (heroEl) heroEl.classList.add("hero--aurora");
+    if (reason) console.warn("[hero3d]", reason);
+  }
+
+  function supportsWebGL() {
+    try {
+      const c = document.createElement("canvas");
+      return !!(c.getContext("webgl") || c.getContext("experimental-webgl"));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  if (typeof THREE === "undefined") {
+    const bootFallback = () =>
+      enableHeroFallback("THREE.js failed to load — using static aurora fallback.");
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootFallback);
+    } else {
+      bootFallback();
+    }
+    return;
+  }
+
   function makeRenderer(canvas) {
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
       alpha: true,
       powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: false,
     });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    /* Retina: scale buffer by DPR (cap 2) so the canvas is not soft/blank */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     return renderer;
   }
 
   function sizeTo(renderer, camera, canvas) {
-    const w = canvas.clientWidth || canvas.parentElement.clientWidth;
-    const h = canvas.clientHeight || canvas.parentElement.clientHeight || 320;
+    const parent = canvas.parentElement;
+    const w = Math.max(1, canvas.clientWidth || parent?.clientWidth || window.innerWidth);
+    const h = Math.max(
+      1,
+      canvas.clientHeight || parent?.clientHeight || window.innerHeight || 320
+    );
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
-    camera.aspect = w / Math.max(h, 1);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
+  }
+
+  function bindViewportResize(handler) {
+    addEventListener("resize", handler, { passive: true });
+    addEventListener("orientationchange", handler, { passive: true });
+    if (window.visualViewport) {
+      visualViewport.addEventListener("resize", handler, { passive: true });
+    }
   }
 
   /** Lazy-init a scene on first view; pause RAF when off-screen */
@@ -266,16 +308,28 @@
     // Mobile / narrow: static aurora CSS fallback — no WebGL cost
     const mobileMq = matchMedia("(max-width: 767px)");
     if (mobileMq.matches) {
-      canvas.style.display = "none";
-      if (heroEl) heroEl.classList.add("hero--aurora");
+      enableHeroFallback(null);
       return;
     }
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.set(0, 0.4, 8.5);
+    if (!supportsWebGL()) {
+      enableHeroFallback("WebGL unsupported — using static aurora fallback.");
+      return;
+    }
 
-    const renderer = makeRenderer(canvas);
+    let scene;
+    let camera;
+    let renderer;
+    try {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0, 0.4, 8.5);
+      renderer = makeRenderer(canvas);
+    } catch (err) {
+      enableHeroFallback("WebGL init failed — using static aurora fallback.");
+      console.warn("[hero3d] init error:", err);
+      return;
+    }
     const group = new THREE.Group();
     scene.add(group);
     group.rotation.set(0, 0, 0);
@@ -756,15 +810,105 @@
     const TILT_MAX = 4 * DEG;
     const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-    // Reduced motion: static render once (no rotation / float)
+    const _unprojOrigin = new THREE.Vector3();
+    const _unprojTarget = new THREE.Vector3();
+    const _exclTL = new THREE.Vector3();
+    const _exclBR = new THREE.Vector3();
+    const exclusion = { minX: -1.7, maxX: 1.7, minY: -2.0, maxY: 2.0, ready: false };
+    const contentEl = heroEl ? heroEl.querySelector(".hero-content") : null;
+
+    /* Screen → world on a constant-z plane (for no-spawn box) */
+    function clientToWorldAtZ(clientX, clientY, worldZ, out) {
+      const rect = canvas.getBoundingClientRect();
+      const ndcX = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+      const ndcY = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+      camera.getWorldPosition(_unprojOrigin);
+      _unprojTarget.set(ndcX, ndcY, 0.5).unproject(camera);
+      _unprojTarget.sub(_unprojOrigin);
+      if (Math.abs(_unprojTarget.z) < 1e-5) {
+        out.set(0, 0, worldZ);
+        return out;
+      }
+      const tHit = (worldZ - _unprojOrigin.z) / _unprojTarget.z;
+      out.set(
+        _unprojOrigin.x + _unprojTarget.x * tHit,
+        _unprojOrigin.y + _unprojTarget.y * tHit,
+        worldZ
+      );
+      return out;
+    }
+
+    function updateExclusionBox() {
+      if (!contentEl) {
+        exclusion.ready = false;
+        return;
+      }
+      const r = contentEl.getBoundingClientRect();
+      const canvasH = canvas.clientHeight || heroEl?.clientHeight || innerHeight;
+      /*
+       * Short viewports: content AABB + 60px margin used to swallow the whole
+       * frustum, ejecting every glass object off-screen (looked like "no 3D").
+       * Cap the no-spawn box so a particle ring always remains visible.
+       */
+      const margin = canvasH < 900 ? 20 : 60;
+      const zPlane = -0.5;
+      clientToWorldAtZ(r.left - margin, r.top - margin, zPlane, _exclTL);
+      clientToWorldAtZ(r.right + margin, r.bottom + margin, zPlane, _exclBR);
+      const minX = Math.min(_exclTL.x, _exclBR.x);
+      const maxX = Math.max(_exclTL.x, _exclBR.x);
+      const minY = Math.min(_exclTL.y, _exclBR.y);
+      const maxY = Math.max(_exclTL.y, _exclBR.y);
+
+      const halfH =
+        Math.tan((camera.fov * Math.PI) / 360) * Math.abs(camera.position.z - zPlane);
+      const halfW = halfH * camera.aspect;
+      const maxFrac = canvasH < 760 ? 0.48 : canvasH < 900 ? 0.58 : 0.72;
+      const cx = (minX + maxX) * 0.5;
+      const cy = (minY + maxY) * 0.5;
+      const halfExW = Math.min((maxX - minX) * 0.5, halfW * maxFrac);
+      const halfExH = Math.min((maxY - minY) * 0.5, halfH * maxFrac);
+      exclusion.minX = cx - halfExW;
+      exclusion.maxX = cx + halfExW;
+      exclusion.minY = cy - halfExH;
+      exclusion.maxY = cy + halfExH;
+      exclusion.ready = true;
+    }
+
+    function parkOutsideExclusion(s) {
+      const u = s.userData;
+      let x = u.baseX;
+      let y = u.baseY;
+      if (u.discipline && exclusion.ready) {
+        const pad = 0.35;
+        if (
+          x > exclusion.minX &&
+          x < exclusion.maxX &&
+          y > exclusion.minY &&
+          y < exclusion.maxY
+        ) {
+          x = u.baseX < 0 ? exclusion.minX - pad : exclusion.maxX + pad;
+          y = u.baseY < 0 ? exclusion.minY - pad : exclusion.maxY + pad;
+        }
+      }
+      s.position.set(x, y, u.baseZ);
+    }
+
+    // Reduced motion: static WebGL frame (no RAF). Aurora CSS if paint fails.
     if (reduceMotion) {
       const paint = () => {
-        stars.forEach((s) => {
-          s.userData.boost = s.userData.boostTarget || 0;
-          applyAccentBoost(s, s.userData.boost);
-        });
-        sizeTo(renderer, camera, canvas);
-        renderer.render(scene, camera);
+        try {
+          stars.forEach((s) => {
+            s.userData.boost = s.userData.boostTarget || 0;
+            applyAccentBoost(s, s.userData.boost);
+          });
+          sizeTo(renderer, camera, canvas);
+          updateExclusionBox();
+          stars.forEach(parkOutsideExclusion);
+          renderer.render(scene, camera);
+        } catch (err) {
+          enableHeroFallback("Reduced-motion static paint failed.");
+          console.warn("[hero3d] reduced-motion paint error:", err);
+        }
       };
       const prevSet = window.__hero3dSetDiscipline;
       window.__hero3dSetDiscipline = (id) => {
@@ -772,7 +916,7 @@
         paint();
       };
       paint();
-      addEventListener("resize", paint);
+      bindViewportResize(paint);
       return;
     }
 
@@ -810,57 +954,13 @@
     onScroll();
 
     const clock = new THREE.Clock();
-    const _unprojOrigin = new THREE.Vector3();
-    const _unprojTarget = new THREE.Vector3();
-    const _exclTL = new THREE.Vector3();
-    const _exclBR = new THREE.Vector3();
-    const exclusion = { minX: -1.7, maxX: 1.7, minY: -2.0, maxY: 2.0, ready: false };
-    const contentEl = heroEl.querySelector(".hero-content");
-
-    /* Screen → world on a constant-z plane (for no-spawn box) */
-    function clientToWorldAtZ(clientX, clientY, worldZ, out) {
-      const rect = canvas.getBoundingClientRect();
-      const ndcX = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-      const ndcY = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-      camera.getWorldPosition(_unprojOrigin);
-      _unprojTarget.set(ndcX, ndcY, 0.5).unproject(camera);
-      _unprojTarget.sub(_unprojOrigin);
-      if (Math.abs(_unprojTarget.z) < 1e-5) {
-        out.set(0, 0, worldZ);
-        return out;
-      }
-      const tHit = (worldZ - _unprojOrigin.z) / _unprojTarget.z;
-      out.set(
-        _unprojOrigin.x + _unprojTarget.x * tHit,
-        _unprojOrigin.y + _unprojTarget.y * tHit,
-        worldZ
-      );
-      return out;
-    }
-
-    function updateExclusionBox() {
-      if (!contentEl) {
-        exclusion.ready = false;
-        return;
-      }
-      const r = contentEl.getBoundingClientRect();
-      const margin = 60;
-      const zPlane = -0.5;
-      clientToWorldAtZ(r.left - margin, r.top - margin, zPlane, _exclTL);
-      clientToWorldAtZ(r.right + margin, r.bottom + margin, zPlane, _exclBR);
-      exclusion.minX = Math.min(_exclTL.x, _exclBR.x);
-      exclusion.maxX = Math.max(_exclTL.x, _exclBR.x);
-      exclusion.minY = Math.min(_exclTL.y, _exclBR.y);
-      exclusion.maxY = Math.max(_exclTL.y, _exclBR.y);
-      exclusion.ready = true;
-    }
 
     function onResize() {
       sizeTo(renderer, camera, canvas);
       updateExclusionBox();
     }
     onResize();
-    addEventListener("resize", onResize);
+    bindViewportResize(onResize);
 
     function placeObject(m, t, fade, ease) {
       const u = m.userData;

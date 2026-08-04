@@ -462,6 +462,11 @@ img { display: block; max-width: 100%; height: auto; }
 
 /* ============ HERO ============ */
 .hero {
+  --hero-space: min(clamp(0.85rem, 2.4vh, 2rem), 3.2vh);
+  /* Pill height + bottom offset + breathing gap — keeps stats clear of the cue */
+  --hero-scroll-h: min(2.5rem, 5vh);
+  --hero-scroll-bottom: max(1.25rem, calc(1.25rem + env(safe-area-inset-bottom, 0px)));
+  --hero-scroll-reserve: calc(var(--hero-scroll-h) + var(--hero-scroll-bottom) + 0.85rem);
   position: relative;
   min-height: 100vh; /* fallback */
   min-height: 100svh;
@@ -473,22 +478,29 @@ img { display: block; max-width: 100%; height: auto; }
   text-align: center;
   /* clip (not hidden) — prevents backdrop-filter layers escaping on scroll */
   overflow: clip;
-  /* Top: clear sticky nav + notch. Bottom: breathing room before marquee */
+  /*
+   * Optical centre ~46–48% from top: lighter top pad + heavier bottom reserve
+   * so the stack reads balanced, not sitting low under the nav.
+   */
   padding:
-    calc(var(--nav-h) + 0.5rem + env(safe-area-inset-top, 0px))
+    calc(var(--nav-h) + clamp(0.25rem, 1.2vh, 0.75rem) + env(safe-area-inset-top, 0px))
     max(1.2rem, env(safe-area-inset-right, 0px))
-    max(2.5rem, env(safe-area-inset-bottom, 0px))
+    var(--hero-scroll-reserve)
     max(1.2rem, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
 }
 #hero-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
+  /* Explicit height — global canvas { height:auto } must not win */
   height: 100%;
+  max-width: none;
   z-index: 0;
   display: block;
+  pointer-events: none;
 }
-/* Static aurora fallback when WebGL hero is disabled (<768px) */
+/* Static aurora + dot field when WebGL is off / reduced-motion fallback */
 .hero--aurora::before {
   content: "";
   position: absolute;
@@ -498,7 +510,16 @@ img { display: block; max-width: 100%; height: auto; }
   background:
     radial-gradient(ellipse 70% 50% at 30% 40%, rgba(56, 189, 248, 0.22), transparent 55%),
     radial-gradient(ellipse 55% 45% at 75% 55%, rgba(2, 132, 199, 0.18), transparent 50%),
-    radial-gradient(ellipse 40% 35% at 50% 20%, rgba(125, 211, 252, 0.1), transparent 45%);
+    radial-gradient(ellipse 40% 35% at 50% 20%, rgba(125, 211, 252, 0.1), transparent 45%),
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(224, 242, 254, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 28% 68%, rgba(125, 211, 252, 0.4), transparent),
+    radial-gradient(1.2px 1.2px at 48% 18%, rgba(224, 242, 254, 0.35), transparent),
+    radial-gradient(1.4px 1.4px at 72% 34%, rgba(56, 189, 248, 0.4), transparent),
+    radial-gradient(1.2px 1.2px at 86% 62%, rgba(224, 242, 254, 0.32), transparent),
+    radial-gradient(1.5px 1.5px at 18% 48%, rgba(125, 211, 252, 0.35), transparent),
+    radial-gradient(1.1px 1.1px at 58% 78%, rgba(224, 242, 254, 0.3), transparent),
+    radial-gradient(1.3px 1.3px at 38% 40%, rgba(56, 189, 248, 0.28), transparent),
+    radial-gradient(1.2px 1.2px at 92% 20%, rgba(224, 242, 254, 0.28), transparent);
 }
 .hero::after {
   content: "";
@@ -514,32 +535,44 @@ img { display: block; max-width: 100%; height: auto; }
   position: relative;
   z-index: 2;
   max-width: 100%;
+  width: 100%;
   padding: 0 0.4rem;
-  /* margin (not translate/transform) - avoids compositor leak that pinned glass tiles */
-  margin-block: -8vh 0;
-  flex: 0 0 auto;
+  /* No negative margin — that pulled the photo under the nav on short viewports */
+  margin: 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* Slightly tighter gap so larger photo + block still clear the fold at 1080p */
-  gap: clamp(0.7rem, 1.7vh, 1.35rem);
+  gap: var(--hero-space);
   min-height: 0;
+  min-width: 0;
+  /* Keep content clear of the reserved scroll-cue band */
+  padding-bottom: 0.25rem;
+  box-sizing: border-box;
 }
 
-/* Hero portrait — fluid size; ~40–50% larger than the old 148px desktop cap */
+/* Hero portrait — width + height aware; capped so short laptops never clip */
 .hero-photo {
-  --hero-photo-size: clamp(120px, 14vw + 40px, 220px);
+  --hero-photo-size: min(clamp(9rem, 14vw, 15rem), 26vh);
+  --hero-ring-pad: clamp(2px, 0.35vh, 4px);
   position: relative;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-shrink: 1;
   width: var(--hero-photo-size);
   height: var(--hero-photo-size);
+  max-width: min(clamp(9rem, 14vw, 15rem), 26vh);
+  max-height: 26vh;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
   /* Outer handles entrance (gated in boot-intro.css); inner handles hover */
   opacity: 0;
   transform: scale(0.92);
   will-change: transform, opacity;
-  /* Keep a hair of air before the name stack as the portrait grows */
-  margin-block-end: 0.15rem;
+  margin-block-end: 0;
+  padding: var(--hero-ring-pad);
+  box-sizing: content-box;
 }
 .hero-photo-inner {
   position: relative;
@@ -565,8 +598,9 @@ img { display: block; max-width: 100%; height: auto; }
   filter: blur(16px);
 }
 .hero-photo-ring {
+  --hero-ring-thick: clamp(2px, 0.35vh, 4px);
   position: absolute;
-  inset: -8px;
+  inset: calc(-1 * clamp(5px, 1vh, 8px));
   border-radius: 50%;
   z-index: 0;
   pointer-events: none;
@@ -580,13 +614,13 @@ img { display: block; max-width: 100%; height: auto; }
   );
   -webkit-mask: radial-gradient(
     farthest-side,
-    transparent calc(100% - 2.85px),
-    #000 calc(100% - 2.35px)
+    transparent calc(100% - var(--hero-ring-thick) - 0.4px),
+    #000 calc(100% - var(--hero-ring-thick) + 0.15px)
   );
   mask: radial-gradient(
     farthest-side,
-    transparent calc(100% - 2.85px),
-    #000 calc(100% - 2.35px)
+    transparent calc(100% - var(--hero-ring-thick) - 0.4px),
+    #000 calc(100% - var(--hero-ring-thick) + 0.15px)
   );
   animation: logo-ring-rotate 14s linear infinite;
   will-change: transform;
@@ -600,8 +634,11 @@ img { display: block; max-width: 100%; height: auto; }
   display: block;
   width: 100%;
   height: 100%;
+  max-width: none;
   border-radius: 50%;
   object-fit: cover;
+  object-position: center;
+  aspect-ratio: 1;
   background: var(--bg-2);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
@@ -649,25 +686,16 @@ img { display: block; max-width: 100%; height: auto; }
 @media (max-width: 767px) {
   /* Mobile: modest bump, still secondary to the name */
   .hero-photo {
-    --hero-photo-size: clamp(112px, 30vw, 136px);
+    --hero-photo-size: min(clamp(7rem, 30vw, 8.5rem), 22vh);
     margin-block-end: 0;
   }
   .hero-photo-ring { inset: -7px; }
 }
-@media (max-height: 820px) and (min-width: 768px) {
-  .hero-content {
-    gap: clamp(0.5rem, 1.3vh, 0.95rem);
-    margin-block: -5.5vh 0;
-  }
-  /* Short desktop viewports: don't let the larger portrait crowd the fold */
-  .hero-photo {
-    --hero-photo-size: clamp(124px, 12vw + 36px, 176px);
-  }
-}
+
 .hero-name {
   font-family: var(--head);
   font-weight: 900;
-  font-size: clamp(34px, 7.2vw, 96px);
+  font-size: min(clamp(2.5rem, 9vw, 7rem), 13vh);
   letter-spacing: -0.03em;
   line-height: 0.95;
   color: #f0f9ff;
@@ -679,6 +707,8 @@ img { display: block; max-width: 100%; height: auto; }
   align-items: baseline;
   gap: 0.22em 0.28em;
   max-width: 100%;
+  min-width: 0;
+  flex-shrink: 1;
   padding-inline: 16px;
   box-sizing: border-box;
   /* Words wrap as units; never mid-glyph */
@@ -826,7 +856,7 @@ img { display: block; max-width: 100%; height: auto; }
   display: block;
   width: 100%;
   font-family: "Satoshi", var(--body), sans-serif;
-  font-size: 18px;
+  font-size: min(clamp(1rem, 1.6vw, 1.4rem), 3.2vh);
   font-weight: 500;
   letter-spacing: 0.01em;
   line-height: 1.35;
@@ -858,14 +888,16 @@ img { display: block; max-width: 100%; height: auto; }
 .hero-stats {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, minmax(min(150px, 100%), 1fr));
-  gap: clamp(0.6rem, 2.5vw, 1rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: min(clamp(0.5rem, 2vw, 1rem), 2vh);
   justify-content: center;
   margin: 0.15rem 0 0;
   padding: 0;
   width: min(100%, 56rem);
   max-width: 100%;
+  min-width: 0;
   position: relative;
+  flex-shrink: 1;
   opacity: 0;
   transform: translateY(16px);
   animation: fadeUp 0.9s 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -885,9 +917,9 @@ img { display: block; max-width: 100%; height: auto; }
   max-width: 100%;
   min-width: 0;
   height: auto;
-  min-height: 3.5rem;
-  padding: clamp(0.7rem, 3vw, 1.1rem);
-  gap: clamp(0.5rem, 2vw, 0.85rem);
+  min-height: min(3.5rem, 8vh);
+  padding: min(clamp(0.7rem, 1.4vw, 1.1rem), 1.6vh);
+  gap: min(clamp(0.45rem, 1.5vw, 0.85rem), 1.4vh);
   box-sizing: border-box;
   overflow: hidden;
   /* No live backdrop-filter — avoids sticky compositor layers while scrolling */
@@ -957,7 +989,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 @media (max-width: 900px) {
   .hero-stats {
-    grid-template-columns: repeat(2, minmax(min(150px, 100%), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: min(100%, 28rem);
   }
 }
@@ -1044,17 +1076,17 @@ img { display: block; max-width: 100%; height: auto; }
 .scroll-pill {
   position: absolute;
   left: 50%;
-  bottom: 28px;
+  bottom: var(--hero-scroll-bottom, 1.25rem);
   z-index: 3;
   transform: translateX(-50%);
-  width: 28px;
-  height: 46px;
+  width: min(1.5rem, 3vh);
+  height: var(--hero-scroll-h, min(2.5rem, 5vh));
   margin: 0;
   border: 2px solid var(--sky);
   border-radius: 999px;
   display: flex;
   justify-content: center;
-  padding-top: 8px;
+  padding-top: min(0.5rem, 1vh);
   box-sizing: border-box;
   text-decoration: none;
   pointer-events: auto;
@@ -1067,8 +1099,8 @@ img { display: block; max-width: 100%; height: auto; }
   outline: none;
 }
 .scroll-pill span {
-  width: 4px;
-  height: 9px;
+  width: min(4px, 0.7vh);
+  height: min(9px, 1.4vh);
   border-radius: 4px;
   background: var(--sky);
   animation: wheel 1.6s ease-in-out infinite;
@@ -1089,9 +1121,94 @@ img { display: block; max-width: 100%; height: auto; }
     display: none !important;
   }
 }
-@media (max-height: 699px) {
+@media (max-height: 620px) {
   .scroll-pill {
     display: none !important;
+  }
+}
+
+/* ---- Short-viewport safety nets (must follow base .hero-* rules) ---- */
+@media (max-height: 900px) {
+  .hero {
+    --hero-space: min(clamp(0.5rem, 1.8vh, 1.1rem), 2.4vh);
+  }
+  .hero-photo {
+    --hero-photo-size: min(clamp(7.25rem, 11vw, 11rem), 18vh);
+  }
+  .hero-name {
+    font-size: min(clamp(2.25rem, 7.5vw, 5.25rem), 9.5vh);
+  }
+  .hero-tagline-line {
+    font-size: min(clamp(0.95rem, 1.4vw, 1.125rem), 2.6vh);
+  }
+  .hero-identity {
+    gap: 0.55rem;
+  }
+  .hero-content .bubble-strip {
+    height: min(40px, 5vh);
+  }
+  .hero-stats .stat-tile {
+    min-height: 0;
+    padding: min(clamp(0.55rem, 1.2vw, 0.9rem), 1.4vh);
+  }
+}
+@media (max-height: 760px) {
+  .hero {
+    --hero-space: min(0.45rem, 1.6vh);
+  }
+  .hero-photo {
+    --hero-photo-size: min(clamp(6rem, 10vw, 9rem), 15vh);
+  }
+  .hero-name {
+    font-size: min(clamp(2rem, 7vw, 4.25rem), 8.5vh);
+  }
+  .hero-identity {
+    gap: 0.4rem;
+  }
+  .hero-switcher-seg {
+    min-height: 34px;
+    padding: 0.3rem 0.45rem;
+    font-size: 11px;
+  }
+  .hero-content .bubble-strip {
+    height: min(28px, 4vh);
+  }
+  .hero-stats .stat-tile {
+    padding: min(clamp(0.45rem, 1vw, 0.75rem), 1.1vh);
+  }
+  .hero-stats .stat-tile-value {
+    font-size: clamp(1.1rem, 4vw, 1.65rem);
+  }
+}
+@media (max-height: 640px) {
+  .hero {
+    --hero-space: min(0.35rem, 1.4vh);
+    --hero-scroll-reserve: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+  .hero-photo {
+    --hero-photo-size: min(5rem, 12vh);
+  }
+  .hero-name {
+    font-size: min(clamp(1.75rem, 6.5vw, 3.25rem), 7.5vh);
+  }
+  .hero-content .bubble-strip {
+    height: 20px;
+  }
+  .scroll-pill {
+    display: none !important;
+  }
+}
+@media (max-height: 620px) {
+  .hero-photo {
+    --hero-photo-size: min(4.25rem, 12vh);
+  }
+}
+@media (max-height: 560px) {
+  .hero-photo {
+    display: none;
+  }
+  .hero-content .bubble-strip {
+    display: none;
   }
 }
 
@@ -4701,15 +4818,16 @@ a.contact-chip:hover {
   /* Hero: hug content; clear header → avatar → tight name stack */
   .hero {
     /* ~40px clear below 76px nav to the avatar ring (ring inset ≈ 7px) */
+    --hero-scroll-reserve: 1.5rem;
     padding-top: calc(var(--nav-h) + 2.75rem);
     padding-bottom: 1.5rem;
     min-height: 0;
     justify-content: flex-start;
   }
   .hero-content {
-    /* Kill the desktop upward pull that parked the avatar under the header */
-    margin-block: 0;
+    margin: 0;
     gap: 0.45rem;
+    flex: 0 0 auto;
   }
   /* Bubble strip was 64px between photo + name — absorb half of that band */
   .hero-content .bubble-strip {

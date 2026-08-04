@@ -46,6 +46,8 @@ jobs:
       - name: Generate case studies + sitemaps
         run: node scripts/generate-cases.mjs
 
+      # Secret must exist on sharifuzofc/portfolio (this job only runs there).
+      # prebuild (check-web3forms-key.mjs) fails the job if the key is empty.
       - name: Production build
         env:
           VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}

@@ -26,8 +26,13 @@ body {
 
 img,
 video,
-svg,
-canvas {
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Hero canvas must fill its absolute inset box — height:auto collapses WebGL */
+canvas:not(#hero-canvas) {
   max-width: 100%;
   height: auto;
 }
