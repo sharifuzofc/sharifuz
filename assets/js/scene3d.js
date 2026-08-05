@@ -530,9 +530,9 @@
       web.userData.accentMeshes = [chart];
     }
     attachMotion(web, {
-      /* Outer third — ~14%x / 24%y @ 1440 (center clear of mesh radius) */
+      /* Bias to lower two-thirds — clears the portrait band */
       x: -4.55,
-      y: 2.15,
+      y: 0.95,
       z: -0.9,
       depth: 0.38,
       bobFreq: 0.48,
@@ -587,9 +587,9 @@
       sqa.userData.accentMeshes = [check];
     }
     attachMotion(sqa, {
-      /* Outer third — ~86%x / 22%y @ 1440 */
+      /* Bias to lower two-thirds — clears the portrait band */
       x: 4.55,
-      y: 2.25,
+      y: 1.05,
       z: -0.4,
       depth: 0.38,
       bobFreq: 0.42,

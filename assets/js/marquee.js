@@ -13,7 +13,6 @@
   if (!track || !seq) return;
 
   const LOOP_MS = 40000;
-  const HOVER_FACTOR = 0.5;
   const FRICTION = 0.95;
   const RESUME_LERP = 0.06;
   const THROW_MIN = 0.02;
@@ -65,7 +64,8 @@
 
   const targetAuto = () => {
     if (reduceMotion) return 0;
-    return hovering ? autoSpeed * HOVER_FACTOR : autoSpeed;
+    /* Pause on hover (fine pointers) — premium, keeps base LOOP_MS unchanged */
+    return hovering ? 0 : autoSpeed;
   };
 
   const tick = (now) => {
@@ -287,7 +287,14 @@
   }
 
   measure();
-  if (!reduceMotion) velocity = autoSpeed;
+  if (reduceMotion) {
+    position = 0;
+    velocity = 0;
+    paint();
+    root.classList.add("marquee--static");
+    return;
+  }
+  velocity = autoSpeed;
   paint();
   raf = requestAnimationFrame(tick);
 

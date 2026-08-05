@@ -1,10 +1,10 @@
-/* Critical pre-module styles for boot intro (CSP: no inline <style>) */
+/* Critical pre-module styles for cinematic intro (CSP: no inline <style> for #intro) */
 html.awaiting-intro,
 html.awaiting-intro body {
   overflow: hidden !important;
 }
 
-#intro.boot-intro-shell {
+#intro.intro-sequence {
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -13,14 +13,7 @@ html.awaiting-intro body {
   height: 100%;
   height: 100vh;
   height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding:
-    max(1.25rem, env(safe-area-inset-top, 0px))
-    max(1.25rem, env(safe-area-inset-right, 0px))
-    max(1.25rem, env(safe-area-inset-bottom, 0px))
-    max(1.25rem, env(safe-area-inset-left, 0px));
-  background: #0a0e1a;
+  /* Same token as the site — full atmosphere layers arrive with intro-sequence.css */
+  background-color: var(--bg, #071525);
   color: #e8eefb;
 }

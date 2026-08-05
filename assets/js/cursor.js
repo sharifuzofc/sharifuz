@@ -32,17 +32,29 @@
   const rippleEl = document.createElement("div");
   rippleEl.className = "c-cursor__ripple";
   cursor.append(dotEl, ringEl, rippleEl);
+  /* Own portal on body — z-index 9999 keeps it above the project modal */
   document.body.appendChild(cursor);
 
   const dot = dotEl;
   const ring = ringEl;
   const ripple = rippleEl;
 
-  /* Bubble layer — under header (z:100), under cursor (z:10000) */
+  /* Bubble layer — under header (z:100), under cursor (z:9999) */
   const bubbleLayer = document.createElement("div");
   bubbleLayer.className = "c-bubbles";
   bubbleLayer.setAttribute("aria-hidden", "true");
   document.body.appendChild(bubbleLayer);
+
+  /** Keep cursor as the last body child so later portals cannot bury it in paint order */
+  function ensureCursorOnTop() {
+    if (cursor.parentNode === document.body) {
+      document.body.appendChild(cursor);
+    }
+  }
+  const portalObserver = new MutationObserver(() => {
+    if (cursor.nextSibling) ensureCursorOnTop();
+  });
+  portalObserver.observe(document.body, { childList: true });
 
   /* ---------- State ---------- */
   const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -56,14 +68,14 @@
   const RING_LERP = reduceMotion ? 1 : 0.15;
 
   const hoverSel =
-    "a, button, .btn-sky, .btn-ghost, .f-btn, .nav-hire, .nav-burger, .contact-chip, .contact-submit, .contact-type-pill, summary, [role='button']";
+    "a, button, .btn-sky, .btn-ghost, .f-btn, .nav-hire, .nav-burger, .contact-chip, .contact-submit, .contact-type-pill, summary, [role='button'], .pm-close, .pm-nav, .pm-action, .pm-chips .cs-chip, [data-pm-panel] a, [data-pm-panel] button";
   const viewSel =
     ".proj-card, .proj-thumb, .proj-thumb img, .flagship, .flagship-chrome, .flagship-poster";
   const invertSel =
     ".hero-name, .big-title, .footer-title, .contact-left > h2";
   const rotateSel = ".mini-3d.is-interactive-3d, .mini-3d.is-interactive-3d canvas";
   const magneticSel =
-    "a.btn-sky, a.btn-ghost, a.btn-primary, a.btn-secondary, a.nav-hire, button, .f-btn, .nav-desktop a, .nav-drawer a, .srf-mark, .contact-chip, .contact-submit, .footer-top-chip";
+    "a.btn-sky, a.btn-ghost, a.btn-primary, a.btn-secondary, a.nav-hire, button, .f-btn, .nav-desktop a, .nav-drawer a, .srf-mark, .contact-chip, .contact-submit, .footer-top-chip, .pm-close, .pm-nav, .pm-action";
   /* Pause foam over interactive UI (incl. discipline switcher) */
   const bubblePauseSel =
     hoverSel +

@@ -213,26 +213,15 @@
   addEventListener("scroll", onScroll, { passive: true });
 })();
 
-/* ============ HERO LETTER SPLIT (per-word nowrap — never mid-word wrap) ============ */
+/* ============ HERO NAME — keep structural .line spans; a11y label = full name ============ */
 const heroName = document.querySelector("[data-hero-name]");
 if (heroName) {
-  const text = heroName.textContent.trim().replace(/\u00a0/g, " ");
-  heroName.setAttribute("aria-label", text);
-  heroName.textContent = "";
-  let i = 0;
-  text.split(/(\s+)/).forEach((token) => {
-    if (!token) return;
-    if (/^\s+$/.test(token)) return; /* gap handled by flex gap between .word */
-    const word = document.createElement("span");
-    word.className = "word";
-    [...token].forEach((ch) => {
-      const span = document.createElement("span");
-      span.className = "char";
-      span.style.setProperty("--i", String(i++));
-      span.textContent = ch;
-      word.appendChild(span);
-    });
-    heroName.appendChild(word);
+  if (!heroName.getAttribute("aria-label")) {
+    const lines = [...heroName.querySelectorAll(".line")].map((el) => el.textContent.trim());
+    heroName.setAttribute("aria-label", lines.join(" ") || "Sharifuz Zaman");
+  }
+  heroName.querySelectorAll(".line").forEach((line, i) => {
+    line.style.setProperty("--line-i", String(i));
   });
 }
 
@@ -487,6 +476,7 @@ if (heroName) {
   const moreCount = document.querySelector("[data-work-more-count]");
   const moreDone = document.querySelector("[data-work-more-done]");
   const moreTotalEls = document.querySelectorAll("[data-work-more-total]");
+  const workCountEl = document.querySelector("[data-work-count]");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mqMobile = matchMedia("(max-width: 767px)");
   const PAGE = 3;
@@ -494,6 +484,64 @@ if (heroName) {
   let entered = false;
   let activeFilter = "all";
   let visibleCount = PAGE;
+
+  /**
+   * Single catalog for All / category / subline counts.
+   * Includes the featured flagship + every grid card (deduped by slug).
+   */
+  function buildWorkCatalog() {
+    const catalog = [];
+    const seen = new Set();
+
+    const flagship = document.querySelector("#work [data-flagship]");
+    if (flagship) {
+      const slug = flagship.dataset.projectSlug || "flagship";
+      seen.add(slug);
+      catalog.push({
+        slug,
+        cat: flagship.dataset.cat || "web",
+        featured: true,
+      });
+    }
+
+    projects.forEach((el, i) => {
+      const slug =
+        el.querySelector("[data-project-slug]")?.dataset.projectSlug ||
+        el.dataset.projectSlug ||
+        `proj-${i}`;
+      if (seen.has(slug)) return;
+      seen.add(slug);
+      catalog.push({
+        slug,
+        cat: el.dataset.cat || "",
+        featured: false,
+      });
+    });
+
+    return catalog;
+  }
+
+  function padCount(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function syncWorkCounts() {
+    const catalog = buildWorkCatalog();
+    const counts = {
+      all: catalog.length,
+      web: catalog.filter((p) => p.cat === "web").length,
+      sqa: catalog.filter((p) => p.cat === "sqa").length,
+      design: catalog.filter((p) => p.cat === "design" || p.cat === "video").length,
+    };
+
+    Object.entries(counts).forEach(([key, value]) => {
+      filterBar.querySelectorAll(`[data-filter-count="${key}"]`).forEach((el) => {
+        el.textContent = padCount(value);
+      });
+    });
+
+    if (workCountEl) workCountEl.textContent = String(counts.all);
+  }
 
   function moveInk() {
     if (!ink || !track) return;
@@ -701,7 +749,8 @@ if (heroName) {
     });
   }
 
-  // Initial highlight + ink + mobile page
+  // Counts first (filter supers + subline), then highlight / ink / mobile page
+  syncWorkCounts();
   applyPagination();
   let inkRaf = 0;
   const syncInk = () => {

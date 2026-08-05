@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- Critical FOUC shield — paints before any external CSS/JS -->
   <style>
+    :root { --bg: #071525; }
     html, body {
       margin: 0;
-      background: #0a0e1a;
+      background: var(--bg, #071525);
       color: #e6edf3;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -17,7 +18,9 @@
     a { color: inherit; text-decoration: none; }
     img, video { max-width: 100%; height: auto; display: block; }
     /* Icon SVGs without explicit size — never blow up to intrinsic viewBox pixels */
-    svg:not([width]):not([height]) { width: 1.25em; height: 1.25em; display: block; }
+    svg:not([width]):not([height]):not(.intro-eye):not(.intro-sequence__grain) {
+      width: 1.25em; height: 1.25em; display: block;
+    }
     svg[width][height], svg[viewBox="0 0 280 160"], svg[viewBox="0 0 360 220"] {
       max-width: 100%;
       height: auto;
@@ -28,89 +31,45 @@
     html:not(.assets-ready) body > *:not(#boot-screen):not(script):not(style):not(noscript) {
       visibility: hidden !important;
     }
+    /* FOUC first frame: site navy + fine grain — continuous with intro / home */
     #boot-screen {
       position: fixed;
       inset: 0;
       z-index: 99999;
       width: 100%;
+      width: 100dvw;
       height: 100%;
+      height: 100vh;
       height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 1.25rem;
       box-sizing: border-box;
-      background: #0a0e1a;
+      background:
+        linear-gradient(180deg, #0b1020 0%, #070b14 55%, #05070d 100%),
+        var(--bg, #071525);
+      background-color: var(--bg, #071525);
       color: #e6edf3;
       transition: opacity 320ms ease, visibility 320ms ease;
+      overflow: hidden;
     }
     #boot-screen.boot-done {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    #boot-screen .boot-panel { width: min(92vw, 640px); }
-    #boot-screen .boot-window {
-      border-radius: 14px;
-      background: linear-gradient(180deg, #141e30 0%, #0a101e 100%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-    #boot-screen .boot-chrome {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.7rem 0.9rem;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.12);
-      background: rgba(7, 11, 20, 0.55);
-    }
-    #boot-screen .boot-dot {
-      width: 10px; height: 10px; border-radius: 50%; display: inline-block;
-    }
-    #boot-screen .boot-dot--r { background: #ff5f57; }
-    #boot-screen .boot-dot--y { background: #febc2e; }
-    #boot-screen .boot-dot--g { background: #28c840; }
-    #boot-screen .boot-title {
-      flex: 1;
-      text-align: center;
-      font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: rgba(200, 221, 240, 0.55);
-      margin-right: 2rem;
-    }
-    #boot-screen .boot-body {
-      min-height: 7.5rem;
-      padding: 1rem 1.1rem;
-      font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-      font-size: clamp(0.7rem, 2.6vw, 0.9rem);
-      color: #22d3ee;
-    }
-    #boot-screen .boot-bar-wrap {
-      margin-top: 1rem;
-      height: 2px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      overflow: hidden;
-    }
-    #boot-screen .boot-bar {
-      height: 100%;
-      width: 18%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6);
-    }
-    #boot-screen .boot-pct {
-      margin-top: 0.5rem;
-      font-family: ui-monospace, Menlo, Consolas, monospace;
-      font-size: 11px;
-      color: rgba(125, 211, 252, 0.75);
+    #boot-screen .boot-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.02;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
     }
   </style>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://api.web3forms.com https://formspree.io; form-action 'self' https://api.web3forms.com https://formspree.io mailto:; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="google-site-verification" content="YX6t-_fqW6P0uBzF7qk8kandtDpxl9VAuAgq4Vjpoew" />
   <title>Sharifuz :: Web-App | SQA | GFX | VFX</title>
-  <meta name="description" content="Hire Sharifuz Zaman — freelance web developer &amp; QA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
+  <meta name="description" content="Hire Sharifuz Zaman — freelance web developer &amp; SQA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
   <meta name="author" content="Sharifuz Zaman" />
   <meta name="copyright" content="© 2026 Sharifuz Zaman" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
@@ -118,7 +77,7 @@
   <link rel="canonical" href="https://sharifuzofc.github.io/" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:title" content="Sharifuz :: Web-App | SQA | GFX | VFX" />
-  <meta property="og:description" content="Hire Sharifuz Zaman — freelance web developer &amp; QA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
+  <meta property="og:description" content="Hire Sharifuz Zaman — freelance web developer &amp; SQA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sharifuzofc.github.io/" />
   <meta property="og:site_name" content="Sharifuz Zaman" />
@@ -129,7 +88,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Sharifuz :: Web-App | SQA | GFX | VFX" />
-  <meta name="twitter:description" content="Hire Sharifuz Zaman — freelance web developer &amp; QA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
+  <meta name="twitter:description" content="Hire Sharifuz Zaman — freelance web developer &amp; SQA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
   <meta name="twitter:image" content="https://sharifuzofc.github.io/assets/images/og-home.jpg" />
   <meta name="twitter:image:alt" content="Sharifuz Zaman — web app developer and SQA engineer portfolio" />
   <script type="application/ld+json">
@@ -277,19 +236,9 @@
 </head>
 
 <body data-sz-origin="sharifuzofc.github.io">
-  <!-- Static first paint: dark terminal — never raw HTML (FOUC shield) -->
+  <!-- Static first paint: pure dark + grain (FOUC shield before IntroSequence) -->
   <div id="boot-screen" role="status" aria-live="polite" aria-label="Loading portfolio">
-    <div class="boot-panel">
-      <div class="boot-window">
-        <div class="boot-chrome" aria-hidden="true">
-          <span><i class="boot-dot boot-dot--r"></i> <i class="boot-dot boot-dot--y"></i> <i class="boot-dot boot-dot--g"></i></span>
-          <span class="boot-title">sharifuz.dev — compile</span>
-        </div>
-        <div class="boot-body">$ init sharifuz.dev --mode=production<span aria-hidden="true">_</span></div>
-      </div>
-      <div class="boot-bar-wrap"><div class="boot-bar"></div></div>
-      <div class="boot-pct">0%</div>
-    </div>
+    <div class="boot-grain" aria-hidden="true"></div>
   </div>
 
   <noscript>
@@ -411,23 +360,28 @@
       <canvas id="hero-canvas" aria-hidden="true"></canvas>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-content">
-        <div class="hero-photo" data-hero-photo>
-          <div class="hero-photo-inner">
-            <span class="hero-photo-glow" aria-hidden="true"></span>
-            <span class="hero-photo-ring" aria-hidden="true"></span>
-            <img
-              src="/assets/profile-large.jpg"
-              alt="Sharifuz Zaman, web app developer and SQA engineer in Dhaka"
-              width="220"
-              height="220"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
+        <div class="hero-brand">
+          <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
+          <div class="hero-photo" data-hero-photo>
+            <div class="hero-photo-inner">
+              <span class="hero-photo-glow" aria-hidden="true"></span>
+              <span class="hero-photo-ring" aria-hidden="true"></span>
+              <img
+                src="/assets/profile-large.jpg"
+                alt="Sharifuz Zaman — web developer and SQA engineer"
+                width="220"
+                height="220"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </div>
           </div>
+          <h1 class="hero-name" data-hero-name aria-label="Sharifuz Zaman">
+            <span class="line">Sharifuz</span>
+            <span class="line">Zaman</span>
+          </h1>
         </div>
-        <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-        <h1 class="hero-name" data-hero-name>SHARIFUZ&nbsp;ZAMAN</h1>
         <p class="hero-seo-lead sr-only">
           Sharifuz Zaman portfolio — freelance web developer and SQA engineer based in Dhaka, Bangladesh, working worldwide.
         </p>
@@ -556,7 +510,7 @@
               <span class="stat-tile-value" data-count="3" data-suffix="+">0</span>
               <span class="stat-tile-label">
                 <span class="stat-label-full">Years freelancing</span>
-                <span class="stat-label-short">Years freelance</span>
+                <span class="stat-label-short">Years</span>
               </span>
             </span>
           </li>
@@ -574,9 +528,8 @@
             </span>
           </li>
         </ul>
+        <a class="scroll-pill" href="#services" aria-label="Scroll down to services"><span></span></a>
       </div>
-
-      <a class="scroll-pill" href="#services" aria-label="Scroll down to services"><span></span></a>
     </section>
 
     <!-- marquee — 2 identical halves; JS drive (grab / throw / auto-resume) -->
@@ -651,8 +604,8 @@
     <section class="expertise" id="services" aria-label="Services">
       <div class="section-head">
         <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-        <h2 class="big-title">Freelance services from Dhaka</h2>
-        <p class="section-lead mono">Web apps, SQA automation, design &amp; video — one pipeline: build → test → design → edit.</p>
+        <h2 class="big-title">Build. Test. Brand. Edit.</h2>
+        <p class="section-lead mono expertise-lead">Web apps, SQA automation, design &amp; video — one pipeline: build → test → design → edit.</p>
       </div>
 
       <div class="exp-layout">
@@ -914,25 +867,23 @@
       <div class="work-band">
         <div class="work-head">
           <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-          <div class="work-title-row">
-            <h2 class="big-title left">Sharifuz Zaman portfolio work</h2>
-            <div class="filter-bar" data-filter-bar>
-              <div class="filter-track">
-                <button type="button" class="f-btn active" data-filter="all">All<sup>11</sup></button>
-                <span class="f-sep" aria-hidden="true">/</span>
-                <button type="button" class="f-btn" data-filter="web">Web Development<sup>05</sup></button>
-                <span class="f-sep" aria-hidden="true">/</span>
-                <button type="button" class="f-btn" data-filter="sqa">SQA Testing<sup>03</sup></button>
-                <span class="f-sep" aria-hidden="true">/</span>
-                <button type="button" class="f-btn" data-filter="design">Design &amp; Video<sup>04</sup></button>
-                <span class="filter-ink" data-filter-ink aria-hidden="true"></span>
-              </div>
+          <h2 class="big-title work-title">Real projects. Real outcomes.</h2>
+          <div class="filter-bar" data-filter-bar>
+            <div class="filter-track">
+              <button type="button" class="f-btn active" data-filter="all">All<sup data-filter-count="all">00</sup></button>
+              <span class="f-sep" aria-hidden="true">/</span>
+              <button type="button" class="f-btn" data-filter="web">Web Development<sup data-filter-count="web">00</sup></button>
+              <span class="f-sep" aria-hidden="true">/</span>
+              <button type="button" class="f-btn" data-filter="sqa">SQA Testing<sup data-filter-count="sqa">00</sup></button>
+              <span class="f-sep" aria-hidden="true">/</span>
+              <button type="button" class="f-btn" data-filter="design">Design &amp; Video<sup data-filter-count="design">00</sup></button>
+              <span class="filter-ink" data-filter-ink aria-hidden="true"></span>
             </div>
           </div>
-          <p class="work-lead mono">12 projects — built, tested, branded, and edited end-to-end.</p>
+          <p class="work-lead mono"><span data-work-count>0</span> projects — built, tested, branded, and edited end-to-end.</p>
         </div>
 
-        <article class="flagship reveal liquid-glass liquid-glass--card" data-flagship>
+        <article class="flagship reveal liquid-glass liquid-glass--card" data-flagship data-cat="web" data-project-slug="finance">
           <div class="flagship-media">
             <div class="flagship-float">
               <div class="flagship-chrome" aria-hidden="true">
@@ -984,7 +935,7 @@
               <li>Tailwind</li>
               <li>REST API</li>
             </ul>
-            <a class="flagship-cta liquid-glass liquid-glass--cyan" href="/work/finance.html">View Finance fintech web app case study <span aria-hidden="true">→</span></a>
+            <a class="flagship-cta liquid-glass liquid-glass--cyan" href="/work/finance.html" data-project-slug="finance" data-project-open="finance">View Finance fintech web app case study <span aria-hidden="true">→</span></a>
           </div>
         </article>
       </div>
@@ -992,7 +943,7 @@
       <ul class="project-grid" data-projects>
         <li class="proj is-highlight" data-cat="web">
           <!-- EDIT-ME: refine Pulse title / outcome / tags when client copy is final -->
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/pulse.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/pulse.html" data-project-slug="pulse">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1045,7 +996,7 @@
           </a>
         </li>
         <li class="proj" data-cat="web">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/orizon.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/orizon.html" data-project-slug="orizon">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1087,7 +1038,7 @@
           </a>
         </li>
         <li class="proj" data-cat="design">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/fundo.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/fundo.html" data-project-slug="fundo">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1124,7 +1075,7 @@
           </a>
         </li>
         <li class="proj" data-cat="sqa">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/brawlhalla.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/brawlhalla.html" data-project-slug="brawlhalla">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1162,7 +1113,7 @@
           </a>
         </li>
         <li class="proj" data-cat="design">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/dsm.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/dsm.html" data-project-slug="dsm">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1200,7 +1151,7 @@
           </a>
         </li>
         <li class="proj" data-cat="design">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/metaspark.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/metaspark.html" data-project-slug="metaspark">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1238,7 +1189,7 @@
           </a>
         </li>
         <li class="proj" data-cat="web">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/summary.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/summary.html" data-project-slug="summary">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1281,7 +1232,7 @@
           </a>
         </li>
         <li class="proj" data-cat="sqa">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/taskflow.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/taskflow.html" data-project-slug="taskflow">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1321,7 +1272,7 @@
           </a>
         </li>
         <li class="proj" data-cat="web">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/arrival.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/arrival.html" data-project-slug="arrival">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1359,7 +1310,7 @@
           </a>
         </li>
         <li class="proj" data-cat="sqa">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/shoplane.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/shoplane.html" data-project-slug="shoplane">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1397,7 +1348,7 @@
           </a>
         </li>
         <li class="proj" data-cat="design">
-          <a class="proj-card liquid-glass liquid-glass--card" href="/work/lumen.html">
+          <a class="proj-card liquid-glass liquid-glass--card" href="/work/lumen.html" data-project-slug="lumen">
             <figure class="proj-thumb proj-thumb--poster">
               <div class="dash-poster" aria-hidden="true">
                 <svg width="360" height="220" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1444,9 +1395,9 @@
         <button type="button" class="work-more__btn liquid-glass" data-work-more-btn>
           <span class="lg-shine"></span>
           <span class="work-more__label">Show more projects <span aria-hidden="true">↓</span></span>
-          <span class="work-more__count mono" data-work-more-count>3 / 11</span>
+          <span class="work-more__count mono" data-work-more-count>0 / 0</span>
         </button>
-        <a class="work-more__done mono" href="#contact" data-work-more-done hidden>That's all <span data-work-more-total>11</span> — Start a project →</a>
+        <a class="work-more__done mono" href="#contact" data-work-more-done hidden>That's all <span data-work-more-total>0</span> — Start a project →</a>
       </div>
     </section>
 
@@ -1458,10 +1409,11 @@
       4. Availability + response-time signal next to a mid-page CTA lifts conversion on solo portfolios.
       5. Differentiator in the process — for me: build AND QA in one person (step 3 is the trust spike).
     -->
-    <section class="process" id="process" aria-label="Process">
+    <section class="process" id="process" aria-labelledby="process-title">
       <div class="section-head">
         <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-        <h2 class="big-title">Process: from brief<br />to launch</h2>
+        <p class="process-eyebrow mono">PROCESS</p>
+        <h2 class="big-title process-title" id="process-title">No handoffs. No surprises.</h2>
         <p class="section-lead mono">One accountable person — I build it, then I QA it before you ever see it.</p>
       </div>
 
@@ -1575,7 +1527,7 @@
     <section class="about" id="about" aria-label="About">
       <div class="section-head">
         <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-        <h2 class="big-title">About Sharifuz Zaman</h2>
+        <h2 class="big-title about-title">About Sharifuz Zaman</h2>
       </div>
       <article class="about-card liquid-glass liquid-glass--card glass reveal">
         <div class="about-photo">
@@ -1618,49 +1570,84 @@
     </section>
 
     <!-- ============ CONTACT ============ -->
-    <section class="contact" id="contact" aria-label="Contact">
+    <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="contact-left">
         <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-        <h2>Contact Sharifuz Zaman — let’s scope your project</h2>
-        <p class="contact-lead">
-          Hire a freelance web developer or QA automation engineer in Dhaka. Tell me what you’re building —
-          I’ll reply within 24 hours with scope, timeline, and an honest feasibility check.
-        </p>
+        <header class="contact-intro">
+          <p class="contact-eyebrow mono">CONTACT</p>
+          <h2 class="contact-title" id="contact-title">Let's scope your project</h2>
+          <p class="contact-lead">
+            Tell me what you're building. Reply within
+            <strong class="contact-lead-accent">24 hours</strong>
+            with scope, timeline, and an honest fit check.
+          </p>
+        </header>
 
-        <ul class="contact-takeon" aria-label="What I take on">
-          <li><span class="contact-dot contact-dot--web" aria-hidden="true"></span>Web apps &amp; dashboards</li>
-          <li><span class="contact-dot contact-dot--sqa" aria-hidden="true"></span>QA passes &amp; test automation</li>
-          <li><span class="contact-dot contact-dot--design" aria-hidden="true"></span>Brand kits &amp; thumbnails</li>
-          <li><span class="contact-dot contact-dot--video" aria-hidden="true"></span>Reels, ads &amp; long-form edits</li>
-        </ul>
-
-        <div class="contact-chips" aria-label="Direct contact">
-          <button
-            type="button"
-            class="contact-chip liquid-glass"
-            data-copy="sharifuzofc@gmail.com"
-            aria-label="Copy email address sharifuzofc@gmail.com"
-          >
-            <span class="lg-shine"></span>
-            <span data-copy-label>sharifuzofc@gmail.com</span>
-            <span class="sr-only" aria-live="polite" data-copy-live></span>
-          </button>
-          <a class="contact-chip liquid-glass" href="tel:+8801919729159">
-            <span class="lg-shine"></span>+880 1919-729159
-          </a>
-          <span class="contact-chip contact-chip--static liquid-glass">
-            <span class="lg-shine"></span>Dhaka · works worldwide
-          </span>
+        <div class="contact-block">
+          <p class="contact-block-label mono">I take on</p>
+          <ul class="contact-takeon" aria-label="What I take on">
+            <li><span class="contact-dot contact-dot--web" aria-hidden="true"></span>Web apps</li>
+            <li><span class="contact-dot contact-dot--sqa" aria-hidden="true"></span>QA &amp; automation</li>
+            <li><span class="contact-dot contact-dot--design" aria-hidden="true"></span>Brand kits</li>
+            <li><span class="contact-dot contact-dot--video" aria-hidden="true"></span>Video edits</li>
+          </ul>
         </div>
 
+        <div class="contact-block">
+          <p class="contact-block-label mono">Reach me</p>
+          <ul class="contact-chips" aria-label="Direct contact">
+            <li>
+              <a class="contact-chip liquid-glass" href="mailto:sharifuzofc@gmail.com">
+                <span class="lg-shine"></span>
+                <span class="contact-chip-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
+                </span>
+                <span class="contact-chip-text">
+                  <span class="contact-chip-kicker mono">Email</span>
+                  <span class="contact-chip-value">sharifuzofc@gmail.com</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="contact-chip liquid-glass" href="tel:+8801919729159">
+                <span class="lg-shine"></span>
+                <span class="contact-chip-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A16 16 0 014.5 5.7 2 2 0 016.5 3.5z"/></svg>
+                </span>
+                <span class="contact-chip-text">
+                  <span class="contact-chip-kicker mono">Phone</span>
+                  <span class="contact-chip-value">+880 1919-729159</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <span class="contact-chip contact-chip--static liquid-glass">
+                <span class="lg-shine"></span>
+                <span class="contact-chip-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+                </span>
+                <span class="contact-chip-text">
+                  <span class="contact-chip-kicker mono">Based in</span>
+                  <span class="contact-chip-value">Dhaka · worldwide remote</span>
+                </span>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- TODO: swap for a dated booking window when confirmed -->
         <p class="contact-reply mono">
           <span class="avail-dot" aria-hidden="true"></span>
-          Replies within 24 hours
+          <span data-availability-todo>Open for new projects</span>
         </p>
       </div>
 
       <aside class="contact-card liquid-glass liquid-glass--card" aria-label="Start a project form">
-        <h3>Start a project</h3>
+        <div class="contact-card-head">
+          <p class="contact-card-eyebrow mono">Form</p>
+          <h3>Start a project</h3>
+          <p class="contact-card-note mono">Takes about 60 seconds</p>
+        </div>
 
         <!--
           Web3Forms backend (static site — no server).
@@ -1704,6 +1691,7 @@
                 name="name"
                 type="text"
                 autocomplete="name"
+                placeholder="Your name"
                 required
                 aria-describedby="contact-name-error"
               />
@@ -1720,6 +1708,7 @@
                 autocomplete="email"
                 inputmode="email"
                 spellcheck="false"
+                placeholder="you@company.com"
                 required
                 aria-describedby="contact-email-error"
               />
@@ -1733,6 +1722,7 @@
                 id="contact-message"
                 name="message"
                 rows="4"
+                placeholder="A short description of the project, rough timeline, and budget range…"
                 required
                 aria-describedby="contact-message-error"
               ></textarea>
@@ -1762,6 +1752,7 @@
               </button>
               <button type="button" class="contact-retry" data-contact-retry hidden>Retry</button>
             </div>
+            <p class="contact-privacy mono">No spam, no mailing list — your details are only used to reply.</p>
           </div>
         </form>
       </aside>

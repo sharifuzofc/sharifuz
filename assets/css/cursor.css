@@ -19,7 +19,13 @@ html.has-custom-cursor label,
 html.has-custom-cursor .proj,
 html.has-custom-cursor .f-btn,
 html.has-custom-cursor .nav-hire,
-html.has-custom-cursor summary {
+html.has-custom-cursor summary,
+html.has-custom-cursor .pm-root,
+html.has-custom-cursor .pm-root *,
+html.has-custom-cursor .pm-close,
+html.has-custom-cursor .pm-nav,
+html.has-custom-cursor .pm-action,
+html.has-custom-cursor .pm-chips .cs-chip {
   cursor: none;
 }
 
@@ -37,7 +43,8 @@ html.has-custom-cursor [contenteditable="true"] {
   left: 0;
   width: 0;
   height: 0;
-  z-index: 10000;
+  /* Above project modal (9000) — always the topmost pointer chrome */
+  z-index: 9999;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s ease;
@@ -211,7 +218,7 @@ html.has-custom-cursor [contenteditable="true"] {
   }
 }
 
-/* Foam bubble trail — under header (100), under custom cursor (10000) */
+/* Foam bubble trail — under header (100), under custom cursor (9999) */
 .c-bubbles {
   position: fixed;
   inset: 0;

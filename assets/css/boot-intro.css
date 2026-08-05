@@ -1,297 +1,22 @@
-/* ============================================================
-   Boot intro — solid #0a0e1a shell. NEVER use backdrop-filter.
-   ============================================================ */
-
-#intro {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  width: 100%;
-  width: 100dvw;
-  height: 100%;
-  height: 100vh; /* fallback */
-  height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding:
-    max(1.25rem, env(safe-area-inset-top, 0px))
-    max(1.25rem, env(safe-area-inset-right, 0px))
-    max(1.25rem, env(safe-area-inset-bottom, 0px))
-    max(1.25rem, env(safe-area-inset-left, 0px));
-  background: #0a0e1a;
-  color: #e8eefb;
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  /* Explicit: no blur / no filter — solid paint only */
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  filter: none !important;
-  transition:
-    opacity 450ms cubic-bezier(0.65, 0, 0.35, 1),
-    transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
-  will-change: opacity, transform;
-}
-
-/* Exit: wipe up + fade (panel scales up slightly via JS) */
-#intro.intro-done,
-#intro.intro-wipe {
-  opacity: 0;
-  transform: translate3d(0, -10%, 0);
-  pointer-events: none;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  filter: none !important;
-}
-
-#intro.intro-done .boot-intro__panel,
-#intro.intro-wipe .boot-intro__panel {
-  transform: scale(1.02);
-  opacity: 0;
-  transition:
-    transform 200ms cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 200ms cubic-bezier(0.65, 0, 0.35, 1);
-  will-change: transform, opacity;
-}
-
-#intro *,
-#intro *::before,
-#intro *::after {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.boot-intro__panel {
-  width: min(92vw, 640px);
-  max-width: 100%;
-  transition:
-    transform 200ms cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 200ms cubic-bezier(0.65, 0, 0.35, 1);
-  transform: scale(1);
-  opacity: 1;
-  will-change: transform, opacity;
-}
-
-/* Solid liquid-glass look — no backdrop-filter */
-.boot-intro__window {
-  border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    rgba(18, 26, 42, 0.98) 0%,
-    rgba(8, 12, 22, 0.99) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    0 28px 72px rgba(0, 0, 0, 0.58),
-    0 0 0 1px rgba(34, 211, 238, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.boot-intro__chrome {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 0.9rem;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.12);
-  background: rgba(7, 11, 20, 0.55);
-}
-
-.boot-intro__traffic {
-  display: inline-flex;
-  gap: 6px;
-  flex: 0 0 auto;
-}
-
-.boot-intro__dot {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.25);
-}
-
-.boot-intro__dot--red { background: #ff5f57; }
-.boot-intro__dot--yellow { background: #febc2e; }
-.boot-intro__dot--green { background: #28c840; }
-
-.boot-intro__chrome-title {
-  flex: 1 1 auto;
-  text-align: center;
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: rgba(200, 221, 240, 0.55);
-  margin-right: 2.2rem;
-}
-
-.boot-intro__scroll {
-  height: calc(6.5 * 1.6em);
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 1rem 1.15rem 1.15rem;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-}
-
-.boot-intro__term {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 100%;
-  min-width: 0;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: clamp(0.65rem, 2.6vw, 0.95rem);
-  line-height: 1.55;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-}
-
-.boot-intro__line {
-  display: block;
-  white-space: pre;
-  overflow-wrap: normal;
-  word-break: normal;
-  color: #e8eefb;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-.boot-intro__line.is-in {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.boot-intro__line.is-aged {
-  opacity: 0.38;
-}
-
-.boot-intro__line.is-in.is-aged {
-  opacity: 0.38;
-}
-
-.boot-intro__tag {
-  font-weight: 600;
-  margin-right: 0.55em;
-}
-
-.boot-intro__tag--cyan { color: #22d3ee; }
-.boot-intro__tag--pink { color: #f472b6; }
-.boot-intro__tag--green { color: #34d399; }
-.boot-intro__tag--violet { color: #a78bfa; }
-.boot-intro__tag--orange { color: #fb923c; }
-
-.boot-intro__text { color: #c8d5e8; }
-
-.boot-intro__ok {
-  display: inline-block;
-  margin-left: 0.35em;
-  font-weight: 700;
-  transform: scale(0);
-  transform-origin: center;
-  opacity: 0;
-}
-.boot-intro__ok--cyan { color: #22d3ee; }
-.boot-intro__ok--green { color: #4ade80; }
-.boot-intro__ok--pink { color: #f472b6; }
-.boot-intro__ok--violet { color: #a78bfa; }
-.boot-intro__ok--orange { color: #fb923c; }
-
-.boot-intro__caret {
-  display: inline-block;
-  color: #22d3ee;
-  margin-left: 1px;
-  animation: boot-caret 1.1s steps(2) infinite;
-}
-
-@keyframes boot-caret {
-  to { opacity: 0; }
-}
-
-.boot-intro__bar-wrap {
-  margin-top: 1rem;
-  height: 2px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  overflow: hidden;
-}
-
-.boot-intro__bar {
-  height: 100%;
-  width: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #22d3ee 0%, #67e8f9 35%, #a78bfa 70%, #f472b6 100%);
-  transform: scaleX(0);
-  transform-origin: left center;
-  will-change: transform;
-  transition: none;
-}
-
-.boot-intro__pct {
-  margin-top: 0.5rem;
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: rgba(125, 211, 252, 0.75);
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-}
-
-.boot-intro__skip {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-  z-index: 2;
-  appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(10, 14, 26, 0.72);
-  color: rgba(200, 221, 240, 0.85);
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  padding: 0.55rem 0.85rem;
-  min-height: 44px;
-  min-width: 44px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    color 160ms ease,
-    border-color 160ms ease,
-    background 160ms ease;
-}
-
-.boot-intro__skip:hover,
-.boot-intro__skip:focus-visible {
-  color: #fff;
-  border-color: rgba(34, 211, 238, 0.55);
-  background: rgba(14, 22, 40, 0.9);
-  outline: none;
-}
-
-.boot-intro__skip[hidden] {
-  display: none !important;
-}
+/*
+ * Intro handoff + hero entrance cascade.
+ * Sequence visuals live in intro-sequence.css.
+ */
 
 /*
  * Hero entrance cascade (after intro wipe handoff):
  *   photo → name → identity/switcher → CTAs → 4 stat tiles
- * JS adds intro-done ~100ms before wipe clears — slight overlap.
+ * JS adds intro-done slightly before overlay clears — slight overlap.
  */
 html:not(.intro-done) .hero-photo {
   animation: none !important;
   opacity: 0;
-  transform: scale(0.92);
+  transform: scale(0.92) translateY(var(--hero-optical-y, 0.35rem));
 }
-html:not(.intro-done) .hero-name .char {
+html:not(.intro-done) .hero-name .line {
   animation: none !important;
   opacity: 0;
-  transform: translateY(1.1em) rotateX(-60deg);
+  transform: translateY(0.45em);
 }
 html:not(.intro-done) .hero-identity,
 html:not(.intro-done) .hero-cta,
@@ -305,68 +30,23 @@ html.intro-done .hero-photo {
   animation: heroPhotoIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: 0ms;
 }
-html.intro-done .hero-name .char {
-  animation: charIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  /* After photo (300ms) — letters rise as the cascade */
-  animation-delay: calc(0.32s + var(--i) * 0.045s);
+html.intro-done .hero-name .line {
+  animation: heroLineIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.28s + var(--line-i, 0) * 80ms);
 }
 html.intro-done .hero-identity {
-  animation: fadeUp 0.9s 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeUp 0.9s 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 html.intro-done .hero-cta {
-  animation: fadeUp 0.9s 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeUp 0.9s 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 html.intro-done .hero-stats {
-  animation: fadeUp 0.9s 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@media (max-width: 767px) {
-  #intro {
-    padding:
-      max(1rem, env(safe-area-inset-top, 0px))
-      max(1rem, env(safe-area-inset-right, 0px))
-      max(1rem, env(safe-area-inset-bottom, 0px))
-      max(1rem, env(safe-area-inset-left, 0px));
-  }
-  .boot-intro__panel { width: min(92vw, 640px); max-width: 100%; }
-  .boot-intro__chrome-title { font-size: 10px; margin-right: 1.4rem; }
-  .boot-intro__scroll { height: calc(6.5 * 1.65em); padding: 0.8rem 0.9rem 0.95rem; }
-  .boot-intro__skip { font-size: 11px; padding: 0.5rem 0.75rem; }
-}
-
-/* Abbreviate visual density on very small phones via shorter line height */
-@media (max-width: 400px) {
-  .boot-intro__term { letter-spacing: 0; }
-  .boot-intro__line { white-space: pre; }
+  animation: fadeUp 0.9s 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #intro {
-    transition-duration: 180ms;
-    transform: none !important;
-  }
-  #intro.intro-done .boot-intro__panel,
-  #intro.intro-wipe .boot-intro__panel {
-    transform: none;
-    transition-duration: 180ms;
-  }
-  .boot-intro__line {
-    transition: none;
-    opacity: 1;
-    transform: none;
-  }
-  .boot-intro__ok,
-  .boot-intro__caret {
-    animation: none;
-    transform: none;
-    opacity: 1;
-  }
-  .boot-intro__caret { opacity: 1; }
-  .boot-intro__term {
-    transition: none !important;
-  }
-  html:not(.intro-done) .hero-name .char,
-  html.intro-done .hero-name .char {
+  html:not(.intro-done) .hero-name .line,
+  html.intro-done .hero-name .line {
     animation: none !important;
     opacity: 1;
     transform: none;
@@ -375,7 +55,7 @@ html.intro-done .hero-stats {
   html.intro-done .hero-photo {
     animation: none !important;
     opacity: 1;
-    transform: none;
+    transform: translateY(var(--hero-optical-y, 0.35rem));
   }
   html:not(.intro-done) .hero-identity,
   html:not(.intro-done) .hero-cta,

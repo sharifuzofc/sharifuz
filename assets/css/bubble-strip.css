@@ -14,15 +14,35 @@
   background: transparent;
 }
 
-.hero-content .bubble-strip {
-  width: min(100%, 36rem);
-  height: min(64px, 8vh);
+/*
+ * Hero foam field — out of flex flow inside .hero-brand so it cannot
+ * open a gap between the portrait and the name. Frames the brand unit.
+ */
+.hero-brand .bubble-strip {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translateX(-50%);
+  width: min(120%, 36rem);
+  height: min(44px, 5.5vh);
   margin: 0;
-  flex-shrink: 1;
+  z-index: 0;
+  pointer-events: none;
+  flex-shrink: 0;
 }
 
+/*
+ * Contact foam — out of flex flow so left column tops align with the form card.
+ */
 .contact-left .bubble-strip {
-  max-width: 28rem;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(100%, 28rem);
+  height: min(40px, 5vh);
+  margin: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .sb-bubble {

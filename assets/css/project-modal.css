@@ -1,0 +1,611 @@
+/* ============================================================
+   Project detail modal (Work section lightbox)
+   ============================================================ */
+
+.pm-root {
+  position: fixed;
+  inset: 0;
+  /* Below custom cursor (9999); above page chrome */
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(0.75rem, env(safe-area-inset-top, 0px))
+    max(1rem, env(safe-area-inset-right, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px))
+    max(1rem, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+  overflow: visible;
+}
+
+.pm-root.is-open {
+  pointer-events: auto;
+}
+
+.pm-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: rgba(8, 15, 28, 0.55);
+  background-image: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    rgba(3, 7, 18, 0.35) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pm-backdrop {
+    background-color: rgba(8, 15, 28, 0.82);
+    background-image: radial-gradient(
+      ellipse at center,
+      transparent 0%,
+      rgba(3, 7, 18, 0.4) 100%
+    );
+  }
+}
+
+.pm-root.is-open .pm-backdrop {
+  opacity: 1;
+}
+
+.pm-root.is-closing .pm-backdrop {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-backdrop {
+    transition: none;
+  }
+  .pm-root.is-open .pm-backdrop,
+  .pm-root.is-closing .pm-backdrop {
+    transition: none;
+  }
+}
+
+.pm-panel {
+  --lg-radius: 1.25rem;
+  position: relative;
+  z-index: 1; /* stacking above backdrop within .pm-root (≈9001) */
+  width: min(92vw, 1100px);
+  max-height: min(88dvh, 900px);
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* Opaque enough for AA body text over blurred page */
+  background: rgba(11, 31, 56, 0.96);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition:
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+}
+
+.pm-root.is-open .pm-panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.pm-root.is-closing .pm-panel {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition-duration: 160ms;
+}
+
+.pm-root.is-reduced .pm-panel,
+.pm-root.is-reduced.is-closing .pm-panel {
+  transform: none;
+  transition: opacity 120ms ease;
+}
+
+/* Close sits on .pm-root — pinned to the panel’s top-right (lower, not viewport top) */
+.pm-close {
+  --lg-radius: 999px;
+  --lg-blur: 18px;
+  --pm-panel-w: min(92vw, 1100px);
+  --pm-panel-h: min(88dvh, 900px);
+  position: absolute;
+  top: max(
+    calc(env(safe-area-inset-top, 0px) + 1rem),
+    calc((100% - var(--pm-panel-h)) / 2 + 2.35rem)
+  );
+  right: max(
+    0.75rem,
+    calc((100% - var(--pm-panel-w)) / 2 + 1.15rem)
+  );
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  animation: pm-nav-float 5s ease-in-out infinite;
+  animation-delay: -1s;
+}
+
+.pm-close-ico,
+.pm-nav-ico {
+  position: relative;
+  z-index: 4;
+  display: block;
+  line-height: 1;
+  font-weight: 500;
+  transform: translateZ(0);
+}
+
+.pm-close:hover,
+.pm-close:focus-visible {
+  outline: none;
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.35),
+    0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+/*
+ * Prev/next live on .pm-root (not inside .pm-panel) so panel overflow:hidden
+ * cannot crop them. Flank the panel with a small gap.
+ */
+.pm-nav {
+  --lg-radius: 999px;
+  --lg-blur: 18px;
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Keep visible — .lg-shine clips itself; don't crop ← → glyphs */
+  overflow: visible;
+  transform: translateY(-50%);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    filter 0.3s ease;
+  /* Soft float — motion glass presence */
+  animation: pm-nav-float 4.5s ease-in-out infinite;
+}
+
+.pm-nav .lg-shine {
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.pm-nav--next {
+  animation-delay: -2.2s;
+}
+
+.pm-nav:hover,
+.pm-nav:focus-visible {
+  outline: none;
+  transform: translateY(-50%) scale(1.08);
+  filter: saturate(1.15);
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.4),
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(56, 189, 248, 0.2);
+  animation-play-state: paused;
+}
+
+.pm-nav:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+/*
+ * Flank the modal card (not the viewport edges).
+ * Panel half-width = min(46vw, 550px); sit ~0.85rem outside that edge.
+ */
+.pm-nav--prev {
+  left: max(
+    0.5rem,
+    calc(50% - min(46vw, 550px) - 3.35rem)
+  );
+}
+.pm-nav--next {
+  right: max(
+    0.5rem,
+    calc(50% - min(46vw, 550px) - 3.35rem)
+  );
+}
+
+@keyframes pm-nav-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-nav,
+  .pm-close {
+    animation: none;
+  }
+  .pm-nav:hover,
+  .pm-nav:focus-visible,
+  .pm-nav:active {
+    transform: translateY(-50%);
+  }
+  .pm-close:hover,
+  .pm-close:focus-visible {
+    transform: none;
+  }
+}
+
+.pm-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.pm-visual {
+  display: none;
+}
+
+.pm-visual--mobile {
+  display: block;
+  margin: 0 0 1.25rem;
+}
+
+.pm-visual-frame {
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #071525;
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+}
+
+.pm-visual-frame .dash-poster,
+.pm-visual-frame svg,
+.pm-mockup-img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  display: block;
+}
+
+.pm-mockup-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+  display: grid;
+  place-items: center;
+  color: var(--text-label, #9ec9e8);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 40%, rgba(56, 189, 248, 0.12), transparent 70%),
+    #071525;
+}
+
+.pm-body {
+  --pm-scroll-a: #22d3ee;
+  --pm-scroll-b: #a78bfa;
+  --pm-scroll-c: #fb923c;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Firefox — thin cyan/violet line */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--pm-scroll-a) 75%, var(--pm-scroll-b)) transparent;
+}
+
+/* WebKit — ultra-thin graphic line scrollbar */
+.pm-body::-webkit-scrollbar {
+  width: 2px;
+}
+.pm-body::-webkit-scrollbar-track {
+  margin: 1rem 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.08) 20%,
+    rgba(167, 139, 250, 0.1) 50%,
+    rgba(251, 146, 60, 0.08) 80%,
+    transparent 100%
+  );
+  border-radius: 999px;
+}
+.pm-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--pm-scroll-a) 0%,
+    var(--pm-scroll-b) 55%,
+    var(--pm-scroll-c) 100%
+  );
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+}
+.pm-body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #67e8f9 0%,
+    #c4b5fd 50%,
+    #fdba74 100%
+  );
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.55);
+}
+.pm-body::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.pm-body-inner {
+  padding: 1.35rem 1.25rem 1.5rem;
+  padding-right: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.pm-badge {
+  position: static;
+  display: inline-flex;
+  margin: 0 0 0.75rem;
+  inset: auto;
+}
+
+.pm-title {
+  margin: 0 0 0.45rem;
+  font-family: var(--head);
+  font-size: clamp(1.45rem, 2.4vw + 0.6rem, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #fff;
+  max-width: 22ch;
+}
+
+.pm-tagline {
+  margin: 0 0 0.55rem;
+  color: var(--sky-soft, #7dd3fc);
+  font-size: clamp(0.85rem, 0.4vw + 0.75rem, 0.95rem);
+  line-height: 1.45;
+}
+
+.pm-meta {
+  margin: 0 0 1.25rem;
+  color: var(--text-label, #9ec9e8);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.pm-h {
+  margin: 1.35rem 0 0.55rem;
+  font-family: var(--head);
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ice, #f5fbff);
+}
+
+.pm-copy {
+  margin: 0 0 0.75rem;
+  font-family: var(--body);
+  font-size: var(--text-body-size, clamp(0.95rem, 1vw + 0.75rem, 1.0625rem));
+  line-height: 1.7;
+  color: var(--text-body, #c9d6e4);
+  max-width: 62ch;
+}
+
+.pm-list {
+  margin: 0;
+  padding: 0 0 0 1.15rem;
+  max-width: 62ch;
+  color: var(--text-list, #d3dee9);
+  font-size: var(--text-list-size, clamp(0.85rem, 0.5vw + 0.75rem, 0.9375rem));
+  line-height: 1.65;
+}
+
+.pm-list li + li {
+  margin-top: 0.45rem;
+}
+
+.pm-metrics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.65rem;
+  max-width: 36rem;
+}
+
+.pm-metric {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.85rem;
+  padding: 0.75rem 0.85rem;
+  background: rgba(7, 21, 37, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pm-metric-value {
+  font-family: var(--head);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--sky, #38bdf8);
+  line-height: 1.1;
+}
+
+.pm-metric-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-label, #9ec9e8);
+}
+
+.pm-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pm-chips .cs-chip,
+.pm-chips .text-chip {
+  margin: 0;
+}
+
+.pm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pm-action {
+  text-decoration: none;
+  min-height: 44px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--head);
+  font-size: 0.92rem;
+  box-sizing: border-box;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pm-action.btn-primary {
+  font-weight: 700;
+  background: var(--sky, #38bdf8);
+  color: #071525;
+  border: 1px solid transparent;
+}
+
+.pm-action.btn-primary:hover,
+.pm-action.btn-primary:focus-visible {
+  background: #7dd3fc;
+  outline: none;
+}
+
+.pm-action.btn-secondary {
+  font-weight: 600;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.pm-action.btn-secondary:hover,
+.pm-action.btn-secondary:focus-visible {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #e0f2fe;
+  outline: none;
+}
+
+.pm-chips .cs-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(7, 21, 37, 0.55);
+  color: var(--text-chip, #d7e6f4);
+  font-family: var(--mono);
+  font-size: var(--text-chip-size, 0.78rem);
+}
+
+/* Desktop two-column */
+@media (min-width: 900px) {
+  .pm-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  .pm-visual {
+    display: block;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding: 1.5rem 0.25rem 1.5rem 1.5rem;
+    max-height: min(88dvh, 900px);
+  }
+
+  .pm-visual--mobile {
+    display: none;
+  }
+
+  .pm-body-inner {
+    padding: 1.75rem 2.25rem 2rem 1.25rem;
+  }
+}
+
+/* Mobile near-full-screen bottom-sheet feel */
+@media (max-width: 639px) {
+  .pm-root {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .pm-panel {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 1rem 1rem 0 0;
+    margin-top: auto;
+  }
+
+  .pm-nav {
+    display: none;
+  }
+
+  .pm-body-inner {
+    padding: 1.15rem 1rem 1.75rem;
+  }
+
+  .pm-close {
+    top: max(0.75rem, env(safe-area-inset-top, 0px));
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Short viewports — keep panel inside dvh */
+@media (max-height: 820px) {
+  .pm-panel {
+    max-height: min(92dvh, 900px);
+  }
+
+  .pm-title {
+    font-size: clamp(1.25rem, 2vw + 0.55rem, 1.75rem);
+  }
+}
+
+/* Focus rings on work cards when used as modal triggers */
+.proj-card:focus-visible,
+[data-flagship]:focus-visible,
+.flagship-cta:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.75);
+  outline-offset: 3px;
+}
+
+html.project-modal-open,
+html.project-modal-open body {
+  overflow: hidden;
+}
