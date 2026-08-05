@@ -1,5 +1,5 @@
 /* ============================================================
-   Cross-platform responsive foundations (vanilla — no Tailwind).
+   Cross-platform responsive foundations (vanilla - no Tailwind).
    Visual language unchanged; robustness only.
    ============================================================ */
 
@@ -31,7 +31,7 @@ svg {
   height: auto;
 }
 
-/* Hero canvas must fill its absolute inset box — height:auto collapses WebGL */
+/* Hero canvas must fill its absolute inset box - height:auto collapses WebGL */
 canvas:not(#hero-canvas) {
   max-width: 100%;
   height: auto;
@@ -114,22 +114,21 @@ a.btn-secondary,
   /* Hover-only polish lives in component CSS; this gate is documented here */
 }
 
-/* iOS: fixed backgrounds cause jank — scroll on coarse pointers */
+/* iOS: fixed backgrounds cause jank - scroll on coarse pointers */
 @media (hover: none), (max-width: 899px) {
   body {
     background-attachment: scroll;
   }
 }
 
-/* Short landscape phones — keep hero usable */
+/* Short landscape phones - keep hero usable */
 @media (orientation: landscape) and (max-height: 500px) {
   .hero {
     min-height: auto;
     padding-block: calc(var(--nav-h) + 0.35rem) 1.25rem;
   }
-  .hero-photo {
-    width: min(88px, 22vw);
-    height: min(88px, 22vw);
+  .hero-photo-inner {
+    width: min(5.5rem, 22vw);
   }
   .hero-stats {
     display: none;

@@ -1,5 +1,5 @@
 /**
- * Metric-matched system fallbacks — reduce FOUT shift while webfonts load.
+ * Metric-matched system fallbacks - reduce FOUT shift while webfonts load.
  * Primary faces still come from Fontshare / Google (display=swap on those CSS URLs).
  */
 @font-face {

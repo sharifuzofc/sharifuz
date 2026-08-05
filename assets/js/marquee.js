@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Keyword marquee — JS-driven track with grab / throw / auto-resume.
+ * Keyword marquee - JS-driven track with grab / throw / auto-resume.
  * Infinite wrap on a 2× duplicated track (teleport at ±50%).
  */
 (function initMarquee() {
@@ -64,7 +64,7 @@
 
   const targetAuto = () => {
     if (reduceMotion) return 0;
-    /* Pause on hover (fine pointers) — premium, keeps base LOOP_MS unchanged */
+    /* Pause on hover (fine pointers) - premium, keeps base LOOP_MS unchanged */
     return hovering ? 0 : autoSpeed;
   };
 

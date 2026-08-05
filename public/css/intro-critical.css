@@ -13,7 +13,7 @@ html.awaiting-intro body {
   height: 100%;
   height: 100vh;
   height: 100dvh;
-  /* Same token as the site — full atmosphere layers arrive with intro-sequence.css */
+  /* Same token as the site - full atmosphere layers arrive with intro-sequence.css */
   background-color: var(--bg, #071525);
   color: #e8eefb;
 }

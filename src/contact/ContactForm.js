@@ -1,5 +1,5 @@
 /**
- * Presentational contact form binder — keeps markup in index.html
+ * Presentational contact form binder - keeps markup in index.html
  * and wires it to createContactFormController (useContactForm equivalent).
  */
 
@@ -104,7 +104,7 @@ export function mountContactForm(form, signal) {
       const onPill = (pill.dataset.type || "") === label;
       pill.setAttribute("aria-checked", onPill ? "true" : "false");
       pill.tabIndex = onPill ? 0 : -1;
-      pill.setAttribute("aria-pressed", onPill ? "true" : "false");
+      pill.removeAttribute("aria-pressed");
       if (onPill && opts.focus) pill.focus({ preventScroll: false });
     });
     controller.validateField("projectType");
@@ -164,7 +164,7 @@ export function mountContactForm(form, signal) {
     pills.forEach((pill) => {
       const onPill = (pill.dataset.type || "") === snap.values.projectType;
       pill.setAttribute("aria-checked", onPill ? "true" : "false");
-      pill.setAttribute("aria-pressed", onPill ? "true" : "false");
+      pill.removeAttribute("aria-pressed");
       if (!pills.includes(/** @type {HTMLButtonElement} */ (document.activeElement))) {
         pill.tabIndex = onPill ? 0 : -1;
       }
@@ -206,7 +206,7 @@ export function mountContactForm(form, signal) {
         if (!import.meta.env.DEV && isFriendlySendFail) {
           errorBanner.appendChild(
             document.createTextNode(
-              "Couldn't send — please try again, or email me directly at "
+              "Couldn't send - please try again, or email me directly at "
             )
           );
           const mail = document.createElement("a");
@@ -241,7 +241,7 @@ export function mountContactForm(form, signal) {
     }
 
     if (success && successTitle) {
-      successTitle.textContent = "✓  Sent — I'll reply within 24h";
+      successTitle.textContent = "✓  Sent - I'll reply within 24h";
     }
     if (success && successBody) {
       const first = (snap.submittedName || "there").split(/\s+/)[0];
@@ -382,14 +382,14 @@ export function mountContactForm(form, signal) {
     "click",
     (e) => {
       e.preventDefault();
-      // Do not clear error then submit in two steps that can race — just re-submit
+      // Do not clear error then submit in two steps that can race - just re-submit
       form.requestSubmit();
     },
     on
   );
 }
 
-/** Boot — called from main.js; tears down prior listeners (Vite HMR-safe) */
+/** Boot - called from main.js; tears down prior listeners (Vite HMR-safe) */
 export function initContactForm() {
   const form = /** @type {HTMLFormElement | null} */ (
     document.querySelector("[data-contact-form]")

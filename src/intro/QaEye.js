@@ -1,5 +1,5 @@
 /**
- * QA / Tester eye — original brand SVG (magenta #e879f9).
+ * QA / Tester eye - original brand SVG (magenta #e879f9).
  * Ripple scan rings + self-drawing checkmark.
  * Not derived from any copyrighted eye design.
  */

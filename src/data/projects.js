@@ -1,5 +1,5 @@
 /**
- * Modal-ready project list — single source of truth derived from CASES.
+ * Modal-ready project list - single source of truth derived from CASES.
  * Homepage cards open the modal; case pages still generate from the same CASES.
  */
 import { ACCENT, CASES } from "./cases.mjs";
@@ -41,11 +41,11 @@ export const PROJECTS = CASES.map((c) => {
   const accent = ACCENT[c.cat] || ACCENT.web;
   const description = cleanText(
     c.brief,
-    `${c.short} — ${c.outcome}. Built as ${c.role.toLowerCase()} work.`
+    `${c.short} - ${c.outcome}. Built as ${c.role.toLowerCase()} work.`
   );
   const longDescription = cleanText(c.result, c.outcome);
   const whatIDid = Array.isArray(c.process)
-    ? c.process.map((step) => `${step.t} — ${step.d}`)
+    ? c.process.map((step) => `${step.t} - ${step.d}`)
     : [cleanText(c.myRole)];
 
   /** @type {Project['mockup']} */

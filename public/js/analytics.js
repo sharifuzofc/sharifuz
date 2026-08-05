@@ -1,5 +1,5 @@
 /**
- * Google Analytics (gtag) — externalized for CSP (no inline scripts).
+ * Google Analytics (gtag) - externalized for CSP (no inline scripts).
  * Measurement ID is public by design (not a secret).
  */
 window.dataLayer = window.dataLayer || [];

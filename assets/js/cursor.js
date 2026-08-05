@@ -2,7 +2,7 @@
 
 /**
  * Premium two-layer custom cursor + foam bubble trail
- * — fine pointer only; disabled on touch / coarse pointers / reduced-motion
+ * - fine pointer only; disabled on touch / coarse pointers / reduced-motion
  */
 (function initCustomCursor() {
   const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -32,14 +32,14 @@
   const rippleEl = document.createElement("div");
   rippleEl.className = "c-cursor__ripple";
   cursor.append(dotEl, ringEl, rippleEl);
-  /* Own portal on body — z-index 9999 keeps it above the project modal */
+  /* Own portal on body - z-index 9999 keeps it above the project modal */
   document.body.appendChild(cursor);
 
   const dot = dotEl;
   const ring = ringEl;
   const ripple = rippleEl;
 
-  /* Bubble layer — under header (z:100), under cursor (z:9999) */
+  /* Bubble layer - under header (z:100), under cursor (z:9999) */
   const bubbleLayer = document.createElement("div");
   bubbleLayer.className = "c-bubbles";
   bubbleLayer.setAttribute("aria-hidden", "true");
@@ -164,10 +164,10 @@
   }
 
   /* ============================================================
-     Foam bubble trail — pooled nodes, WAAPI only, sleeps when idle
+     Foam bubble trail - pooled nodes, WAAPI only, sleeps when idle
      ============================================================ */
   const POOL_SIZE = 18;
-  const VEL_MIN = 36; /* px/s — still cursor emits nothing */
+  const VEL_MIN = 36; /* px/s - still cursor emits nothing */
   const VEL_FAST = 1300; /* px/s → max emission */
   const RATE_MIN = 2.5; /* bubbles/sec slow drag */
   const RATE_MAX = 11; /* bubbles/sec fast sweep */
@@ -256,13 +256,13 @@
     liveCount++;
 
     const el = item.el;
-    const size = 3 + Math.random() * 4; /* 3–7px */
+    const size = 3 + Math.random() * 4; /* 3-7px */
     const ox = mouse.x + (Math.random() - 0.5) * 12; /* ±6px */
     const oy = mouse.y + (Math.random() - 0.5) * 12;
     const half = size * 0.5;
-    const drift = 14 + Math.random() * 12; /* 14–26px up */
+    const drift = 14 + Math.random() * 12; /* 14-26px up */
     const sway = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 5);
-    const dur = 700 + Math.random() * 400; /* 700–1100ms */
+    const dur = 700 + Math.random() * 400; /* 700-1100ms */
     const tint = Math.random() < 0.15 ? TINTS[(Math.random() * TINTS.length) | 0] : "cyan";
 
     el.className = `c-bubble c-bubble--${tint}`;
@@ -272,7 +272,7 @@
     const x0 = ox - half;
     const y0 = oy - half;
 
-    /* Soft sin-ish sway via 4 keyframes — transform + opacity only */
+    /* Soft sin-ish sway via 4 keyframes - transform + opacity only */
     item.anim = el.animate(
       [
         {
@@ -420,7 +420,7 @@
     }
   });
 
-  /* ---------- RAF loop (dot/ring only — no bubble work when idle) ---------- */
+  /* ---------- RAF loop (dot/ring only - no bubble work when idle) ---------- */
   function tick() {
     const dotScale = clicking ? 0.4 : mode === "hover" ? 0.55 : mode === "view" ? 0.4 : 1;
     const ringScale = clicking ? 0.82 : 1;

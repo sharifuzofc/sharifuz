@@ -18,7 +18,7 @@ const THEME = "#071525";
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 /**
- * Unique SEO per case — primary keyword, title, description, dedicated OG image path.
+ * Unique SEO per case - primary keyword, title, description, dedicated OG image path.
  * Never reuse a shared site-wide OG fallback.
  * @type {Record<string, { primary: string, title: string, description: string, ogPath: string, ogAlt: string }>}
  */
@@ -27,23 +27,23 @@ const CASE_SEO = {
     primary: "Finance fintech web app case study",
     title: "Finance Fintech Web App Case Study | Sharifuz Zaman",
     description:
-      "How Sharifuz Zaman shipped a fintech web app with React, Tailwind, REST APIs, and 90+ Lighthouse — a Dhaka-based developer case study.",
-    ogPath: "/assets/images/og-finance.jpg",
+      "How Sharifuz Zaman shipped a fintech web app with React, Tailwind, REST APIs, and 90+ Lighthouse - a Dhaka-based developer case study.",
+    ogPath: "/assets/images/project-1.jpg",
     ogAlt: "Finance fintech web app dashboard case study by Sharifuz Zaman",
   },
   pulse: {
     primary: "Pulse analytics dashboard case study",
     title: "Pulse Analytics Dashboard Case Study | Sharifuz Zaman",
     description:
-      "Real-time analytics dashboard with Chart.js, role-based views, and live REST panels — web app case study by Sharifuz Zaman in Dhaka.",
-    ogPath: "/assets/images/og-pulse.jpg",
+      "Real-time analytics dashboard with Chart.js, role-based views, and live REST panels - web app case study by Sharifuz Zaman in Dhaka.",
+    ogPath: "/assets/images/project-7.png",
     ogAlt: "Pulse analytics dashboard UI case study by Sharifuz Zaman",
   },
   orizon: {
     primary: "Orizon travel booking UI case study",
     title: "Orizon Travel Platform Case Study | Sharifuz Zaman",
     description:
-      "Travel booking UI with live analytics views — React platform case study by freelance web developer Sharifuz Zaman, Dhaka.",
+      "Travel booking UI with live analytics views - React platform case study by freelance web developer Sharifuz Zaman, Dhaka.",
     ogPath: "/assets/images/project-2.png",
     ogAlt: "Orizon travel booking platform UI by Sharifuz Zaman",
   },
@@ -51,7 +51,7 @@ const CASE_SEO = {
     primary: "Fundo brand identity case study",
     title: "Fundo Brand Identity Case Study | Sharifuz Zaman",
     description:
-      "Full brand identity and web visual system for Fundo — logo, color, type, and social kits by graphics designer Sharifuz Zaman.",
+      "Full brand identity and web visual system for Fundo - logo, color, type, and social kits by graphics designer Sharifuz Zaman.",
     ogPath: "/assets/images/project-3.jpg",
     ogAlt: "Fundo brand identity and web design by Sharifuz Zaman",
   },
@@ -59,7 +59,7 @@ const CASE_SEO = {
     primary: "Brawlhalla mobile app QA case study",
     title: "Brawlhalla Mobile App QA Case Study | Sharifuz Zaman",
     description:
-      "98% pass rate with 120+ Cypress regression cases — mobile app QA case study by SQA engineer Sharifuz Zaman, Bangladesh.",
+      "98% pass rate with 120+ Cypress regression cases - mobile app QA case study by SQA engineer Sharifuz Zaman, Bangladesh.",
     ogPath: "/assets/images/project-4.png",
     ogAlt: "Brawlhalla mobile app QA automation case study",
   },
@@ -67,7 +67,7 @@ const CASE_SEO = {
     primary: "DSM product branding case study",
     title: "DSM Product Branding Case Study | Sharifuz Zaman",
     description:
-      "Product brand system and launch kits in Figma — branding case study by graphics designer Sharifuz Zaman from Dhaka.",
+      "Product brand system and launch kits in Figma - branding case study by graphics designer Sharifuz Zaman from Dhaka.",
     ogPath: "/assets/images/project-5.png",
     ogAlt: "DSM product branding system by Sharifuz Zaman",
   },
@@ -75,7 +75,7 @@ const CASE_SEO = {
     primary: "MetaSpark video editing case study",
     title: "MetaSpark Video Visuals Case Study | Sharifuz Zaman",
     description:
-      "Motion creatives and campaign visuals in Premiere Pro & After Effects — video editing case study by Sharifuz Zaman.",
+      "Motion creatives and campaign visuals in Premiere Pro & After Effects - video editing case study by Sharifuz Zaman.",
     ogPath: "/assets/images/project-6.png",
     ogAlt: "MetaSpark motion and video campaign visuals",
   },
@@ -83,7 +83,7 @@ const CASE_SEO = {
     primary: "Summary SaaS UI case study",
     title: "Summary SaaS App UI Case Study | Sharifuz Zaman",
     description:
-      "Performance-first SaaS UI with semantic structure and SEO foundations — web case study by Sharifuz Zaman, Dhaka.",
+      "Performance-first SaaS UI with semantic structure and SEO foundations - web case study by Sharifuz Zaman, Dhaka.",
     ogPath: "/assets/images/project-7.png",
     ogAlt: "Summary SaaS application UI case study",
   },
@@ -91,7 +91,7 @@ const CASE_SEO = {
     primary: "TaskFlow API testing case study",
     title: "TaskFlow API Testing Case Study | Sharifuz Zaman",
     description:
-      "80+ API flows validated with Postman and JMeter — API QA case study by SQA engineer Sharifuz Zaman, Bangladesh.",
+      "80+ API flows validated with Postman and JMeter - API QA case study by SQA engineer Sharifuz Zaman, Bangladesh.",
     ogPath: "/assets/images/project-8.jpg",
     ogAlt: "TaskFlow API testing with Postman and JMeter",
   },
@@ -99,7 +99,7 @@ const CASE_SEO = {
     primary: "Arrival campaign site case study",
     title: "Arrival Campaign Site Case Study | Sharifuz Zaman",
     description:
-      "Scroll-driven campaign site with performance guardrails — frontend case study by web developer Sharifuz Zaman.",
+      "Scroll-driven campaign site with performance guardrails - frontend case study by web developer Sharifuz Zaman.",
     ogPath: "/assets/images/project-9.png",
     ogAlt: "Arrival scroll-driven campaign website case study",
   },
@@ -107,16 +107,16 @@ const CASE_SEO = {
     primary: "ShopLane checkout QA case study",
     title: "ShopLane Checkout QA Case Study | Sharifuz Zaman",
     description:
-      "96% pass rate on end-to-end checkout smoke across devices — e-commerce QA case study by Sharifuz Zaman.",
-    ogPath: "/assets/images/og-shoplane.jpg",
+      "96% pass rate on end-to-end checkout smoke across devices - e-commerce QA case study by Sharifuz Zaman.",
+    ogPath: "/assets/images/project-8.jpg",
     ogAlt: "ShopLane e-commerce checkout QA case study",
   },
   lumen: {
     primary: "Lumen social brand kit case study",
     title: "Lumen Social Brand Kit Case Study | Sharifuz Zaman",
     description:
-      "Social templates and thumbnail system for launch week — brand kit case study by designer Sharifuz Zaman, Dhaka.",
-    ogPath: "/assets/images/og-lumen.jpg",
+      "Social templates and thumbnail system for launch week - brand kit case study by designer Sharifuz Zaman, Dhaka.",
+    ogPath: "/assets/images/project-3.jpg",
     ogAlt: "Lumen social media brand kit and thumbnails",
   },
 };
@@ -306,9 +306,9 @@ function proofBlock(c) {
 function navHtml() {
   return `<header class="nav" data-nav>
     <div class="nav-glass liquid-glass liquid-glass--bar" aria-hidden="true"><span class="lg-shine"></span></div>
-        <a href="/#home" class="srf-mark" data-srf-mark aria-label="SRF — Sharifuz Zaman, home">
+        <a href="/#home" class="srf-mark" data-srf-mark aria-label="SRF - Sharifuz Zaman, home">
       <span class="srf-mark__stage" data-srf-stage>
-        <span class="srf-mark__chip liquid-glass" data-srf-chip>
+        <span class="srf-mark__chip glass liquid-glass" data-srf-chip>
           <span class="lg-shine"></span>
           <span class="srf-mark__text" aria-hidden="true">
             <span class="srf-mark__letters" data-srf-letters>SRF</span>
@@ -377,7 +377,7 @@ function footerHtml() {
     <div class="footer-aurora" aria-hidden="true"></div>
     <div class="footer-inner">
       <div class="footer-cta">
-        <p class="mono footer-kicker">● OPEN FOR NEW PROJECTS — DHAKA · WORLDWIDE</p>
+        <p class="mono footer-kicker">● OPEN FOR NEW PROJECTS - DHAKA · WORLDWIDE</p>
         <h2 class="footer-title">
           <span class="footer-title-line">Let’s build something</span>
           <span class="footer-title-line"><em>sky-level</em> together.</span>
@@ -459,7 +459,7 @@ function footerHtml() {
     <div class="footer-bar">
       <p class="footer-copy">© 2026 AZAdemy Studio</p>
       <p class="mono footer-terminal" aria-label="Built, tested, branded, and edited by one person">
-        $ built · tested · branded · edited — by one person<span class="nav-logo-cursor" aria-hidden="true">_</span>
+        $ built · tested · branded · edited - by one person<span class="nav-logo-cursor" aria-hidden="true">_</span>
       </p>
       <a class="footer-top-chip liquid-glass" href="#top" data-footer-top>
         <span class="lg-shine"></span>Back to top ↑
@@ -481,7 +481,7 @@ function renderCase(c, next, prev) {
   const schemaType = c.cat === "web" ? "SoftwareApplication" : "CreativeWork";
 
   const briefBody = c.brief.startsWith("<!--")
-    ? `${c.brief}\n          <p class="cs-draft-copy"${draftAttr(c)}>Product needed a clear, shippable outcome — scoped tightly, executed end-to-end, and validated before handoff.</p>`
+    ? `${c.brief}\n          <p class="cs-draft-copy"${draftAttr(c)}>Product needed a clear, shippable outcome - scoped tightly, executed end-to-end, and validated before handoff.</p>`
     : `<p>${esc(c.brief)}</p>`;
 
   const relatedHtml =
@@ -491,7 +491,7 @@ function renderCase(c, next, prev) {
         <ul class="cs-related-list">
           ${related
             .map(
-              (r) => `<li><a href="/work/${r.slug}.html">${esc(seoFor(r).primary)} — ${esc(r.short)}</a></li>`
+              (r) => `<li><a href="/work/${r.slug}.html">${esc(seoFor(r).primary)} - ${esc(r.short)}</a></li>`
             )
             .join("\n          ")}
         </ul>
@@ -579,7 +579,6 @@ ${securityMetaHtml()}
   <script type="module" src="/src/case-study.js"></script>
 </head>
 <body class="cs-body" data-case="${esc(c.slug)}" data-discipline="${esc(c.cat)}" data-sz-origin="sharifuzofc.github.io">
-  <div class="noise" aria-hidden="true"></div>
   ${navHtml()}
 
   <main class="cs-page" id="top">
@@ -597,7 +596,7 @@ ${securityMetaHtml()}
         <span class="proj-badge ${meta.class} mono">${meta.badge}</span>
         <h1 class="cs-title">${esc(c.title)}</h1>
         <p class="cs-outcome">${esc(c.outcome)}</p>
-        <p class="cs-seo-lead">${esc(seo.primary)} by Sharifuz Zaman — ${esc(c.role)} using ${esc(c.tools.slice(0, 3).join(", "))}.</p>
+        <p class="cs-seo-lead">${esc(seo.primary)} by Sharifuz Zaman - ${esc(c.role)} using ${esc(c.tools.slice(0, 3).join(", "))}.</p>
         <ul class="cs-meta" aria-label="Project meta">
           <li class="cs-chip mono"><span>Role</span>${esc(c.role)}</li>
           <li class="cs-chip mono"><span>Tools</span>${esc(c.tools.slice(0, 3).join(" · "))}</li>
@@ -690,12 +689,33 @@ ${securityMetaHtml()}
 
 function writeSitemap() {
   mkdirSync(PUBLIC, { recursive: true });
+  const homeLastmod = fileLastmod("index.html");
+  /* Section fragment URLs — Google often ignores fragments; kept for completeness + AI crawlers */
+  const sectionAnchors = [
+    "services",
+    "work",
+    "process",
+    "about",
+    "contact",
+  ].map((id) => ({
+    loc: `${SITE}/#${id}`,
+    priority: "0.7",
+    lastmod: homeLastmod,
+    changefreq: "monthly",
+  }));
   const urls = [
-    { loc: `${SITE}/`, priority: "1.0", lastmod: fileLastmod("index.html") },
+    {
+      loc: `${SITE}/`,
+      priority: "1.0",
+      lastmod: homeLastmod,
+      changefreq: "weekly",
+    },
+    ...sectionAnchors,
     ...CASES.map((c) => ({
       loc: `${SITE}/work/${c.slug}.html`,
       priority: "0.8",
       lastmod: fileLastmod(`work/${c.slug}.html`),
+      changefreq: "monthly",
     })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -705,7 +725,7 @@ ${urls
     (u) => `  <url>
     <loc>${u.loc}</loc>
     <lastmod>${u.lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
+    <changefreq>${u.changefreq || "monthly"}</changefreq>
     <priority>${u.priority}</priority>
   </url>`
   )
@@ -713,6 +733,20 @@ ${urls
 </urlset>
 `;
   writeFileSync(resolve(PUBLIC, "sitemap.xml"), xml, "utf8");
+
+  const homeImg = `  <url>
+    <loc>${SITE}/</loc>
+    <image:image>
+      <image:loc>${SITE}/assets/images/og-home.jpg</image:loc>
+      <image:title>Sharifuz Zaman portfolio</image:title>
+      <image:caption>Sharifuz Zaman — web developer and SQA engineer, Dhaka · Worldwide</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>${SITE}/assets/sharifuz-zaman-web-developer.webp</image:loc>
+      <image:title>Sharifuz Zaman portrait</image:title>
+      <image:caption>Sharifuz Zaman, freelance web developer and SQA engineer based in Dhaka</image:caption>
+    </image:image>
+  </url>`;
 
   const imgEntries = CASES.map((c) => {
     const seo = seoFor(c);
@@ -729,6 +763,7 @@ ${urls
   const imgXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${homeImg}
 ${imgEntries}
 </urlset>
 `;
@@ -767,11 +802,17 @@ ${caseLines}
 - Phone: +880 1919-729159
 - GitHub: https://github.com/sharifuzofc
 - LinkedIn: https://www.linkedin.com/in/sharifuzofc/
+- Facebook: https://www.facebook.com/sharifuzz/
+- Instagram: https://www.instagram.com/muhammad_sharifuz/
 - Location: Dhaka, Bangladesh · Worldwide remote
+
+## Profiles (entity consolidation)
+Use the same website URL (${SITE}/) on every platform profile.
 
 ## Optional
 - Sitemap: ${SITE}/sitemap.xml
 - Image sitemap: ${SITE}/sitemap-images.xml
+- robots.txt: ${SITE}/robots.txt
 `;
   writeFileSync(resolve(PUBLIC, "llms.txt"), txt, "utf8");
   console.log("wrote llms.txt");

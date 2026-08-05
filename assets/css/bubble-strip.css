@@ -1,5 +1,5 @@
 /* ============================================================
-   Section bubble strips — decorative foam fields above headings.
+   Section bubble strips - decorative foam fields above headings.
    Div pool + shared rAF (gated by IntersectionObserver).
    ============================================================ */
 
@@ -15,24 +15,51 @@
 }
 
 /*
- * Hero foam field — out of flex flow inside .hero-brand so it cannot
- * open a gap between the portrait and the name. Frames the brand unit.
+ * Hero visual — photo + particle sibling. Particles sit BEHIND the photo
+ * (not inside it) so overflow:hidden on the ring/photo cannot clip them.
  */
-.hero-brand .bubble-strip {
-  position: absolute;
-  left: 50%;
-  top: 58%;
-  transform: translateX(-50%);
-  width: min(120%, 36rem);
-  height: min(44px, 5.5vh);
-  margin: 0;
+.hero-visual {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: visible;
   z-index: 0;
+  isolation: isolate; /* keep particle z-index inside this frame */
+}
+
+/*
+ * Particle field extends past the photo (negative inset) so bubbles drift
+ * in/out naturally. overflow:visible — no hard edge cut-off.
+ * z-index 0 stays below .hero-photo so bubbles never paint over the portrait
+ * or its RGB ring / glow.
+ */
+.hero-visual .hero-particles,
+.hero-brand .hero-particles {
+  position: absolute;
+  inset: -20%;
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  transform: none;
+  z-index: 0;
+  overflow: visible;
+  contain: style;
   pointer-events: none;
   flex-shrink: 0;
 }
 
+.hero-visual .hero-photo {
+  position: relative;
+  z-index: 2;
+}
+
+/* Quieter behind the portrait — still readable, less “in front” of the glow */
+.hero-visual .hero-particles .sb-bubble {
+  opacity: 0.48;
+}
+
 /*
- * Contact foam — out of flex flow so left column tops align with the form card.
+ * Contact foam - out of flex flow so left column tops align with the form card.
  */
 .contact-left .bubble-strip {
   position: absolute;
@@ -51,7 +78,7 @@
   left: 0;
   border-radius: 50%;
   pointer-events: none;
-  will-change: transform;
+  will-change: transform, opacity;
   box-sizing: border-box;
   opacity: 0.72;
 }

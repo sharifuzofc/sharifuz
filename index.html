@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="google-site-verification" content="9dISKTFDBT-rZIAV3MmHfc1d_hCzDw14p4yHzbPd8Aw" />
-  <!-- Critical FOUC shield ΓÇö paints before any external CSS/JS -->
+  <!-- Critical FOUC shield - paints before any external CSS/JS -->
   <style>
     :root { --bg: #071525; }
     html, body {
@@ -18,8 +18,8 @@
     }
     a { color: inherit; text-decoration: none; }
     img, video { max-width: 100%; height: auto; display: block; }
-    /* Icon SVGs without explicit size ΓÇö never blow up to intrinsic viewBox pixels */
-    svg:not([width]):not([height]):not(.intro-eye):not(.intro-sequence__grain) {
+    /* Icon SVGs without explicit size - never blow up to intrinsic viewBox pixels */
+    svg:not([width]):not([height]):not(.intro-eye) {
       width: 1.25em; height: 1.25em; display: block;
     }
     svg[width][height], svg[viewBox="0 0 280 160"], svg[viewBox="0 0 360 220"] {
@@ -27,12 +27,11 @@
       height: auto;
       display: block;
     }
-    svg.lg-refract-defs { position: absolute; width: 0 !important; height: 0 !important; overflow: hidden; }
     /* Hide unstyled app chrome until module CSS has applied */
-    html:not(.assets-ready) body > *:not(#boot-screen):not(script):not(style):not(noscript) {
+    html:not(.assets-ready) body > *:not(#boot-screen):not(script):not(style):not(noscript):not(.skip-link) {
       visibility: hidden !important;
     }
-    /* FOUC first frame: site navy + fine grain ΓÇö continuous with intro / home */
+    /* FOUC first frame: site navy - continuous with intro / home */
     #boot-screen {
       position: fixed;
       inset: 0;
@@ -56,42 +55,40 @@
       visibility: hidden;
       pointer-events: none;
     }
-    #boot-screen .boot-grain {
-      position: absolute;
-      inset: 0;
-      opacity: 0.02;
-      mix-blend-mode: soft-light;
-      pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-size: 200px 200px;
-    }
   </style>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com; font-src 'self' https://cdn.fontshare.com https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com https://api.web3forms.com https://formspree.io; form-action 'self' https://api.web3forms.com https://formspree.io mailto:; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="google-site-verification" content="YX6t-_fqW6P0uBzF7qk8kandtDpxl9VAuAgq4Vjpoew" />
-  <title>Sharifuz :: Web-App | SQA | GFX | VFX</title>
-  <meta name="description" content="Hire Sharifuz Zaman ΓÇö freelance web developer &amp; SQA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
+  <!-- TITLE: pending your pick — 3 options in the SEO report. Do not change unilaterally. -->
+  <title>Sharifuz Zaman :: Web-App | SQA | GFX | VFX</title>
+  <meta name="description" content="Hire Sharifuz Zaman — freelance web developer &amp; SQA engineer in Dhaka, Bangladesh. React, Selenium/Cypress QA, design &amp; video. Worldwide remote." />
   <meta name="author" content="Sharifuz Zaman" />
-  <meta name="copyright" content="┬⌐ 2026 Sharifuz Zaman" />
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <meta name="copyright" content="© 2026 Sharifuz Zaman" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="theme-color" content="#071525" />
   <link rel="canonical" href="https://sharifuzofc.github.io/" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta property="og:title" content="Sharifuz :: Web-App | SQA | GFX | VFX" />
-  <meta property="og:description" content="Hire Sharifuz Zaman ΓÇö freelance web developer &amp; SQA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="Sharifuz Zaman | Web Developer &amp; SQA Engineer in Dhaka" />
+  <meta property="og:description" content="Freelance web developer and SQA engineer in Dhaka, Bangladesh — React apps, QA automation, brand design, and video. Hire worldwide." />
   <meta property="og:url" content="https://sharifuzofc.github.io/" />
   <meta property="og:site_name" content="Sharifuz Zaman" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://sharifuzofc.github.io/assets/images/og-home.jpg" />
-  <meta property="og:image:alt" content="Sharifuz Zaman ΓÇö web app developer and SQA engineer portfolio" />
+  <meta property="og:image:secure_url" content="https://sharifuzofc.github.io/assets/images/og-home.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="Sharifuz Zaman — web developer and SQA engineer, Dhaka · Worldwide" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="profile:first_name" content="Sharifuz" />
+  <meta property="profile:last_name" content="Zaman" />
+  <meta property="profile:username" content="sharifuzofc" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Sharifuz :: Web-App | SQA | GFX | VFX" />
-  <meta name="twitter:description" content="Hire Sharifuz Zaman ΓÇö freelance web developer &amp; SQA engineer in Dhaka. React apps, Selenium/Cypress automation, brand design, and video. Worldwide remote." />
+  <meta name="twitter:title" content="Sharifuz Zaman | Web Developer &amp; SQA Engineer in Dhaka" />
+  <meta name="twitter:description" content="Freelance web developer and SQA engineer in Dhaka, Bangladesh — React apps, QA automation, brand design, and video. Hire worldwide." />
   <meta name="twitter:image" content="https://sharifuzofc.github.io/assets/images/og-home.jpg" />
-  <meta name="twitter:image:alt" content="Sharifuz Zaman ΓÇö web app developer and SQA engineer portfolio" />
+  <meta name="twitter:image:alt" content="Sharifuz Zaman — web developer and SQA engineer, Dhaka · Worldwide" />
+  <!-- twitter:creator — add after you confirm your X/Twitter handle -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -100,23 +97,45 @@
         "@type": "Person",
         "@id": "https://sharifuzofc.github.io/#person",
         "name": "Sharifuz Zaman",
-        "alternateName": ["sharifuzofc", "Sharifuz"],
+        "alternateName": ["Sharifuz Zaman", "Sharifuz", "sharifuzofc"],
         "url": "https://sharifuzofc.github.io/",
-        "image": "https://sharifuzofc.github.io/assets/profile-large.jpg",
-        "description": "Sharifuz Zaman is a web app developer, SQA engineer, graphics designer, and video editor based in Dhaka, Bangladesh, working with clients worldwide.",
-        "email": "sharifuzofc@gmail.com",
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://sharifuzofc.github.io/#person-image",
+          "url": "https://sharifuzofc.github.io/assets/sharifuz-zaman-web-developer.webp",
+          "contentUrl": "https://sharifuzofc.github.io/assets/profile-large.jpg",
+          "caption": "Sharifuz Zaman, freelance web developer and SQA engineer based in Dhaka"
+        },
+        "description": "Sharifuz Zaman is a freelance web developer and SQA engineer based in Dhaka, Bangladesh, also offering graphics design and video editing for clients worldwide.",
+        "email": "mailto:sharifuzofc@gmail.com",
         "telephone": "+8801919729159",
-        "jobTitle": ["Web App Developer", "SQA Engineer", "Graphics Designer", "Video Editor"],
+        "jobTitle": ["Web Developer", "SQA Engineer", "Graphic Designer", "Video Editor"],
         "nationality": { "@type": "Country", "name": "Bangladesh" },
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Dhaka",
+          "addressRegion": "Dhaka",
           "addressCountry": "BD"
+        },
+        "alumniOf": {
+          "@type": "EducationalOrganization",
+          "@id": "https://sharifuzofc.github.io/#sonargaon-university",
+          "name": "Sonargaon University",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Dhaka",
+            "addressCountry": "BD"
+          }
         },
         "knowsAbout": [
           "React", "JavaScript", "REST APIs", "Selenium", "Cypress", "Postman",
-          "JMeter", "TestRail", "JIRA", "Figma", "Photoshop", "Illustrator",
-          "Premiere Pro", "After Effects", "Manual QA", "Test automation"
+          "JMeter", "Tailwind CSS", "Figma", "Photoshop", "Premiere Pro",
+          "After Effects", "Test Automation", "Manual Testing", "Brand Identity",
+          "Video Editing"
+        ],
+        "knowsLanguage": [
+          { "@type": "Language", "name": "English", "alternateName": "en" },
+          { "@type": "Language", "name": "Bengali", "alternateName": "bn" }
         ],
         "sameAs": [
           "https://github.com/sharifuzofc",
@@ -124,14 +143,8 @@
           "https://www.facebook.com/sharifuzz/",
           "https://www.instagram.com/muhammad_sharifuz/"
         ],
-        "worksFor": {
-          "@type": "Organization",
-          "@id": "https://sharifuzofc.github.io/#brand",
-          "name": "AZAdemy Studio",
-          "url": "https://sharifuzofc.github.io/"
-        },
+        "worksFor": { "@id": "https://sharifuzofc.github.io/#brand" },
         "brand": { "@id": "https://sharifuzofc.github.io/#brand" },
-        "copyrightHolder": { "@id": "https://sharifuzofc.github.io/#person" },
         "contactPoint": {
           "@type": "ContactPoint",
           "contactType": "sales",
@@ -142,11 +155,94 @@
         }
       },
       {
+        "@type": "Organization",
+        "@id": "https://sharifuzofc.github.io/#brand",
+        "name": "AZAdemy Studio",
+        "url": "https://sharifuzofc.github.io/",
+        "founder": { "@id": "https://sharifuzofc.github.io/#person" }
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://sharifuzofc.github.io/#business",
+        "name": "Sharifuz Zaman — Freelance Web Developer & SQA Engineer",
+        "description": "Freelance web development, SQA automation, graphics design, and video editing from Dhaka, Bangladesh — available worldwide.",
+        "url": "https://sharifuzofc.github.io/",
+        "image": "https://sharifuzofc.github.io/assets/images/og-home.jpg",
+        "priceRange": "$$",
+        "areaServed": {
+          "@type": "Place",
+          "name": "Worldwide"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Dhaka",
+          "addressCountry": "BD"
+        },
+        "provider": { "@id": "https://sharifuzofc.github.io/#person" },
+        "founder": { "@id": "https://sharifuzofc.github.io/#person" },
+        "hasOfferCatalog": { "@id": "https://sharifuzofc.github.io/#services" }
+      },
+      {
+        "@type": "OfferCatalog",
+        "@id": "https://sharifuzofc.github.io/#services",
+        "name": "Services by Sharifuz Zaman",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "@id": "https://sharifuzofc.github.io/#offer-web",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://sharifuzofc.github.io/#service-web",
+              "name": "Web-App Development",
+              "description": "Fast, responsive React and JavaScript web apps, dashboards, and REST-integrated UIs.",
+              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
+              "areaServed": "Worldwide"
+            }
+          },
+          {
+            "@type": "Offer",
+            "@id": "https://sharifuzofc.github.io/#offer-sqa",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://sharifuzofc.github.io/#service-sqa",
+              "name": "SQA Engineering",
+              "description": "Manual QA and test automation with Selenium, Cypress, Postman, and JMeter.",
+              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
+              "areaServed": "Worldwide"
+            }
+          },
+          {
+            "@type": "Offer",
+            "@id": "https://sharifuzofc.github.io/#offer-design",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://sharifuzofc.github.io/#service-design",
+              "name": "Graphics Design",
+              "description": "Brand identity, social kits, and product visuals in Figma, Photoshop, and Illustrator.",
+              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
+              "areaServed": "Worldwide"
+            }
+          },
+          {
+            "@type": "Offer",
+            "@id": "https://sharifuzofc.github.io/#offer-video",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://sharifuzofc.github.io/#service-video",
+              "name": "Video Editing",
+              "description": "Retention-first Reels, ads, and motion creatives in Premiere Pro and After Effects.",
+              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
+              "areaServed": "Worldwide"
+            }
+          }
+        ]
+      },
+      {
         "@type": "WebSite",
         "@id": "https://sharifuzofc.github.io/#website",
         "url": "https://sharifuzofc.github.io/",
         "name": "Sharifuz Zaman",
-        "description": "Portfolio of Sharifuz Zaman ΓÇö web apps, SQA, design, and video editing from Dhaka.",
+        "description": "Portfolio of Sharifuz Zaman — freelance web developer and SQA engineer in Dhaka, Bangladesh.",
         "inLanguage": "en",
         "publisher": { "@id": "https://sharifuzofc.github.io/#person" },
         "copyrightHolder": { "@id": "https://sharifuzofc.github.io/#person" },
@@ -159,53 +255,39 @@
         "name": "Sharifuz Zaman portfolio",
         "mainEntity": { "@id": "https://sharifuzofc.github.io/#person" },
         "isPartOf": { "@id": "https://sharifuzofc.github.io/#website" },
-        "copyrightHolder": { "@id": "https://sharifuzofc.github.io/#person" }
+        "about": { "@id": "https://sharifuzofc.github.io/#person" },
+        "breadcrumb": { "@id": "https://sharifuzofc.github.io/#breadcrumbs" }
       },
       {
-        "@type": "OfferCatalog",
-        "@id": "https://sharifuzofc.github.io/#services",
-        "name": "Services by Sharifuz Zaman",
+        "@type": "BreadcrumbList",
+        "@id": "https://sharifuzofc.github.io/#breadcrumbs",
         "itemListElement": [
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Web App Development",
-              "description": "React and JavaScript web apps, dashboards, and REST-integrated UIs.",
-              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
-              "areaServed": "Worldwide"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "SQA Engineering",
-              "description": "Manual QA, Selenium/Cypress automation, API testing with Postman and JMeter.",
-              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
-              "areaServed": "Worldwide"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Graphics Design",
-              "description": "Brand identity, social kits, and product visuals in Figma and Adobe.",
-              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
-              "areaServed": "Worldwide"
-            }
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": {
-              "@type": "Service",
-              "name": "Video Editing",
-              "description": "Ads, Reels, and motion creatives in Premiere Pro and After Effects.",
-              "provider": { "@id": "https://sharifuzofc.github.io/#person" },
-              "areaServed": "Worldwide"
-            }
-          }
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sharifuzofc.github.io/" },
+          { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://sharifuzofc.github.io/#services" },
+          { "@type": "ListItem", "position": 3, "name": "Work", "item": "https://sharifuzofc.github.io/#work" },
+          { "@type": "ListItem", "position": 4, "name": "Process", "item": "https://sharifuzofc.github.io/#process" },
+          { "@type": "ListItem", "position": 5, "name": "About", "item": "https://sharifuzofc.github.io/#about" },
+          { "@type": "ListItem", "position": 6, "name": "Contact", "item": "https://sharifuzofc.github.io/#contact" }
+        ]
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://sharifuzofc.github.io/#portfolio",
+        "name": "Selected work by Sharifuz Zaman",
+        "numberOfItems": 12,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/finance.html#creative", "name": "Finance - Fintech Web App", "url": "https://sharifuzofc.github.io/work/finance.html", "description": "90+ Lighthouse fintech web app with React, Tailwind, and REST APIs.", "keywords": "React, Tailwind, REST API, JavaScript, Git" } },
+          { "@type": "ListItem", "position": 2, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/pulse.html#creative", "name": "Pulse - Analytics Dashboard", "url": "https://sharifuzofc.github.io/work/pulse.html", "description": "Real-time analytics dashboard UI with role-based views.", "keywords": "React, Chart.js, REST API, JavaScript" } },
+          { "@type": "ListItem", "position": 3, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/orizon.html#creative", "name": "Orizon - Travel Platform", "url": "https://sharifuzofc.github.io/work/orizon.html", "description": "Travel booking UI with live analytics views.", "keywords": "React, JavaScript, REST API" } },
+          { "@type": "ListItem", "position": 4, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/fundo.html#creative", "name": "Fundo - Brand Design", "url": "https://sharifuzofc.github.io/work/fundo.html", "description": "Brand identity and web visual system.", "keywords": "Photoshop, Illustrator, Figma" } },
+          { "@type": "ListItem", "position": 5, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/brawlhalla.html#creative", "name": "Brawlhalla - Mobile App QA", "url": "https://sharifuzofc.github.io/work/brawlhalla.html", "description": "120+ Cypress regression cases for a mobile app.", "keywords": "Cypress, Selenium, JIRA, Postman, TestRail" } },
+          { "@type": "ListItem", "position": 6, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/dsm.html#creative", "name": "DSM. - Product Branding", "url": "https://sharifuzofc.github.io/work/dsm.html", "description": "Product brand system and launch kits.", "keywords": "Figma, Illustrator, Brand" } },
+          { "@type": "ListItem", "position": 7, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/metaspark.html#creative", "name": "MetaSpark - Visuals & Video", "url": "https://sharifuzofc.github.io/work/metaspark.html", "description": "Motion creatives and campaign visuals.", "keywords": "Premiere Pro, After Effects, Photoshop" } },
+          { "@type": "ListItem", "position": 8, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/summary.html#creative", "name": "Summary - SaaS App", "url": "https://sharifuzofc.github.io/work/summary.html", "description": "Performance-first SaaS UI with SEO foundations.", "keywords": "JavaScript, CSS3, SEO" } },
+          { "@type": "ListItem", "position": 9, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/taskflow.html#creative", "name": "TaskFlow - API Testing", "url": "https://sharifuzofc.github.io/work/taskflow.html", "description": "80+ API flows validated with Postman and JMeter.", "keywords": "Postman, JMeter, TestRail" } },
+          { "@type": "ListItem", "position": 10, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/arrival.html#creative", "name": "Arrival - Campaign Site", "url": "https://sharifuzofc.github.io/work/arrival.html", "description": "Campaign site with scroll-driven motion.", "keywords": "JavaScript, CSS3, Performance" } },
+          { "@type": "ListItem", "position": 11, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/shoplane.html#creative", "name": "ShopLane - Checkout QA", "url": "https://sharifuzofc.github.io/work/shoplane.html", "description": "End-to-end checkout smoke testing across devices.", "keywords": "Selenium, TestRail, JIRA" } },
+          { "@type": "ListItem", "position": 12, "item": { "@type": "CreativeWork", "@id": "https://sharifuzofc.github.io/work/lumen.html#creative", "name": "Lumen - Social Brand Kit", "url": "https://sharifuzofc.github.io/work/lumen.html", "description": "Social kit and thumbnail system for launch.", "keywords": "Photoshop, Figma, Illustrator" } }
         ]
       }
     ]
@@ -219,49 +301,38 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/favicon-48.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png" />
-  <!-- Hero portrait ΓÇö LCP-critical; reserved size matches CSS to avoid CLS -->
-  <link rel="preload" as="image" href="/assets/profile-large.jpg" fetchpriority="high" />
+  <!-- Hero portrait - LCP-critical; stable public/ URLs (not Vite-hashed) -->
+  <link rel="preload" as="image" href="/assets/sharifuz-zaman-web-developer.webp" type="image/webp" imagesrcset="/assets/sharifuz-zaman-web-developer.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="preconnect" href="https://www.googletagmanager.com" />
   <link rel="stylesheet" href="/css/fonts-fallback.css" />
   <link rel="preload" as="style" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" />
   <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/intro-critical.css" />
-  <!-- Failsafe + intro shell ΓÇö external classic scripts (CSP: no inline) -->
+  <!-- Failsafe + intro shell - external classic scripts (CSP: no inline) -->
   <script src="/js/intro-boot.js"></script>
   <script src="/js/boot-dismiss.js"></script>
 </head>
 
 <body data-sz-origin="sharifuzofc.github.io">
-  <!-- Static first paint: pure dark + grain (FOUC shield before IntroSequence) -->
-  <div id="boot-screen" role="status" aria-live="polite" aria-label="Loading portfolio">
-    <div class="boot-grain" aria-hidden="true"></div>
-  </div>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <!-- Static first paint: pure dark (FOUC shield before IntroSequence) -->
+  <div id="boot-screen" role="status" aria-live="polite" aria-label="Loading portfolio"></div>
 
   <noscript>
     <div style="position:relative;z-index:100000;padding:2rem;max-width:40rem;margin:0 auto;font-family:system-ui,sans-serif;background:#0a0e1a;color:#e6edf3;min-height:100vh;box-sizing:border-box">
-      <h1 style="font-size:1.5rem;margin:0 0 0.75rem">Sharifuz Zaman</h1>
+      <p style="font-size:1.5rem;font-weight:700;margin:0 0 0.75rem">Sharifuz Zaman — freelance web developer &amp; SQA engineer, Dhaka</p>
       <p style="line-height:1.6;margin:0 0 1rem;color:#c8ddf0">This portfolio needs JavaScript for the full experience. Email <a href="mailto:sharifuzofc@gmail.com" style="color:#7dd3fc">sharifuzofc@gmail.com</a> or open <a href="https://sharifuzofc.github.io/" style="color:#7dd3fc">sharifuzofc.github.io</a> with JS enabled.</p>
     </div>
   </noscript>
 
-  <!-- Liquid Glass edge refraction (optional; CSS omits filter for 60fps ΓÇö SVG kept for HIG parity) -->
-  <svg width="0" height="0" class="lg-refract-defs" aria-hidden="true" focusable="false">
-    <filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </svg>
-
-  <div class="noise" aria-hidden="true"></div>
-
   <!-- ============ NAV ============
     In-flow children only (single 76px row): glass-overlay | logo | desktop-nav | avail | hire | burger
-    Mobile drawer is a SIBLING ΓÇö position:fixed, never in header flow.
+    Mobile drawer is a SIBLING - position:fixed, never in header flow.
   -->
   <header class="nav" data-nav>
     <div class="nav-glass liquid-glass liquid-glass--bar" aria-hidden="true">
@@ -271,10 +342,10 @@
       href="#home"
       class="srf-mark"
       data-srf-mark
-      aria-label="SRF ΓÇö Sharifuz Zaman, home"
+      aria-label="SRF - Sharifuz Zaman, home"
     >
       <span class="srf-mark__stage" data-srf-stage>
-        <span class="srf-mark__chip liquid-glass" data-srf-chip>
+        <span class="srf-mark__chip glass liquid-glass" data-srf-chip>
           <span class="lg-shine"></span>
           <span class="srf-mark__prompt" aria-hidden="true">$</span>
           <span class="srf-mark__text" aria-hidden="true">
@@ -302,7 +373,7 @@
     </span>
     <a class="nav-hire liquid-glass liquid-glass--cyan" href="#contact">
       <span class="lg-shine"></span>
-      Hire me <span aria-hidden="true">ΓåÆ</span>
+      Hire me <span aria-hidden="true">→</span>
     </a>
     <button
       class="nav-dots liquid-glass"
@@ -348,48 +419,62 @@
         </span>
         <a class="nav-drawer__hire liquid-glass liquid-glass--cyan" href="#contact" data-drawer-link>
           <span class="lg-shine"></span>
-          Hire me <span aria-hidden="true">ΓåÆ</span>
+          Hire me <span aria-hidden="true">→</span>
         </a>
       </div>
     </nav>
   </div>
 
-  <main>
+  <main id="main-content">
 
     <!-- ============ HERO ============ -->
-    <section class="hero" id="home" aria-label="Home">
+    <section class="hero" id="home" aria-labelledby="hero-name">
       <canvas id="hero-canvas" aria-hidden="true"></canvas>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-content">
         <div class="hero-brand">
-          <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-          <div class="hero-photo" data-hero-photo>
-            <div class="hero-photo-inner">
+          <div class="hero-visual">
+            <div
+              class="bubble-strip hero-particles"
+              data-bubble-strip
+              aria-hidden="true"
+            ></div>
+            <div class="hero-photo" data-hero-photo>
               <span class="hero-photo-glow" aria-hidden="true"></span>
-              <span class="hero-photo-ring" aria-hidden="true"></span>
-              <img
-                src="/assets/profile-large.jpg"
-                alt="Sharifuz Zaman ΓÇö web developer and SQA engineer"
-                width="220"
-                height="220"
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-              />
+              <div class="hero-photo-inner profile-ring">
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcset="/assets/sharifuz-zaman-web-developer.webp 440w"
+                    sizes="(max-width: 639px) 104px, min(11rem, 20vh)"
+                  />
+                  <img
+                    src="/assets/profile-large.jpg"
+                    srcset="/assets/profile-large.jpg 640w"
+                    sizes="(max-width: 639px) 104px, min(13rem, 22vh)"
+                    alt="Sharifuz Zaman, freelance web developer and SQA engineer based in Dhaka"
+                    width="640"
+                    height="640"
+                    loading="eager"
+                    decoding="async"
+                    fetchpriority="high"
+                  />
+                </picture>
+              </div>
             </div>
           </div>
-          <h1 class="hero-name" data-hero-name aria-label="Sharifuz Zaman">
+          <h1 class="hero-name" id="hero-name" data-hero-name aria-label="Sharifuz Zaman">
             <span class="line">Sharifuz</span>
             <span class="line">Zaman</span>
           </h1>
         </div>
         <p class="hero-seo-lead sr-only">
-          Sharifuz Zaman portfolio ΓÇö freelance web developer and SQA engineer based in Dhaka, Bangladesh, working worldwide.
+          Sharifuz Zaman is a freelance web developer and SQA engineer in Dhaka, Bangladesh — also offering QA automation, graphics design, and video editing for clients worldwide. Hire a web developer Bangladesh teams trust for React apps and test automation.
         </p>
 
         <div class="hero-identity" data-hero-switcher>
           <div
-            class="hero-switcher-track liquid-glass"
+            class="hero-switcher-track"
             role="tablist"
             aria-label="Disciplines"
             data-active="web"
@@ -521,7 +606,7 @@
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a5 5 0 0 1 5 5c0 2.2-1.2 3.6-2.4 4.7-.8.7-1.6 1.5-1.6 2.3h-2c0-1.3.9-2.2 1.8-3 .9-.8 2.2-2 2.2-4a3 3 0 1 0-6 0"/><path d="M9.5 10.5A3.5 3.5 0 0 1 12 7"/></svg>
             </span>
             <span class="stat-tile-copy">
-              <span class="stat-tile-value" data-count="inf">Γê₧</span>
+              <span class="stat-tile-value" data-count="inf">∞</span>
               <span class="stat-tile-label">
                 <span class="stat-label-full">Ideas shipping</span>
                 <span class="stat-label-short">Ideas</span>
@@ -533,60 +618,60 @@
       </div>
     </section>
 
-    <!-- marquee ΓÇö 2 identical halves; JS drive (grab / throw / auto-resume) -->
+    <!-- marquee - 2 identical halves; JS drive (grab / throw / auto-resume) -->
     <div class="marquee-shell">
       <div class="marquee" data-marquee aria-hidden="true">
         <div class="marquee-track">
           <div class="marquee-seq">
-            <span class="mq-term mq-start mq-cyan"><i class="mq-d" aria-hidden="true">Γùå</i>REACT</span>
+            <span class="mq-term mq-start mq-cyan"><i class="mq-d" aria-hidden="true">◆</i>REACT</span>
             <span class="mq-term">REST API</span>
             <span class="mq-term">RESPONSIVE UI</span>
             <span class="mq-term">CORE WEB VITALS</span>
             <span class="mq-term">90+ LIGHTHOUSE</span>
             <span class="mq-term">AUTH FLOWS</span>
-            <span class="mq-term mq-start mq-green"><i class="mq-d" aria-hidden="true">Γùå</i>SELENIUM</span>
+            <span class="mq-term mq-start mq-green"><i class="mq-d" aria-hidden="true">◆</i>SELENIUM</span>
             <span class="mq-term">CYPRESS</span>
             <span class="mq-term">POSTMAN</span>
             <span class="mq-term">JMETER</span>
             <span class="mq-term">0 P1 ESCAPES</span>
             <span class="mq-term">TEST AUTOMATION</span>
-            <span class="mq-term mq-start mq-violet"><i class="mq-d" aria-hidden="true">Γùå</i>BRAND IDENTITY</span>
+            <span class="mq-term mq-start mq-violet"><i class="mq-d" aria-hidden="true">◆</i>BRAND IDENTITY</span>
             <span class="mq-term">FIGMA</span>
             <span class="mq-term">UI GRAPHICS</span>
             <span class="mq-term">MOTION DESIGN</span>
             <span class="mq-term">THUMBNAILS THAT CLICK</span>
-            <span class="mq-term mq-start mq-orange"><i class="mq-d" aria-hidden="true">Γùå</i>PREMIERE PRO</span>
+            <span class="mq-term mq-start mq-orange"><i class="mq-d" aria-hidden="true">◆</i>PREMIERE PRO</span>
             <span class="mq-term">AFTER EFFECTS</span>
             <span class="mq-term">RETENTION CUTS</span>
             <span class="mq-term">4K DELIVERY</span>
             <span class="mq-term">SOUND DESIGN</span>
-            <span class="mq-term mq-start mq-neutral"><i class="mq-d" aria-hidden="true">Γùå</i>DHAKA</span>
+            <span class="mq-term mq-start mq-neutral"><i class="mq-d" aria-hidden="true">◆</i>DHAKA</span>
             <span class="mq-term">AVAILABLE WORLDWIDE</span>
           </div>
           <div class="marquee-seq">
-            <span class="mq-term mq-start mq-cyan"><i class="mq-d" aria-hidden="true">Γùå</i>REACT</span>
+            <span class="mq-term mq-start mq-cyan"><i class="mq-d" aria-hidden="true">◆</i>REACT</span>
             <span class="mq-term">REST API</span>
             <span class="mq-term">RESPONSIVE UI</span>
             <span class="mq-term">CORE WEB VITALS</span>
             <span class="mq-term">90+ LIGHTHOUSE</span>
             <span class="mq-term">AUTH FLOWS</span>
-            <span class="mq-term mq-start mq-green"><i class="mq-d" aria-hidden="true">Γùå</i>SELENIUM</span>
+            <span class="mq-term mq-start mq-green"><i class="mq-d" aria-hidden="true">◆</i>SELENIUM</span>
             <span class="mq-term">CYPRESS</span>
             <span class="mq-term">POSTMAN</span>
             <span class="mq-term">JMETER</span>
             <span class="mq-term">0 P1 ESCAPES</span>
             <span class="mq-term">TEST AUTOMATION</span>
-            <span class="mq-term mq-start mq-violet"><i class="mq-d" aria-hidden="true">Γùå</i>BRAND IDENTITY</span>
+            <span class="mq-term mq-start mq-violet"><i class="mq-d" aria-hidden="true">◆</i>BRAND IDENTITY</span>
             <span class="mq-term">FIGMA</span>
             <span class="mq-term">UI GRAPHICS</span>
             <span class="mq-term">MOTION DESIGN</span>
             <span class="mq-term">THUMBNAILS THAT CLICK</span>
-            <span class="mq-term mq-start mq-orange"><i class="mq-d" aria-hidden="true">Γùå</i>PREMIERE PRO</span>
+            <span class="mq-term mq-start mq-orange"><i class="mq-d" aria-hidden="true">◆</i>PREMIERE PRO</span>
             <span class="mq-term">AFTER EFFECTS</span>
             <span class="mq-term">RETENTION CUTS</span>
             <span class="mq-term">4K DELIVERY</span>
             <span class="mq-term">SOUND DESIGN</span>
-            <span class="mq-term mq-start mq-neutral"><i class="mq-d" aria-hidden="true">Γùå</i>DHAKA</span>
+            <span class="mq-term mq-start mq-neutral"><i class="mq-d" aria-hidden="true">◆</i>DHAKA</span>
             <span class="mq-term">AVAILABLE WORLDWIDE</span>
           </div>
         </div>
@@ -595,18 +680,18 @@
 
     <!-- ============ EXPERTISE / SERVICES ============
       Marketplace research (Fiverr Pro, Upwork Project Catalog, Dribbble Hire, Behance, Awwwards agencies):
-      1. Outcome-first cover art ΓÇö buyers convert when they can "see" the deliverable before reading.
-      2. "What you get" checklists ΓÇö concrete deliverables beat vague skill blurbs for trust.
+      1. Outcome-first cover art - buyers convert when they can "see" the deliverable before reading.
+      2. "What you get" checklists - concrete deliverables beat vague skill blurbs for trust.
       3. Trust / scope chips (turnaround, quality bar, risk reduction) lower uncertainty before the CTA.
       4. Stack/tool tags let buyers self-qualify in seconds without a sales call.
-      5. One primary CTA per card ΓÇö competing buttons kill conversion on catalog-style tiles.
+      5. One primary CTA per card - competing buttons kill conversion on catalog-style tiles.
       6. A short differentiator line ("why this gig") sits near the CTA like a marketplace edge note.
     -->
     <section class="expertise" id="services" aria-label="Services">
       <div class="section-head">
         <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
         <h2 class="big-title">Build. Test. Brand. Edit.</h2>
-        <p class="section-lead mono expertise-lead">Web apps, SQA automation, design &amp; video ΓÇö one pipeline: build ΓåÆ test ΓåÆ design ΓåÆ edit.</p>
+        <p class="section-lead mono expertise-lead">Web apps, SQA automation, design &amp; video - one pipeline: build → test → design → edit.</p>
       </div>
 
       <div class="exp-layout">
@@ -645,9 +730,9 @@
               </div>
             </div>
             <div class="svc-body">
-              <h3><span class="u u-web">Web-App</span><br />Development</h3>
+              <h3 class="svc-title" data-text="Web-App">Web-App</h3>
               <div class="exp-body">
-                <p>Building fast, responsive web apps end-to-end with React, JavaScript and REST APIs ΓÇö from pixel-perfect UI to auth flows and deployment. Focused on performance (Core Web Vitals), clean Git workflows and maintainable code. Also grounded in C, C++, Java and Python.</p>
+                <p>Building fast, responsive web apps end-to-end with React, JavaScript and REST APIs - from pixel-perfect UI to auth flows and deployment. Focused on performance (Core Web Vitals), clean Git workflows and maintainable code. Also grounded in C, C++, Java and Python.</p>
               </div>
               <p class="svc-get mono">What you get</p>
               <ul class="exp-deliver mono" aria-label="What I deliver">
@@ -673,7 +758,7 @@
                 <span>Production-ready</span>
               </div>
               <p class="svc-edge mono">// leveling up: TypeScript &amp; Next.js</p>
-              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">ΓåÆ</span></a>
+              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -696,18 +781,18 @@
                   <rect x="28" y="30" width="150" height="16" rx="8" fill="rgba(52,211,153,0.12)"/>
                   <circle cx="40" cy="38" r="2.5" fill="#f87171"/><circle cx="50" cy="38" r="2.5" fill="#fbbf24"/><circle cx="60" cy="38" r="2.5" fill="#34d399"/>
                   <g class="svc-anim svc-anim-term">
-                    <text class="svc-anim svc-anim-term-line" x="40" y="62" fill="#86efac" font-size="8" font-family="monospace">Γ£ô auth.spec.js</text>
-                    <text class="svc-anim svc-anim-term-line" x="40" y="76" fill="#86efac" font-size="8" font-family="monospace">Γ£ô api.regression</text>
-                    <text class="svc-anim svc-anim-term-line" x="40" y="90" fill="#86efac" font-size="8" font-family="monospace">Γ£ô checkout.e2e</text>
+                    <text class="svc-anim svc-anim-term-line" x="40" y="62" fill="#86efac" font-size="8" font-family="monospace">✓ auth.spec.js</text>
+                    <text class="svc-anim svc-anim-term-line" x="40" y="76" fill="#86efac" font-size="8" font-family="monospace">✓ api.regression</text>
+                    <text class="svc-anim svc-anim-term-line" x="40" y="90" fill="#86efac" font-size="8" font-family="monospace">✓ checkout.e2e</text>
                     <text class="svc-anim svc-anim-term-cmd" x="40" y="104" fill="rgba(134,239,172,0.55)" font-size="8" font-family="monospace">$ npx cypress run</text>
                   </g>
                 </svg>
               </div>
             </div>
             <div class="svc-body">
-              <h3><span class="u u-sqa">SQA Engineer</span><br />Manual, Automation</h3>
+              <h3 class="svc-title" data-text="SQA Engineer">SQA Engineer</h3>
               <div class="exp-body">
-                <p>End-to-end testing ΓÇö functional, regression, API and performance ΓÇö with Selenium, Cypress, Postman and JMeter. Automation scripts in Python/Java, SQL data validation, and airtight bug reports in JIRA with clear repro steps.</p>
+                <p>End-to-end testing - manual and automated - covering functional, regression, API and performance - with Selenium, Cypress, Postman and JMeter. Automation scripts in Python/Java, SQL data validation, and airtight bug reports in JIRA with clear repro steps.</p>
               </div>
               <p class="svc-get mono">What you get</p>
               <ul class="exp-deliver mono" aria-label="What I deliver">
@@ -728,10 +813,10 @@
               </ul>
               <div class="svc-trust mono" aria-label="Trust signals">
                 <span>Zero P1 escapes</span>
-                <span>5Γÿà delivery mindset</span>
+                <span>5★ delivery mindset</span>
               </div>
               <p class="svc-edge mono">// focus: catching bugs before users ever see them</p>
-              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">ΓåÆ</span></a>
+              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -770,9 +855,9 @@
               </div>
             </div>
             <div class="svc-body">
-              <h3><span class="u u-design">Graphics Design</span><br />Brand, Social</h3>
+              <h3 class="svc-title" data-text="Graphics Design">Graphics Design</h3>
               <div class="exp-body">
-                <p>Complete brand identities ΓÇö logos, color systems, typography ΓÇö plus social creatives, thumbnails and UI graphics. Working in Photoshop, Illustrator and Figma, with AI-augmented workflows (Firefly, Midjourney) and motion touches from After Effects.</p>
+                <p>Complete brand identities - logos, color systems, typography - plus social creatives, thumbnails and UI graphics. Working in Photoshop, Illustrator and Figma, with AI-augmented workflows (Firefly, Midjourney) and motion touches from After Effects.</p>
               </div>
               <p class="svc-get mono">What you get</p>
               <ul class="exp-deliver mono" aria-label="What I deliver">
@@ -795,8 +880,8 @@
                 <span>Brand systems</span>
                 <span>Fast turnaround</span>
               </div>
-              <p class="svc-edge mono">// edge: design that moves ΓÇö static brands turned into motion</p>
-              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">ΓåÆ</span></a>
+              <p class="svc-edge mono">// edge: design that moves - static brands turned into motion</p>
+              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -829,9 +914,9 @@
               </div>
             </div>
             <div class="svc-body">
-              <h3><span class="u u-video">Video Editing</span><br />Ads, Reels, Motion</h3>
+              <h3 class="svc-title" data-text="Video Editing">Video Editing</h3>
               <div class="exp-body">
-                <p>Retention-first edits for Reels, Shorts and ads ΓÇö sharp hooks, tight pacing, styled captions and motion graphics. Cinematic color grading and sound design in Premiere Pro, After Effects and DaVinci Resolve.</p>
+                <p>Retention-first edits for Reels, Shorts and ads - sharp hooks, tight pacing, styled captions and motion graphics. Cinematic color grading and sound design in Premiere Pro, After Effects and DaVinci Resolve.</p>
               </div>
               <p class="svc-get mono">What you get</p>
               <ul class="exp-deliver mono" aria-label="What I deliver">
@@ -854,8 +939,8 @@
                 <span>Retention-first</span>
                 <span>Fast turnaround</span>
               </div>
-              <p class="svc-edge mono">// edge: hooks in 3 seconds ΓÇö edits built to hold attention</p>
-              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">ΓåÆ</span></a>
+              <p class="svc-edge mono">// edge: hooks in 3 seconds - edits built to hold attention</p>
+              <a class="svc-cta" href="#contact">Start a project <span aria-hidden="true">→</span></a>
             </div>
           </article>
 
@@ -881,7 +966,7 @@
               <span class="filter-ink" data-filter-ink aria-hidden="true"></span>
             </div>
           </div>
-          <p class="work-lead mono"><span data-work-count>0</span> projects ΓÇö built, tested, branded, and edited end-to-end.</p>
+          <p class="work-lead mono"><span data-work-count>0</span> projects - built, tested, branded, and edited end-to-end.</p>
         </div>
 
         <article class="flagship reveal liquid-glass liquid-glass--card" data-flagship data-cat="web" data-project-slug="finance">
@@ -928,15 +1013,15 @@
 
           <div class="flagship-body">
             <span class="flagship-chip mono">Featured</span>
-            <h3 class="flagship-title">Finance ΓÇö Fintech Web App</h3>
+            <h3 class="flagship-title">Finance - Fintech Web App</h3>
             <!-- EDIT-ME: replace with your real outcome metric when you have client-approved numbers -->
-            <p class="flagship-outcome mono">90+ Lighthouse ┬╖ responsive UI + REST integration shipped</p>
+            <p class="flagship-outcome mono">90+ Lighthouse · responsive UI + REST integration shipped</p>
             <ul class="flagship-tags mono" aria-label="Tools">
               <li>React</li>
               <li>Tailwind</li>
               <li>REST API</li>
             </ul>
-            <a class="flagship-cta liquid-glass liquid-glass--cyan" href="/work/finance.html" data-project-slug="finance" data-project-open="finance">View Finance fintech web app case study <span aria-hidden="true">ΓåÆ</span></a>
+            <a class="flagship-cta liquid-glass liquid-glass--cyan" href="/work/finance.html" data-project-slug="finance" data-project-open="finance">View Finance fintech web app case study <span aria-hidden="true">→</span></a>
           </div>
         </article>
       </div>
@@ -953,7 +1038,7 @@
                   <rect x="12" y="12" width="336" height="26" rx="10" fill="rgba(129,140,248,0.12)"/>
                   <circle cx="28" cy="25" r="3.5" fill="#f472b6"/><circle cx="40" cy="25" r="3.5" fill="#fb923c"/><circle cx="52" cy="25" r="3.5" fill="#34d399"/>
                   <text x="70" y="29" fill="#c4b5fd" font-size="9" font-family="monospace">pulse.app / analytics</text>
-                  <!-- Donut (left) ΓÇö layout differs from finance KPI strip -->
+                  <!-- Donut (left) - layout differs from finance KPI strip -->
                   <circle cx="88" cy="108" r="42" stroke="rgba(129,140,248,0.22)" stroke-width="10" fill="none"/>
                   <circle cx="88" cy="108" r="42" stroke="#818cf8" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="176 88" transform="rotate(-90 88 108)"/>
                   <circle cx="88" cy="108" r="42" stroke="#22d3ee" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="55 209" stroke-dashoffset="-176" transform="rotate(-90 88 108)"/>
@@ -980,8 +1065,8 @@
               <span class="proj-badge badge-web mono">Web App</span>
             </figure>
             <div class="proj-body">
-              <!-- EDIT-ME: Pulse ΓÇö Analytics Dashboard -->
-              <h4>Pulse ΓÇö Analytics Dashboard</h4>
+              <!-- EDIT-ME: Pulse - Analytics Dashboard -->
+              <h4>Pulse - Analytics Dashboard</h4>
               <div class="proj-details">
                 <!-- EDIT-ME: outcome line -->
                 <p class="proj-outcome mono">Built real-time charts UI with role-based views</p>
@@ -991,7 +1076,7 @@
                   <li>Chart.js</li>
                   <li>REST API</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1011,8 +1096,8 @@
                   <circle cx="78" cy="114" r="6" fill="#071525"/>
                   <rect x="128" y="58" width="196" height="120" rx="10" fill="rgba(7,21,37,0.8)" stroke="rgba(34,211,238,0.35)"/>
                   <text x="142" y="82" fill="#94a3b8" font-size="8" font-family="monospace">BOOKING</text>
-                  <text x="142" y="104" fill="#e0f2fe" font-size="14" font-family="system-ui,sans-serif" font-weight="700">Tokyo ΓåÆ Seoul</text>
-                  <text x="142" y="124" fill="#67e8f9" font-size="11" font-family="monospace">12ΓÇô18 Apr</text>
+                  <text x="142" y="104" fill="#e0f2fe" font-size="14" font-family="system-ui,sans-serif" font-weight="700">Tokyo → Seoul</text>
+                  <text x="142" y="124" fill="#67e8f9" font-size="11" font-family="monospace">12-18 Apr</text>
                   <rect x="142" y="138" width="52" height="22" rx="11" fill="rgba(34,211,238,0.18)" stroke="rgba(34,211,238,0.45)"/>
                   <text x="152" y="153" fill="#a5f3fc" font-size="9" font-family="monospace">$428</text>
                   <rect x="202" y="138" width="52" height="22" rx="11" fill="rgba(167,139,250,0.16)" stroke="rgba(167,139,250,0.4)"/>
@@ -1025,7 +1110,7 @@
               <span class="proj-badge badge-web mono">Web App</span>
             </figure>
             <div class="proj-body">
-              <h4>Orizon ΓÇö Travel Platform</h4>
+              <h4>Orizon - Travel Platform</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Shipped booking UI with live analytics views</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1033,7 +1118,7 @@
                   <li>JavaScript</li>
                   <li>REST API</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1062,7 +1147,7 @@
               <span class="proj-badge badge-design mono">Design</span>
             </figure>
             <div class="proj-body">
-              <h4>Fundo ΓÇö Brand Design</h4>
+              <h4>Fundo - Brand Design</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Crafted brand identity + web visual system</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1070,7 +1155,7 @@
                   <li>Illustrator</li>
                   <li>Figma</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1087,20 +1172,20 @@
                   <text x="70" y="29" fill="#6ee7b7" font-size="9" font-family="monospace">brawlhalla.qa / suite</text>
                   <rect x="28" y="54" width="304" height="136" rx="10" fill="rgba(7,21,37,0.88)" stroke="rgba(52,211,153,0.35)"/>
                   <text x="44" y="78" fill="#34d399" font-size="10" font-family="monospace">$ cypress run --spec auth</text>
-                  <text x="44" y="100" fill="#6ee7b7" font-size="10" font-family="monospace">Γ£ô login.spec.js     42ms</text>
-                  <text x="44" y="120" fill="#6ee7b7" font-size="10" font-family="monospace">Γ£ô checkout.e2e     118ms</text>
-                  <text x="44" y="140" fill="#6ee7b7" font-size="10" font-family="monospace">Γ£ô combat.regress   86ms</text>
-                  <text x="44" y="164" fill="#94a3b8" font-size="9" font-family="monospace">120 cases ┬╖ 0 failed</text>
+                  <text x="44" y="100" fill="#6ee7b7" font-size="10" font-family="monospace">✓ login.spec.js     42ms</text>
+                  <text x="44" y="120" fill="#6ee7b7" font-size="10" font-family="monospace">✓ checkout.e2e     118ms</text>
+                  <text x="44" y="140" fill="#6ee7b7" font-size="10" font-family="monospace">✓ combat.regress   86ms</text>
+                  <text x="44" y="164" fill="#94a3b8" font-size="9" font-family="monospace">120 cases · 0 failed</text>
                   <rect x="230" y="150" width="88" height="28" rx="14" fill="rgba(52,211,153,0.18)" stroke="rgba(52,211,153,0.55)"/>
                   <text x="246" y="168" fill="#bbf7d0" font-size="11" font-family="monospace" font-weight="700">98% PASS</text>
                 </svg>
               </div>
               <span class="proj-shade" aria-hidden="true"></span>
               <span class="proj-badge badge-sqa mono">SQA</span>
-              <span class="proj-qa-pass mono" aria-hidden="true">Γ£ô 98% pass rate</span>
+              <span class="proj-qa-pass mono" aria-hidden="true">✓ 98% pass rate</span>
             </figure>
             <div class="proj-body">
-              <h4>Brawlhalla ΓÇö Mobile App QA</h4>
+              <h4>Brawlhalla - Mobile App QA</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Automated 120+ regression cases in Cypress</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1108,7 +1193,7 @@
                   <li>Selenium</li>
                   <li>JIRA</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1138,7 +1223,7 @@
               <span class="proj-badge badge-design mono">Design</span>
             </figure>
             <div class="proj-body">
-              <h4>DSM. ΓÇö Product Branding</h4>
+              <h4>DSM. - Product Branding</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Designed product brand system for launch kits</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1146,7 +1231,7 @@
                   <li>Illustrator</li>
                   <li>Brand</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1176,7 +1261,7 @@
               <span class="proj-badge badge-video mono">Video</span>
             </figure>
             <div class="proj-body">
-              <h4>MetaSpark ΓÇö Visuals &amp; Video</h4>
+              <h4>MetaSpark - Visuals &amp; Video</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Edited motion creatives + campaign visuals</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1184,7 +1269,7 @@
                   <li>After Effects</li>
                   <li>Photoshop</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1219,7 +1304,7 @@
               <span class="proj-badge badge-web mono">Web App</span>
             </figure>
             <div class="proj-body">
-              <h4>Summary ΓÇö SaaS App</h4>
+              <h4>Summary - SaaS App</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Built SaaS UI with performance-first layout</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1227,7 +1312,7 @@
                   <li>CSS3</li>
                   <li>SEO</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1256,10 +1341,10 @@
               </div>
               <span class="proj-shade" aria-hidden="true"></span>
               <span class="proj-badge badge-sqa mono">SQA</span>
-              <span class="proj-qa-term mono" aria-hidden="true"><i></i> POST /api/tasks ΓåÆ 200 OK</span>
+              <span class="proj-qa-term mono" aria-hidden="true"><i></i> POST /api/tasks → 200 OK</span>
             </figure>
             <div class="proj-body">
-              <h4>TaskFlow ΓÇö API Testing</h4>
+              <h4>TaskFlow - API Testing</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Validated 80+ API flows with Postman &amp; JMeter</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1267,7 +1352,7 @@
                   <li>JMeter</li>
                   <li>TestRail</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1297,7 +1382,7 @@
               <span class="proj-badge badge-web mono">Web App</span>
             </figure>
             <div class="proj-body">
-              <h4>Arrival ΓÇö Campaign Site</h4>
+              <h4>Arrival - Campaign Site</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Coded campaign site with scroll-driven motion</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1305,7 +1390,7 @@
                   <li>CSS3</li>
                   <li>Performance</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1322,20 +1407,20 @@
                   <text x="70" y="29" fill="#6ee7b7" font-size="9" font-family="monospace">shoplane.qa / checkout</text>
                   <rect x="28" y="54" width="304" height="136" rx="10" fill="rgba(7,21,37,0.88)" stroke="rgba(52,211,153,0.35)"/>
                   <text x="44" y="78" fill="#34d399" font-size="10" font-family="monospace">$ npm run e2e:checkout</text>
-                  <text x="44" y="100" fill="#6ee7b7" font-size="10" font-family="monospace">Γ£ô cart.add           38ms</text>
-                  <text x="44" y="120" fill="#6ee7b7" font-size="10" font-family="monospace">Γ£ô payment.stripe    210ms</text>
-                  <text x="44" y="140" fill="#6ee7b7" font-size="10" font-family="monospace">Γ£ô order.confirm      64ms</text>
-                  <text x="44" y="164" fill="#94a3b8" font-size="9" font-family="monospace">smoke ┬╖ 3 devices</text>
+                  <text x="44" y="100" fill="#6ee7b7" font-size="10" font-family="monospace">✓ cart.add           38ms</text>
+                  <text x="44" y="120" fill="#6ee7b7" font-size="10" font-family="monospace">✓ payment.stripe    210ms</text>
+                  <text x="44" y="140" fill="#6ee7b7" font-size="10" font-family="monospace">✓ order.confirm      64ms</text>
+                  <text x="44" y="164" fill="#94a3b8" font-size="9" font-family="monospace">smoke · 3 devices</text>
                   <rect x="230" y="150" width="88" height="28" rx="14" fill="rgba(52,211,153,0.18)" stroke="rgba(52,211,153,0.55)"/>
                   <text x="246" y="168" fill="#bbf7d0" font-size="11" font-family="monospace" font-weight="700">96% PASS</text>
                 </svg>
               </div>
               <span class="proj-shade" aria-hidden="true"></span>
               <span class="proj-badge badge-sqa mono">SQA</span>
-              <span class="proj-qa-pass mono" aria-hidden="true">Γ£ô 96% pass rate</span>
+              <span class="proj-qa-pass mono" aria-hidden="true">✓ 96% pass rate</span>
             </figure>
             <div class="proj-body">
-              <h4>ShopLane ΓÇö Checkout QA</h4>
+              <h4>ShopLane - Checkout QA</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Ran end-to-end checkout smoke across devices</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1343,7 +1428,7 @@
                   <li>TestRail</li>
                   <li>JIRA</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1371,14 +1456,14 @@
                   <rect x="156" y="144" width="36" height="16" rx="4" fill="#22d3ee"/>
                   <rect x="200" y="144" width="36" height="16" rx="4" fill="#a78bfa"/>
                   <rect x="244" y="144" width="36" height="16" rx="4" fill="#fb923c"/>
-                  <text x="156" y="180" fill="#94a3b8" font-size="8" font-family="monospace">story ┬╖ feed ┬╖ thumb</text>
+                  <text x="156" y="180" fill="#94a3b8" font-size="8" font-family="monospace">story · feed · thumb</text>
                 </svg>
               </div>
               <span class="proj-shade" aria-hidden="true"></span>
               <span class="proj-badge badge-design mono">Design</span>
             </figure>
             <div class="proj-body">
-              <h4>Lumen ΓÇö Social Brand Kit</h4>
+              <h4>Lumen - Social Brand Kit</h4>
               <div class="proj-details">
                 <p class="proj-outcome mono">Designed social kit + thumbnail system for launch</p>
                 <ul class="proj-tags mono" aria-label="Tools">
@@ -1386,7 +1471,7 @@
                   <li>Figma</li>
                   <li>Illustrator</li>
                 </ul>
-                <span class="show-proj">Open case study <span aria-hidden="true">ΓåÆ</span></span>
+                <span class="show-proj">Open case study <span aria-hidden="true">→</span></span>
               </div>
             </div>
           </a>
@@ -1395,27 +1480,26 @@
       <div class="work-more" data-work-more hidden>
         <button type="button" class="work-more__btn liquid-glass" data-work-more-btn>
           <span class="lg-shine"></span>
-          <span class="work-more__label">Show more projects <span aria-hidden="true">Γåô</span></span>
+          <span class="work-more__label">Show more projects <span aria-hidden="true">↓</span></span>
           <span class="work-more__count mono" data-work-more-count>0 / 0</span>
         </button>
-        <a class="work-more__done mono" href="#contact" data-work-more-done hidden>That's all <span data-work-more-total>0</span> ΓÇö Start a project ΓåÆ</a>
+        <a class="work-more__done mono" href="#contact" data-work-more-done hidden>That's all <span data-work-more-total>0</span> - Start a project →</a>
       </div>
     </section>
 
     <!-- ============ PROCESS / HOW I WORK ============
       Marketplace research (Fiverr Pro, Upwork top-rated, Contra, Awwwards freelancers):
-      1. Process beats resume ΓÇö buyers hire for predictability; a clear DiscoverΓåÆDeliver rail reduces ΓÇ£will they ghost?ΓÇ¥ anxiety.
-      2. Proof strip with editable metrics ΓÇö honest numbers (projects, tests, Lighthouse, on-time) convert better than job titles.
+      1. Process beats resume - buyers hire for predictability; a clear Discover→Deliver rail reduces “will they ghost?” anxiety.
+      2. Proof strip with editable metrics - honest numbers (projects, tests, Lighthouse, on-time) convert better than job titles.
       3. Engagement models (project / retainer / hourly) help clients self-select without a price wall.
       4. Availability + response-time signal next to a mid-page CTA lifts conversion on solo portfolios.
-      5. Differentiator in the process ΓÇö for me: build AND QA in one person (step 3 is the trust spike).
+      5. Differentiator in the process - for me: build AND QA in one person (step 3 is the trust spike).
     -->
     <section class="process" id="process" aria-labelledby="process-title">
       <div class="section-head">
         <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-        <p class="process-eyebrow mono">PROCESS</p>
         <h2 class="big-title process-title" id="process-title">No handoffs. No surprises.</h2>
-        <p class="section-lead mono">One accountable person ΓÇö I build it, then I QA it before you ever see it.</p>
+        <p class="section-lead mono">One accountable person - I build it, then I QA it before you ever see it.</p>
       </div>
 
       <div class="process-rail" data-process-rail>
@@ -1430,7 +1514,7 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg>
           </span>
           <h3>Discover</h3>
-          <p class="mono">Scope, goals, and constraints ΓÇö so we ship the right thing.</p>
+          <p class="mono">Scope, goals, and constraints - so we ship the right thing.</p>
         </article>
 
         <article class="process-step step-design liquid-glass liquid-glass--card">
@@ -1439,7 +1523,7 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/><path d="M7 9h4M7 12h6"/></svg>
           </span>
           <h3>Build</h3>
-          <p class="mono">UI, code, brand, or edit ΓÇö executed in focused milestones.</p>
+          <p class="mono">UI, code, brand, or edit - executed in focused milestones.</p>
         </article>
 
         <article class="process-step step-sqa is-qa liquid-glass liquid-glass--card">
@@ -1448,10 +1532,10 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
           </span>
           <h3>Test</h3>
-          <p class="mono">I QA my own work ΓÇö no handoff gaps before delivery.</p>
+          <p class="mono">I QA my own work - no handoff gaps before delivery.</p>
           <div class="process-qa-chip mono" aria-hidden="true">
             <span class="qa-gauge"><i></i></span>
-            Γ£ô pass gate
+            ✓ pass gate
           </div>
         </article>
 
@@ -1461,11 +1545,11 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M12 6l6 6-6 6"/><path d="M4 7v10"/></svg>
           </span>
           <h3>Deliver</h3>
-          <p class="mono">Handoff, docs, and a clean launch ΓÇö ready for production.</p>
+          <p class="mono">Handoff, docs, and a clean launch - ready for production.</p>
         </article>
       </div>
 
-      <!-- EDIT-ME: update these proof numbers anytime ΓÇö keep them honest -->
+      <!-- EDIT-ME: update these proof numbers anytime - keep them honest -->
       <ul class="proof-strip" data-proof-strip aria-label="Proof metrics">
         <li class="proof-chip stat-tile liquid-glass liquid-glass--tile">
           <span class="lg-shine"></span>
@@ -1494,23 +1578,23 @@
         <article class="engage-card liquid-glass liquid-glass--card">
           <span class="lg-shine"></span>
           <h3 class="mono">Single project</h3>
-          <p>Fixed scope ΓÇö launch a site, brand kit, test suite, or edit package.</p>
+          <p>Fixed scope - launch a site, brand kit, test suite, or edit package.</p>
           <!-- EDIT-ME: fill real range or remove this line -->
-          <p class="engage-price mono">from $X ┬╖ scope-based</p>
+          <p class="engage-price mono">from $X · scope-based</p>
         </article>
         <article class="engage-card liquid-glass liquid-glass--card">
           <span class="lg-shine"></span>
           <h3 class="mono">Ongoing retainer</h3>
           <p>Monthly support for shipping, QA, design, and content cadence.</p>
           <!-- EDIT-ME: fill real range or remove this line -->
-          <p class="engage-price mono">from $X ┬╖ monthly</p>
+          <p class="engage-price mono">from $X · monthly</p>
         </article>
         <article class="engage-card liquid-glass liquid-glass--card">
           <span class="lg-shine"></span>
           <h3 class="mono">Hourly</h3>
           <p>Flexible help for spikes, audits, or short consulting sessions.</p>
           <!-- EDIT-ME: fill real rate or remove this line -->
-          <p class="engage-price mono">from $X ┬╖ hourly</p>
+          <p class="engage-price mono">from $X · hourly</p>
         </article>
       </div>
 
@@ -1518,34 +1602,40 @@
         <div class="process-cta-glow" aria-hidden="true"></div>
         <div class="process-cta-copy">
           <p class="avail mono"><span class="avail-dot" aria-hidden="true"></span> Available for new work</p>
-          <h3>Have a project in mind? LetΓÇÖs scope it in 24 hours.</h3>
+          <h3>Have a project in mind? Let’s scope it in 24 hours.</h3>
         </div>
-        <a class="svc-cta" href="#contact">Contact Sharifuz to start a project <span aria-hidden="true">ΓåÆ</span></a>
+        <a class="svc-cta" href="#contact">Contact Sharifuz to start a project <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
     <!-- ============ ABOUT ============ -->
-    <section class="about" id="about" aria-label="About">
+    <section class="about" id="about" aria-labelledby="about-title">
       <div class="section-head">
         <div class="bubble-strip" data-bubble-strip aria-hidden="true"></div>
-        <h2 class="big-title about-title">About Sharifuz Zaman</h2>
+        <h2 class="big-title about-title" id="about-title">ME!</h2>
       </div>
-      <article class="about-card liquid-glass liquid-glass--card glass reveal">
+      <article class="about-card glass liquid-glass liquid-glass--card reveal">
         <div class="about-photo">
           <span class="about-photo-glow" aria-hidden="true"></span>
-          <span class="about-photo-ring" aria-hidden="true"></span>
-          <img
-            src="/assets/profile.jpg"
-            alt="Sharifuz Zaman ΓÇö web developer, SQA engineer, graphics designer and video editor based in Dhaka"
-            width="120"
-            height="120"
-            loading="lazy"
-            decoding="async"
-          />
+          <div class="about-photo-frame profile-ring">
+            <picture>
+              <source type="image/webp" srcset="/assets/sharifuz-zaman-portrait.webp 240w" sizes="120px" />
+              <img
+                src="/assets/profile.jpg"
+                srcset="/assets/profile.jpg 256w"
+                sizes="120px"
+                alt="Sharifuz Zaman, freelance web developer and SQA engineer based in Dhaka"
+                width="256"
+                height="256"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
         </div>
         <div class="about-copy">
           <p>
-            IΓÇÖm Sharifuz Zaman ΓÇö a freelance web developer and SQA engineer in Dhaka, Bangladesh,
+            I’m Sharifuz Zaman - a freelance web developer and SQA engineer in Dhaka, Bangladesh,
             also covering graphics design and video editing. Clients get one accountable person from
             build to launch instead of juggling four vendors. I work with teams worldwide.
           </p>
@@ -1553,19 +1643,19 @@
             <span class="about-edu-icon" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 6l7-3 7 3-7 3-7-3z"/><path d="M4 7.5v3.5c0 1 2.5 2 4 2s4-1 4-2V7.5"/><path d="M14 6.5V11"/></svg>
             </span>
-            B.Sc. CSE ΓÇö Sonargaon University, Dhaka (2023ΓÇôPresent)
+            B.Sc. CSE - Sonargaon University, Dhaka (2023-Present)
           </p>
-          <p class="about-updated mono">Last updated: <time datetime="2026-07-31">2026-07-31</time></p>
+          <p class="about-updated mono">Updated <time datetime="2026-07">July 2026</time></p>
         </div>
       </article>
       <div class="featured-strip about-stack" aria-label="Tools I work with">
         <p class="strip-label">Daily tools</p>
         <ul>
           <li>&lt;/&gt; JavaScript</li>
-          <li>ΓÜÖ Selenium</li>
-          <li>Γù« Photoshop</li>
-          <li>Γû╢ Premiere Pro</li>
-          <li>Γùê Figma</li>
+          <li>⚙ Selenium</li>
+          <li>◮ Photoshop</li>
+          <li>▶ Premiere Pro</li>
+          <li>◈ Figma</li>
         </ul>
       </div>
     </section>
@@ -1596,44 +1686,46 @@
 
         <div class="contact-block">
           <p class="contact-block-label mono">Reach me</p>
-          <ul class="contact-chips" aria-label="Direct contact">
-            <li>
-              <a class="contact-chip liquid-glass" href="mailto:sharifuzofc@gmail.com">
-                <span class="lg-shine"></span>
-                <span class="contact-chip-icon" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
+          <address class="contact-address">
+            <ul class="contact-chips" aria-label="Direct contact">
+              <li>
+                <a class="contact-chip liquid-glass" href="mailto:sharifuzofc@gmail.com">
+                  <span class="lg-shine"></span>
+                  <span class="contact-chip-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
+                  </span>
+                  <span class="contact-chip-text">
+                    <span class="contact-chip-kicker mono">Email</span>
+                    <span class="contact-chip-value">sharifuzofc@gmail.com</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a class="contact-chip liquid-glass" href="tel:+8801919729159">
+                  <span class="lg-shine"></span>
+                  <span class="contact-chip-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A16 16 0 014.5 5.7 2 2 0 016.5 3.5z"/></svg>
+                  </span>
+                  <span class="contact-chip-text">
+                    <span class="contact-chip-kicker mono">Phone</span>
+                    <span class="contact-chip-value">+880 1919-729159</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <span class="contact-chip contact-chip--static liquid-glass">
+                  <span class="lg-shine"></span>
+                  <span class="contact-chip-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+                  </span>
+                  <span class="contact-chip-text">
+                    <span class="contact-chip-kicker mono">Based in</span>
+                    <span class="contact-chip-value">Dhaka · worldwide remote</span>
+                  </span>
                 </span>
-                <span class="contact-chip-text">
-                  <span class="contact-chip-kicker mono">Email</span>
-                  <span class="contact-chip-value">sharifuzofc@gmail.com</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a class="contact-chip liquid-glass" href="tel:+8801919729159">
-                <span class="lg-shine"></span>
-                <span class="contact-chip-icon" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2.2 2A16 16 0 014.5 5.7 2 2 0 016.5 3.5z"/></svg>
-                </span>
-                <span class="contact-chip-text">
-                  <span class="contact-chip-kicker mono">Phone</span>
-                  <span class="contact-chip-value">+880 1919-729159</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <span class="contact-chip contact-chip--static liquid-glass">
-                <span class="lg-shine"></span>
-                <span class="contact-chip-icon" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
-                </span>
-                <span class="contact-chip-text">
-                  <span class="contact-chip-kicker mono">Based in</span>
-                  <span class="contact-chip-value">Dhaka ┬╖ worldwide remote</span>
-                </span>
-              </span>
-            </li>
-          </ul>
+              </li>
+            </ul>
+          </address>
         </div>
 
         <!-- TODO: swap for a dated booking window when confirmed -->
@@ -1643,7 +1735,7 @@
         </p>
       </div>
 
-      <aside class="contact-card liquid-glass liquid-glass--card" aria-label="Start a project form">
+      <aside class="contact-card liquid-glass liquid-glass--card glass--raised" aria-label="Start a project form">
         <div class="contact-card-head">
           <p class="contact-card-eyebrow mono">Form</p>
           <h3>Start a project</h3>
@@ -1651,9 +1743,9 @@
         </div>
 
         <!--
-          Web3Forms backend (static site ΓÇö no server).
+          Web3Forms backend (static site - no server).
           Key: VITE_WEB3FORMS_KEY in .env (local) or GitHub Actions secret (deploy).
-          Autoresponder: enable in Web3Forms dashboard ΓåÆ Autoresponse (visitor confirmation).
+          Autoresponder: enable in Web3Forms dashboard → Autoresponse (visitor confirmation).
         -->
         <form
           class="contact-form"
@@ -1679,7 +1771,7 @@
             <p class="contact-success-title" data-success-title></p>
             <p class="contact-success-body" data-success-body></p>
             <button type="button" class="contact-send-another" data-contact-reset>
-              Send another <span aria-hidden="true">ΓåÆ</span>
+              Send another <span aria-hidden="true">→</span>
             </button>
           </div>
 
@@ -1723,7 +1815,7 @@
                 id="contact-message"
                 name="message"
                 rows="4"
-                placeholder="A short description of the project, rough timeline, and budget rangeΓÇª"
+                placeholder="A short description of the project, rough timeline, and budget range…"
                 required
                 aria-describedby="contact-message-error"
               ></textarea>
@@ -1749,11 +1841,11 @@
             <div class="contact-actions">
               <button type="submit" class="contact-submit liquid-glass liquid-glass--cyan" data-contact-submit>
                 <span class="lg-shine"></span>
-                <span data-contact-submit-label>Send it <span aria-hidden="true">ΓåÆ</span></span>
+                <span data-contact-submit-label>Send it <span aria-hidden="true">→</span></span>
               </button>
               <button type="button" class="contact-retry" data-contact-retry hidden>Retry</button>
             </div>
-            <p class="contact-privacy mono">No spam, no mailing list ΓÇö your details are only used to reply.</p>
+            <p class="contact-privacy mono">No spam, no mailing list - your details are only used to reply.</p>
           </div>
         </form>
       </aside>
@@ -1766,15 +1858,15 @@
     <div class="footer-aurora" aria-hidden="true"></div>
     <div class="footer-inner">
       <div class="footer-cta">
-        <p class="mono footer-kicker">ΓùÅ OPEN FOR NEW PROJECTS ΓÇö DHAKA ┬╖ WORLDWIDE</p>
+        <p class="mono footer-kicker">● OPEN FOR NEW PROJECTS - DHAKA · WORLDWIDE</p>
         <h2 class="footer-title">
-          <span class="footer-title-line">LetΓÇÖs build something</span>
+          <span class="footer-title-line">Let’s build something</span>
           <span class="footer-title-line"><em>sky-level</em> together.</span>
         </h2>
         <div class="footer-cta-row">
           <a class="footer-cta-primary liquid-glass liquid-glass--cyan" href="#contact">
             <span class="lg-shine"></span>
-            Start a project <span aria-hidden="true">ΓåÆ</span>
+            Start a project <span aria-hidden="true">→</span>
           </a>
           <button
             type="button"
@@ -1833,7 +1925,7 @@
               class="footer-social liquid-glass"
               href="https://github.com/sharifuzofc"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
             >
               <span class="lg-shine"></span>
               GitHub
@@ -1842,7 +1934,7 @@
               class="footer-social liquid-glass"
               href="https://www.linkedin.com/in/sharifuzofc/"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
             >
               <span class="lg-shine"></span>
               <svg class="footer-social-ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
@@ -1850,15 +1942,33 @@
               </svg>
               LinkedIn
             </a>
+            <a
+              class="footer-social liquid-glass"
+              href="https://www.facebook.com/sharifuzz/"
+              target="_blank"
+              rel="noopener noreferrer me"
+            >
+              <span class="lg-shine"></span>
+              Facebook
+            </a>
+            <a
+              class="footer-social liquid-glass"
+              href="https://www.instagram.com/muhammad_sharifuz/"
+              target="_blank"
+              rel="noopener noreferrer me"
+            >
+              <span class="lg-shine"></span>
+              Instagram
+            </a>
           </div>
         </div>
       </nav>
     </div>
 
     <div class="footer-bar">
-      <p class="footer-copy">┬⌐ 2026 AZAdemy Studio</p>
+      <p class="footer-copy">© 2026 AZAdemy Studio</p>
       <a class="footer-top-chip liquid-glass" href="#home" data-footer-top>
-        <span class="lg-shine"></span>Back to top Γåæ
+        <span class="lg-shine"></span>Back to top ↑
       </a>
     </div>
   </footer>
@@ -1879,13 +1989,13 @@
       <div class="scroll-xp-bar" aria-hidden="true">
         <span class="scroll-xp-fill" data-scroll-xp-fill></span>
       </div>
-      <p class="scroll-xp-meta mono" data-scroll-xp-meta>25 XP to Explorer ┬╖ 1 ≡ƒÅà</p>
+      <p class="scroll-xp-meta mono" data-scroll-xp-meta>25 XP to Explorer · 1 🏅</p>
     </div>
     <button
       type="button"
       class="scroll-xp-chip"
       data-scroll-xp-chip
-      aria-label="Scroll journey ΓÇö expand"
+      aria-label="Scroll journey - expand"
     >
       <span class="scroll-xp-chip-lv" data-scroll-xp-chip-lv>LV1</span>
       <span class="scroll-xp-chip-pct" data-scroll-xp-chip-pct>0%</span>
@@ -1896,7 +2006,7 @@
 
   <!--
     Three.js: prefer self-host at /vendor/three.min.js + SRI (see public/vendor/README.md).
-    CDN kept until vendor file is added ΓÇö cannot apply trusted SRI without a pinned local copy.
+    CDN kept until vendor file is added - cannot apply trusted SRI without a pinned local copy.
   -->
   <script
     defer

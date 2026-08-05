@@ -28,7 +28,7 @@
 
   if (typeof THREE === "undefined") {
     const bootFallback = () =>
-      enableHeroFallback("THREE.js failed to load — using static aurora fallback.");
+      enableHeroFallback("THREE.js failed to load - using static aurora fallback.");
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", bootFallback);
     } else {
@@ -294,18 +294,18 @@
   }
 
   /*
-   * Hero 3D — glass-instrument family (Awwwards SOTD / Apple product-page glass):
-   * 1) One shared frosted-glass body recipe for every object — color lives only in accents.
+   * Hero 3D - glass-instrument family (Awwwards SOTD / Apple product-page glass):
+   * 1) One shared frosted-glass body recipe for every object - color lives only in accents.
    * 2) Edge catch-light (clearcoat + cool rim) sells premium glass; size never compensates.
    * 3) Sparse silhouettes beat busy chrome: one accent emissive + soft sprite glow each.
-   * 4) Transmission looks richest but costs a pass/object — r128 + <8ms budget → opacity glass.
+   * 4) Transmission looks richest but costs a pass/object - r128 + <8ms budget → opacity glass.
    */
   function initHero() {
     const canvas = document.getElementById("hero-canvas");
     const heroEl = document.getElementById("home") || canvas?.closest(".hero");
     if (!canvas) return;
 
-    // Mobile / narrow: static aurora CSS fallback — no WebGL cost
+    // Mobile / narrow: static aurora CSS fallback - no WebGL cost
     const mobileMq = matchMedia("(max-width: 767px)");
     if (mobileMq.matches) {
       enableHeroFallback(null);
@@ -313,7 +313,7 @@
     }
 
     if (!supportsWebGL()) {
-      enableHeroFallback("WebGL unsupported — using static aurora fallback.");
+      enableHeroFallback("WebGL unsupported - using static aurora fallback.");
       return;
     }
 
@@ -326,7 +326,7 @@
       camera.position.set(0, 0.4, 8.5);
       renderer = makeRenderer(canvas);
     } catch (err) {
-      enableHeroFallback("WebGL init failed — using static aurora fallback.");
+      enableHeroFallback("WebGL init failed - using static aurora fallback.");
       console.warn("[hero3d] init error:", err);
       return;
     }
@@ -334,7 +334,7 @@
     scene.add(group);
     group.rotation.set(0, 0, 0);
 
-    // Soft env map — glass edge reflections (Apple-style product rig)
+    // Soft env map - glass edge reflections (Apple-style product rig)
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
     envScene.background = new THREE.Color(0x070b14);
@@ -359,13 +359,13 @@
       if (o.material) o.material.dispose();
     });
 
-    /* Light rig — key + rim + ambient only (no warm / extra fills) */
+    /* Light rig - key + rim + ambient only (no warm / extra fills) */
     scene.add(new THREE.AmbientLight(0x9bb8d4, 0.42));
     const key = new THREE.DirectionalLight(0xffffff, 1.15);
     key.position.set(4.5, 6.5, 3.5); /* soft top-right */
     scene.add(key);
     const rim = new THREE.DirectionalLight(0xf0f9ff, 0.65);
-    rim.position.set(-4.5, 2.5, -3.5); /* cool back-left — glass edge catch */
+    rim.position.set(-4.5, 2.5, -3.5); /* cool back-left - glass edge catch */
     scene.add(rim);
 
     const DEG = Math.PI / 180;
@@ -374,7 +374,7 @@
 
     /*
      * Shared body: frosted dark glass.
-     * Ideal: transmission:.85 / thickness:1.2 / ior:1.4 — unavailable on r128
+     * Ideal: transmission:.85 / thickness:1.2 / ior:1.4 - unavailable on r128
      * and too costly for 4 mid-layer meshes under an 8ms render budget.
      * Fallback (measured OK): transparent clearcoat glass with navy tint.
      */
@@ -401,11 +401,11 @@
       side: THREE.FrontSide,
     });
 
-    /* Discipline accents — MeshBasic + soft sprite glow (no postprocessing) */
+    /* Discipline accents - MeshBasic + soft sprite glow (no postprocessing) */
     const emitCyan = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
     const emitGreen = new THREE.MeshBasicMaterial({ color: 0x34d399 });
     const emitViolet = new THREE.MeshBasicMaterial({ color: 0xa78bfa });
-    const emitOrange = new THREE.MeshBasicMaterial({ color: 0xff8a1f }); /* hot orange — matches green-check pop */
+    const emitOrange = new THREE.MeshBasicMaterial({ color: 0xff8a1f }); /* hot orange - matches green-check pop */
 
     const glowCanvas = document.createElement("canvas");
     glowCanvas.width = glowCanvas.height = 64;
@@ -461,9 +461,18 @@
       return s;
     };
 
+    const entranceArmed = (() => {
+      try {
+        return document.documentElement.classList.contains("entrance-pending");
+      } catch {
+        return false;
+      }
+    })();
+
     const attachMotion = (obj, opts) => {
       /* Preserve accent/discipline fields set on the group before attach */
       const prev = obj.userData || {};
+      const side = (opts.x || 0) < 0 ? -1 : 1;
       obj.userData = {
         ...prev,
         baseX: opts.x,
@@ -483,15 +492,23 @@
         parallaxY: 0,
         boost: 0,
         boostTarget: 0,
+        /* Entrance gate — outer “wrapper”; idle bob/parallax is the inner float */
+        entranceProgress: entranceArmed ? 0 : 1,
+        entranceSide: side,
+        floatUnlocked: !entranceArmed,
+        baseScale: opts.scale ?? 1,
         ...opts.extra,
       };
       obj.position.set(opts.x, opts.y, opts.z);
       obj.rotation.set(obj.userData.rotX0, obj.userData.rotY0, obj.userData.rotZ0);
+      if (entranceArmed) {
+        obj.scale.setScalar(0.92 * (obj.userData.baseScale || 1));
+      }
       group.add(obj);
       return obj;
     };
 
-    /* ========== 1) WEB — glass screen + cyan chart accent ========== */
+    /* ========== 1) WEB - glass screen + cyan chart accent ========== */
     const web = new THREE.Group();
     {
       const screen = new THREE.Mesh(
@@ -530,7 +547,7 @@
       web.userData.accentMeshes = [chart];
     }
     attachMotion(web, {
-      /* Bias to lower two-thirds — clears the portrait band */
+      /* Bias to lower two-thirds - clears the portrait band */
       x: -4.55,
       y: 0.95,
       z: -0.9,
@@ -544,7 +561,7 @@
       spinX: 0.02,
     });
 
-    /* ========== 2) SQA — solid glass shield + green check ========== */
+    /* ========== 2) SQA - solid glass shield + green check ========== */
     const sqa = new THREE.Group();
     {
       const shape = new THREE.Shape();
@@ -587,7 +604,7 @@
       sqa.userData.accentMeshes = [check];
     }
     attachMotion(sqa, {
-      /* Bias to lower two-thirds — clears the portrait band */
+      /* Bias to lower two-thirds - clears the portrait band */
       x: 4.55,
       y: 1.05,
       z: -0.4,
@@ -600,11 +617,11 @@
       spinZ: 0.02,
     });
 
-    /* ========== 3) DESIGN — glass Bézier pen curve (no crystal) ========== */
+    /* ========== 3) DESIGN - glass Bézier pen curve (no crystal) ========== */
     const design = new THREE.Group();
     {
       /*
-       * Calligraphy S: many soft samples + low tension — continuous stroke,
+       * Calligraphy S: many soft samples + low tension - continuous stroke,
        * never a 4-point zigzag that reads as "N".
        */
       const penCurve = new THREE.CatmullRomCurve3(
@@ -647,7 +664,7 @@
       design.userData.accentMeshes = [ballB];
     }
     attachMotion(design, {
-      /* Outer third — ~11%x / 76%y — mesh clears switcher/stats */
+      /* Outer third - ~11%x / 76%y - mesh clears switcher/stats */
       x: -4.85,
       y: -1.7,
       z: -0.8,
@@ -659,13 +676,13 @@
       spinY: 0.028,
       rotX0: 0.18,
       rotY0: 0.12,
-      rotZ0: -0.55, /* lay the S on its side — stroke, not letterform */
+      rotZ0: -0.55, /* lay the S on its side - stroke, not letterform */
     });
 
-    /* ========== 4) VIDEO — glass play chip in a tight glass ring ========== */
+    /* ========== 4) VIDEO - glass play chip in a tight glass ring ========== */
     const video = new THREE.Group();
     {
-      /* Thin ring — radius tight to the triangle, not a giant hoop */
+      /* Thin ring - radius tight to the triangle, not a giant hoop */
       video.add(new THREE.Mesh(new THREE.TorusGeometry(0.4 * UNIT, 0.028, 10, 36), matGlass));
 
       const tri = new THREE.Shape();
@@ -687,7 +704,7 @@
       playGlass.position.set(-0.02, 0, -0.05);
       video.add(playGlass);
 
-      /* Solid emissive fill in front — same readability as green check */
+      /* Solid emissive fill in front - same readability as green check */
       const playEmit = new THREE.Mesh(
         new THREE.ExtrudeGeometry(tri, {
           depth: 0.05,
@@ -713,7 +730,7 @@
       video.userData.accentMeshes = [playEmit];
     }
     attachMotion(video, {
-      /* Outer third — ~89%x / 73%y @ 1440 */
+      /* Outer third - ~89%x / 73%y @ 1440 */
       x: 4.85,
       y: -1.5,
       z: -0.35,
@@ -722,11 +739,11 @@
       bobAmp: 0.1,
       phase: 4.1,
       rotZ0: 0,
-      /* Z-only wobble ±15° — triangle stays recognizable */
+      /* Z-only wobble ±15° - triangle stays recognizable */
       extra: { spinAmpZ: 15 * DEG, spinFreqZ: 0.45, faceLock: true },
     });
 
-    /* Far depth glass planes — corner accents, not stacked under mains */
+    /* Far depth glass planes - corner accents, not stacked under mains */
     const bgCubes = [];
     const bgPlane = new THREE.PlaneGeometry(0.75, 0.5);
     [
@@ -799,12 +816,80 @@
     const triCount = countTris(group);
     window.__hero3dStats = { triangles: triCount, frameMsAvg: null, material: "frosted-opacity-glass" };
 
-    // Slow fade-in
-    canvas.style.opacity = "0";
-    canvas.style.transition = "opacity 1.4s ease";
-    requestAnimationFrame(() => {
+    /*
+     * Do NOT fade the canvas here — that raced the homepage entrance and painted
+     * sharp shapes while the foreground was still blurred. CSS + HomeEntrance own reveal.
+     */
+    canvas.style.transition = "";
+    if (!entranceArmed) {
       canvas.style.opacity = "1";
+      canvas.style.filter = "";
+      canvas.style.transform = "";
+    } else {
+      /* Clear any prior inline opacity so entrance CSS can hide/blur the canvas */
+      canvas.style.opacity = "";
+    }
+
+    const allMotion = () => [...stars, ...bgCubes];
+
+    /** Proxies GSAP can tween; synced into mesh.userData each frame via placeObject */
+    const entranceProxies = allMotion().map((mesh, i) => {
+      const u = mesh.userData;
+      return {
+        id: u.discipline || `bg-${i}`,
+        mesh,
+        get entranceProgress() {
+          return mesh.userData.entranceProgress;
+        },
+        set entranceProgress(v) {
+          mesh.userData.entranceProgress = v;
+        },
+        side: u.entranceSide || (u.baseX < 0 ? -1 : 1),
+        dist: Math.hypot(u.baseX || 0, u.baseY || 0),
+      };
     });
+
+    window.__hero3dEntrance = {
+      isArmed: () => entranceArmed,
+      /** Outside-in: furthest from centre first */
+      getShapesOutsideIn() {
+        return [...entranceProxies].sort((a, b) => b.dist - a.dist);
+      },
+      unlockFloat(id) {
+        const p = entranceProxies.find((x) => x.id === id);
+        if (p) p.mesh.userData.floatUnlocked = true;
+      },
+      unlockAllFloats() {
+        entranceProxies.forEach((p) => {
+          p.mesh.userData.floatUnlocked = true;
+          p.mesh.userData.entranceProgress = 1;
+        });
+      },
+      settle() {
+        entranceProxies.forEach((p) => {
+          p.mesh.userData.entranceProgress = 1;
+          p.mesh.userData.floatUnlocked = true;
+          p.mesh.scale.setScalar(p.mesh.userData.baseScale || 1);
+        });
+        canvas.style.opacity = "1";
+        canvas.style.filter = "";
+        canvas.style.transform = "";
+      },
+    };
+
+    document.addEventListener(
+      "entrance:done",
+      () => {
+        window.__hero3dEntrance?.unlockAllFloats();
+      },
+      { once: true }
+    );
+
+    try {
+      document.dispatchEvent(new CustomEvent("hero3d:ready"));
+    } catch {
+      /* ignore */
+    }
 
     const lerp = (a, b, t) => a + (b - a) * t;
     const TILT_MAX = 4 * DEG;
@@ -965,15 +1050,32 @@
     function placeObject(m, t, fade, ease) {
       const u = m.userData;
       const depthMul = 0.35 + u.depthFactor * 0.65;
-      const bob = Math.sin(t * u.bobFreq + u.phase) * u.bobAmp * depthMul;
+      const ep =
+        u.entranceProgress == null ? 1 : Math.min(1, Math.max(0, u.entranceProgress));
+      const side = u.entranceSide || (u.baseX < 0 ? -1 : 1);
+      /* ~110px screen-space drift in world units at typical hero depth */
+      const enterDist = 0.65;
+      const enterX = (1 - ep) * side * enterDist;
+      const enterRotZ = (1 - ep) * side * (6 * DEG);
+      const enterScale = 0.92 + 0.08 * ep;
 
-      /* Lower drift near center — depthFactor already reduced for mains */
-      const px = -pointerSmooth.x * 0.18 * u.depthFactor;
-      const py = pointerSmooth.y * 0.12 * u.depthFactor;
-      u.parallaxX = lerp(u.parallaxX, px, ease);
-      u.parallaxY = lerp(u.parallaxY, py, ease);
+      /*
+       * Idle float only after entrance unlock — nested “inner” motion.
+       * While gated, bob/parallax stay at 0 so they cannot fight entrance.
+       */
+      let bob = 0;
+      if (u.floatUnlocked) {
+        bob = Math.sin(t * u.bobFreq + u.phase) * u.bobAmp * depthMul;
+        const px = -pointerSmooth.x * 0.18 * u.depthFactor;
+        const py = pointerSmooth.y * 0.12 * u.depthFactor;
+        u.parallaxX = lerp(u.parallaxX, px, ease);
+        u.parallaxY = lerp(u.parallaxY, py, ease);
+      } else {
+        u.parallaxX = 0;
+        u.parallaxY = 0;
+      }
 
-      let x = u.baseX + u.parallaxX;
+      let x = u.baseX + u.parallaxX + enterX;
       let y = u.baseY + bob + u.parallaxY;
       const z = u.baseZ - scrollSmooth * 0.35 * u.depthFactor;
 
@@ -988,15 +1090,43 @@
         ) {
           x = u.baseX < 0 ? exclusion.minX - pad : exclusion.maxX + pad;
           y = u.baseY < 0 ? exclusion.minY - pad : exclusion.maxY + pad;
+          x += enterX;
         }
       }
 
       m.position.x = x;
       m.position.y = y;
       m.position.z = z;
+      m.scale.setScalar((u.baseScale || 1) * enterScale);
+      /* Stash entrance Z offset — tick applies spin/wobble then adds this */
+      u._enterRotZ = enterRotZ;
 
+      /* Opacity: never force to 1 — multiply resting base by entrance progress */
+      const opMul = 0.28 + 0.72 * ep;
       if (u.isBg && m.material && u.baseOpacity != null) {
-        m.material.opacity = u.baseOpacity * fade;
+        m.material.opacity = u.baseOpacity * fade * opMul;
+      } else if (!u.isBg && ep < 0.999) {
+        m.traverse((child) => {
+          const mat = child.material;
+          if (!mat) return;
+          const mats = Array.isArray(mat) ? mat : [mat];
+          mats.forEach((mt) => {
+            if (!mt || mt.opacity == null) return;
+            if (mt.userData._entBaseOp == null) mt.userData._entBaseOp = mt.opacity;
+            mt.opacity = mt.userData._entBaseOp * opMul;
+            mt.transparent = true;
+          });
+        });
+      } else if (!u.isBg && ep >= 0.999) {
+        m.traverse((child) => {
+          const mat = child.material;
+          if (!mat) return;
+          const mats = Array.isArray(mat) ? mat : [mat];
+          mats.forEach((mt) => {
+            if (!mt || mt.userData._entBaseOp == null) return;
+            mt.opacity = mt.userData._entBaseOp;
+          });
+        });
       }
     }
 
@@ -1030,15 +1160,19 @@
       stars.forEach((s) => {
         const u = s.userData;
         placeObject(s, t, fade, ease);
+        const enterZ = u._enterRotZ || 0;
         /* Continuous spin OR limited wobble (keeps silhouettes readable) */
         if (u.faceLock || u.spinAmpZ != null || u.spinAmpY != null) {
           s.rotation.x = u.rotX0 + (u.spinAmpX ? Math.sin(t * (u.spinFreqX || 0.4)) * u.spinAmpX : 0);
           s.rotation.y = u.rotY0 + (u.spinAmpY ? Math.sin(t * (u.spinFreqY || 0.4)) * u.spinAmpY : 0);
-          s.rotation.z = u.rotZ0 + (u.spinAmpZ ? Math.sin(t * (u.spinFreqZ || 0.4)) * u.spinAmpZ : t * u.spinZ);
+          s.rotation.z =
+            u.rotZ0 +
+            enterZ +
+            (u.spinAmpZ ? Math.sin(t * (u.spinFreqZ || 0.4)) * u.spinAmpZ : t * u.spinZ);
         } else {
           s.rotation.x = u.rotX0 + t * u.spinX;
           s.rotation.y = u.rotY0 + t * u.spinY;
-          s.rotation.z = u.rotZ0 + t * u.spinZ;
+          s.rotation.z = u.rotZ0 + enterZ + t * u.spinZ;
         }
         u.boost = lerp(u.boost || 0, u.boostTarget || 0, boostEase);
         applyAccentBoost(s, u.boost);
@@ -1049,6 +1183,7 @@
         placeObject(c, t, fade, ease);
         c.rotation.x = u.rotX0 + t * u.spinX;
         c.rotation.y = u.rotY0 + t * u.spinY;
+        c.rotation.z = (u.rotZ0 || 0) + (u._enterRotZ || 0) + t * (u.spinZ || 0);
       });
 
       if (window.__hero3dStats) {
@@ -1122,6 +1257,22 @@
       if (tabActive) start();
       else stop();
     });
+
+    /*
+     * First paint must already show offset/dimmed shapes — attachMotion left them
+     * at baseX/Y until the first RAF tick, which caused sharp finals in frame 1.
+     */
+    if (entranceArmed) {
+      allMotion().forEach((m) => {
+        placeObject(m, 0, 1, 1);
+        m.rotation.z = (m.userData.rotZ0 || 0) + (m.userData._enterRotZ || 0);
+      });
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        /* ignore */
+      }
+    }
 
     start();
   }

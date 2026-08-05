@@ -1,9 +1,9 @@
 "use strict";
 
 /**
- * Living SRF command-prompt mark — terminal type + design wash + hanging pendulum.
- * Looks like:  $ SRF_
- * Hangs from a hairline string; cycles coding ↔ design phases.
+ * Living SRF command-prompt mark - scramble / design wash.
+ * Hang wire + sway live in CSS (transform-origin at the attachment point).
+ * Looks like:  $ SRF — always fully visible.
  */
 (function initSrfMark() {
   const root = document.querySelector("[data-srf-mark]");
@@ -20,17 +20,9 @@
   const PHASE_MS = 5200;
   const REST_MS = 1600;
   const CHAR_MS = 70;
-  const PENDULUM_PERIOD = 3200; /* ~3.2s swing */
-  const PENDULUM_Z = 5; /* ±deg around Z (pivot above) */
-  const PENDULUM_Y = 6; /* ±deg phase-lagged rotY — reads 3D */
-  const IMPULSE_TAU = 2000; /* damp boost back to base over ~2s */
-  const PROXIMITY = 140;
-  const MAX_TILT = 16;
-  const MAX_TILT_HOVER = 22;
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const mobileMq = matchMedia("(max-width: 767px)");
 
   let tabVisible = document.visibilityState === "visible";
   let headerVisible = true;
@@ -40,19 +32,6 @@
   let timer = 0;
   /** @type {Animation[]} */
   let activeAnims = [];
-  let raf = 0;
-  let t0 = performance.now();
-  let lastTick = t0;
-  let lastPointerX = null;
-
-  let pendZ = 0;
-  let pendY = 0;
-  let swingBoost = 0; /* extra amplitude from impulses; decays to 0 */
-  let tiltX = 0;
-  let tiltY = 0;
-  let targetTiltX = 0;
-  let targetTiltY = 0;
-  let clickScale = 1;
 
   const sleep = (ms) =>
     new Promise((resolve) => {
@@ -96,115 +75,24 @@
   const canRunPhases = () =>
     tabVisible && headerVisible && !hovering && !reduceMotion;
 
-  const applyTransform = () => {
-    const rz = pendZ;
-    const ry = pendY + tiltY;
-    const rx = tiltX;
-    chip.style.transform =
-      `rotateZ(${rz.toFixed(3)}deg) ` +
-      `rotateY(${ry.toFixed(3)}deg) ` +
-      `rotateX(${rx.toFixed(3)}deg) ` +
-      `scale(${clickScale})`;
-    const angle = 135 + ry * 3.2 - rz * 2.4;
-    chip.style.setProperty("--srf-rim-angle", `${angle.toFixed(2)}deg`);
-  };
-
-  const kickSwing = (amount) => {
-    swingBoost = Math.min(1.85, Math.max(0, swingBoost + amount));
-  };
-
-  const tickFloat = (now) => {
-    raf = 0;
-    const dt = Math.min(48, Math.max(0, now - lastTick));
-    lastTick = now;
-
-    if (reduceMotion || !tabVisible || !headerVisible) {
-      pendZ = 0;
-      pendY = 0;
-      swingBoost = 0;
-      tiltX += (0 - tiltX) * 0.2;
-      tiltY += (0 - tiltY) * 0.2;
-      applyTransform();
-      return;
-    }
-
-    /* Exponential damp of impulse boost → base rhythm over ~2s */
-    if (swingBoost > 0.001) {
-      swingBoost *= Math.exp(-dt / IMPULSE_TAU);
-    } else {
-      swingBoost = 0;
-    }
-
-    const t = (now - t0) / PENDULUM_PERIOD;
-    const amp = 1 + swingBoost;
-    /* Sine pendulum around pivot above; Y lag so it reads 3D, not flat */
-    pendZ = Math.sin(t * Math.PI * 2) * PENDULUM_Z * amp;
-    pendY = Math.sin(t * Math.PI * 2 - 0.42) * PENDULUM_Y * amp;
-
-    const lerp = hovering ? 0.24 : 0.14;
-    tiltX += (targetTiltX - tiltX) * lerp;
-    tiltY += (targetTiltY - tiltY) * lerp;
-
-    applyTransform();
-    raf = requestAnimationFrame(tickFloat);
-  };
-
-  const startFloat = () => {
-    if (raf || reduceMotion) return;
-    t0 = performance.now();
-    lastTick = t0;
-    raf = requestAnimationFrame(tickFloat);
-  };
-
-  const stopFloat = () => {
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-    pendZ = 0;
-    pendY = 0;
-    swingBoost = 0;
-    tiltX = 0;
-    tiltY = 0;
-    targetTiltX = 0;
-    targetTiltY = 0;
-    clickScale = 1;
-    lastPointerX = null;
-    applyTransform();
-  };
-
-  /** Phase A — coding: terminal backspace + retype with blinking caret */
+  /** Phase A - coding: scramble in place (always 3 glyphs — never empty / "$" alone) */
   const phaseCode = async (token) => {
     const start = performance.now();
     showCaret(true);
     lettersEl.classList.remove("is-gradient");
-    let buf = WORD;
+    setLetters(WORD);
 
-    for (let i = LETTERS.length - 1; i >= 0; i--) {
-      if (token !== gen || !canRunPhases()) return;
-      buf = buf.slice(0, i);
-      setLetters(buf || "\u00a0");
-      await sleep(CHAR_MS);
-    }
-
-    /* Brief scramble burst (coding noise) */
     lettersEl.classList.add("is-scramble");
-    for (let n = 0; n < 5; n++) {
+    for (let n = 0; n < 8; n++) {
       if (token !== gen || !canRunPhases()) return;
       let noise = "";
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < LETTERS.length; k++) {
         noise += SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0];
       }
       setLetters(noise);
-      await sleep(45);
+      await sleep(CHAR_MS);
     }
     lettersEl.classList.remove("is-scramble");
-
-    buf = "";
-    for (let i = 0; i < LETTERS.length; i++) {
-      if (token !== gen || !canRunPhases()) return;
-      buf += LETTERS[i];
-      setLetters(buf);
-      await sleep(CHAR_MS + 10);
-    }
 
     showCaret(false);
     setLetters(WORD);
@@ -212,7 +100,7 @@
     if (token === gen && canRunPhases()) await sleep(remain);
   };
 
-  /** Phase B — graphics/design: gradient wash + letter 3D flip */
+  /** Phase B - graphics/design: gradient wash + letter 3D flip */
   const phaseDesign = async (token) => {
     if (token !== gen || !canRunPhases()) return;
     showCaret(false);
@@ -234,18 +122,9 @@
       animateEl(
         chip,
         [
-          {
-            filter: "brightness(1)",
-            offset: 0,
-          },
-          {
-            filter: "brightness(1.15)",
-            offset: 0.45,
-          },
-          {
-            filter: "brightness(1)",
-            offset: 1,
-          },
+          { filter: "brightness(1)", offset: 0 },
+          { filter: "brightness(1.15)", offset: 0.45 },
+          { filter: "brightness(1)", offset: 1 },
         ],
         { duration: 1100, easing: "ease-in-out" }
       ),
@@ -253,18 +132,16 @@
 
     if (token !== gen) return;
 
-    /* Flip each letter in 3D sequence */
+    /* Flip each letter in 3D — single DOM swap so "SRF" never blanks a frame */
     const chars = WORD.split("");
-    setLetters("");
-    lettersEl.replaceChildren();
     const spans = chars.map((ch, i) => {
       const s = document.createElement("span");
       s.className = "srf-mark__ch";
       s.textContent = ch;
       s.style.setProperty("--i", String(i));
-      lettersEl.appendChild(s);
       return s;
     });
+    lettersEl.replaceChildren(...spans);
     lettersEl.classList.add("is-gradient");
 
     await Promise.all(
@@ -323,59 +200,23 @@
   };
 
   const syncLifecycle = () => {
-    const active = tabVisible && headerVisible && !reduceMotion;
-    if (active) {
-      startFloat();
+    if (canRunPhases()) {
       if (!running) loop();
     } else {
       cancelActive();
       gen += 1;
       running = false;
       resetText();
-      if (!tabVisible || !headerVisible) stopFloat();
-      else startFloat();
     }
   };
 
-  if (finePointer && !reduceMotion && !mobileMq.matches) {
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        if (!tabVisible || !headerVisible) return;
-        const rect = chip.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dx = e.clientX - cx;
-        const dy = e.clientY - cy;
-        const dist = Math.hypot(dx, dy);
+  /* Never set inline transform — CSS owns hang + sway */
+  chip.style.transform = "";
 
-        /* Drag-past impulse — velocity kick when the cursor swipes near the mark */
-        if (lastPointerX != null && dist < PROXIMITY * 1.35) {
-          const vx = e.clientX - lastPointerX;
-          if (Math.abs(vx) > 3) {
-            kickSwing(Math.min(0.55, Math.abs(vx) * 0.012));
-          }
-        }
-        lastPointerX = e.clientX;
-
-        if (dist > PROXIMITY && !hovering) {
-          targetTiltX = 0;
-          targetTiltY = 0;
-          return;
-        }
-
-        const max = hovering ? MAX_TILT_HOVER : MAX_TILT;
-        const strength = hovering ? 1 : Math.max(0, 1 - dist / PROXIMITY);
-        targetTiltY = (dx / PROXIMITY) * max * strength;
-        targetTiltX = (-dy / PROXIMITY) * max * strength;
-      },
-      { passive: true }
-    );
-
+  if (finePointer && !reduceMotion) {
     root.addEventListener("mouseenter", () => {
       hovering = true;
       root.classList.add("is-hover");
-      kickSwing(0.45);
       cancelActive();
       gen += 1;
       running = false;
@@ -387,25 +228,9 @@
       hovering = false;
       root.classList.remove("is-hover");
       showCaret(false);
-      targetTiltX = 0;
-      targetTiltY = 0;
       if (canRunPhases() && !running) loop();
     });
   }
-
-  root.addEventListener("pointerdown", () => {
-    if (reduceMotion) return;
-    clickScale = 0.94;
-    kickSwing(0.7);
-    applyTransform();
-  });
-  const releaseClick = () => {
-    if (reduceMotion) return;
-    clickScale = 1;
-    applyTransform();
-  };
-  root.addEventListener("pointerup", releaseClick);
-  root.addEventListener("pointercancel", releaseClick);
 
   document.addEventListener("visibilitychange", () => {
     tabVisible = document.visibilityState === "visible";
@@ -424,19 +249,10 @@
     io.observe(header);
   }
 
-  mobileMq.addEventListener("change", () => {
-    if (mobileMq.matches) {
-      targetTiltX = 0;
-      targetTiltY = 0;
-    }
-  });
-
   if (reduceMotion) {
     resetText();
-    chip.style.transform = "none";
     return;
   }
 
-  applyTransform();
   syncLifecycle();
 })();

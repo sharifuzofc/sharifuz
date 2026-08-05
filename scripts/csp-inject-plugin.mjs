@@ -1,5 +1,5 @@
 /**
- * Vite plugin — injects CSP meta with sha256 hashes for every inline <script>
+ * Vite plugin - injects CSP meta with sha256 hashes for every inline <script>
  * (including application/ld+json) so script-src can omit 'unsafe-inline'.
  */
 import { createHash } from "node:crypto";

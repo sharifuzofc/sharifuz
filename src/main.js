@@ -1,4 +1,4 @@
-/* CSS first — Vite emits these as (ideally single) render-blocking stylesheet(s) */
+/* CSS first - Vite emits these as (ideally single) render-blocking stylesheet(s) */
 import "./styles/tokens.css";
 import "../assets/css/responsive-foundations.css";
 import "../assets/css/style.css";
@@ -11,10 +11,10 @@ import "../assets/css/scroll-xp.css";
 import "../assets/css/nav-mobile.css";
 import "../assets/css/project-modal.css";
 
-/* Ownership canary — bundles comment + data-sz-canary on <html> */
+/* Ownership canary - bundles comment + data-sz-canary on <html> */
 import "../assets/js/canary.js";
 
-/* Cinematic intro first — gates hero letter rise via .intro-done */
+/* Cinematic intro first - gates hero letter rise via .intro-done */
 import "../assets/js/boot-intro.js";
 
 /* Three.js loaded via CDN in index.html before this module */
@@ -30,7 +30,7 @@ import "../assets/js/cursor.js";
 import "../assets/js/bubble-strip.js";
 import "../assets/js/project-modal.js";
 
-/* Module CSS applied — reveal page chrome; dismiss FOUC shield if intro skipped */
+/* Module CSS applied - reveal page chrome; dismiss FOUC shield if intro skipped */
 document.documentElement.classList.add("assets-ready");
 if (typeof window.__dismissBootScreen === "function") {
   const introActive =

@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Section bubble strips — calm drifting foam + pointer repulsion.
+ * Section bubble strips - calm drifting foam + pointer repulsion.
  * One shared rAF updates only viewport-visible strips (IO-gated).
  * Bubbles = pooled divs (CSS glass recipe matches cursor trail; avoids
  * per-frame gradient redraw that a canvas approach would need).
@@ -30,13 +30,19 @@
   /** @type {{ el: HTMLElement, bubbles: any[], visible: boolean, w: number, h: number, left: number, top: number }[]} */
   const strips = [];
 
-  function countForViewport() {
+  function countForViewport(el) {
+    const isHero = el.classList.contains("hero-particles");
+    if (isHero) {
+      /* Sparse field around the portrait — fewer reads calmer behind the photo */
+      if (mobileMq.matches) return 4;
+      return 5 + ((Math.random() * 2) | 0); /* 5-6 */
+    }
     if (mobileMq.matches) return 14;
-    return 22 + ((Math.random() * 9) | 0); /* 22–30 */
+    return 22 + ((Math.random() * 9) | 0); /* 22-30 */
   }
 
   function makeBubble(stripEl, w, h) {
-    const size = 3 + Math.random() * 7; /* 3–10px */
+    const size = 3 + Math.random() * 7; /* 3-10px */
     const tint =
       Math.random() < 0.2
         ? TINT_POOL[(Math.random() * TINT_POOL.length) | 0]
@@ -47,7 +53,7 @@
     el.style.height = `${size}px`;
     stripEl.appendChild(el);
 
-    const period = 6 + Math.random() * 6; /* 6–12s */
+    const period = 6 + Math.random() * 6; /* 6-12s */
     return {
       el,
       size,
@@ -64,7 +70,7 @@
       rise: 4 + Math.random() * 10, /* px/s upward bias */
       pushX: 0,
       pushY: 0,
-      /* Prebuilt transform buffer pieces — avoid object alloc in tick */
+      /* Prebuilt transform buffer pieces - avoid object alloc in tick */
       _tx: 0,
       _ty: 0,
     };
@@ -82,13 +88,31 @@
     strip.top = r.top;
   }
 
+  const BASE_OP = 0.72;
+  const HERO_OP = 0.48;
+
+  /** Fade envelope: 0→1 over first 15%, 1→0 over last 20% of vertical lifetime */
+  function lifeOpacity(ay, h, size, baseOp = BASE_OP) {
+    const span = h + size * 2;
+    if (span <= 0) return baseOp;
+    const p = Math.min(1, Math.max(0, (h + size - ay) / span));
+    let env = 1;
+    if (p < 0.15) env = p / 0.15;
+    else if (p > 0.8) env = (1 - p) / 0.2;
+    return baseOp * env;
+  }
+
   function paintStatic(strip) {
-    const { bubbles } = strip;
+    const { bubbles, h } = strip;
+    const baseOp = strip.heroOp ? HERO_OP : BASE_OP;
     for (let i = 0; i < bubbles.length; i++) {
       const b = bubbles[i];
       const x = b.ax - b.half;
       const y = b.ay - b.half;
       b.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      if (strip.fadeEnvelope) {
+        b.el.style.opacity = lifeOpacity(b.ay, h, b.size, baseOp).toFixed(3);
+      }
     }
   }
 
@@ -96,9 +120,11 @@
     el.replaceChildren();
     const w = Math.max(el.clientWidth || el.getBoundingClientRect().width || 0, 1);
     const h = stripHeight(el);
-    const n = countForViewport();
+    const n = countForViewport(el);
     const bubbles = new Array(n);
     for (let i = 0; i < n; i++) bubbles[i] = makeBubble(el, w, h);
+    const isHero =
+      el.classList.contains("hero-particles") || !!el.closest(".hero-visual");
     const strip = {
       el,
       bubbles,
@@ -107,6 +133,9 @@
       h,
       left: 0,
       top: 0,
+      /* Hero particles: fade in/out so wraps never read as hard cuts */
+      fadeEnvelope: isHero,
+      heroOp: isHero,
     };
     measure(strip);
     if (reduceMotion) paintStatic(strip);
@@ -183,6 +212,10 @@
       const y = b.ay + driftY + b.pushY;
 
       b.el.style.transform = `translate3d(${(x - b.half).toFixed(2)}px, ${(y - b.half).toFixed(2)}px, 0)`;
+      if (strip.fadeEnvelope) {
+        const baseOp = strip.heroOp ? HERO_OP : BASE_OP;
+        b.el.style.opacity = lifeOpacity(b.ay, h, b.size, baseOp).toFixed(3);
+      }
     }
   }
 

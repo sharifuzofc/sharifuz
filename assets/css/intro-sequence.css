@@ -1,14 +1,14 @@
-/* Cinematic intro — glow ignites → slit → eyes open → arc → $SRF → reveal */
+/* Cinematic intro - glow ignites → slit → eyes open → arc → $SRF → reveal */
 
 #intro.intro-sequence,
 .intro-sequence {
   --intro-eye-w: min(clamp(5rem, 14vw, 11rem), 22vh);
   --intro-eye-gap: clamp(2rem, 16vw, 14rem);
-  /* Optical centre — slightly above true mid so the pair reads at ~46–48% */
+  /* Optical centre - slightly above true mid so the pair reads at ~46-48% */
   --intro-optical-y: 48%;
   --intro-cyan: #22d3ee;
   --intro-magenta: #e879f9;
-  /* Match site token so fade-out never colour-jumps — colour + depth only, no grid */
+  /* Match site token so fade-out never colour-jumps - colour + depth only, no grid */
   --intro-bg: var(--bg, #071525);
 
   position: fixed;
@@ -41,7 +41,7 @@
   inset: 0;
 }
 
-/* Atmosphere only — sits under eyes so grain never coats the irises */
+/* Atmosphere only - sits under eyes */
 .intro-sequence__atmosphere {
   position: absolute;
   inset: 0;
@@ -61,49 +61,7 @@
   );
 }
 
-.intro-sequence__grain {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  /* Soft-light keeps blacks deep; keep the layer barely noticeable */
-  opacity: 0.04;
-  mix-blend-mode: soft-light;
-  transform: translateZ(0);
-}
-
-.intro-sequence__dust {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  overflow: hidden;
-}
-
-.intro-sequence__dust-p {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: rgba(200, 230, 255, 0.7);
-  animation: introDustDrift var(--d, 14s) linear infinite;
-  will-change: transform;
-}
-
-@keyframes introDustDrift {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(var(--dx, 12px), var(--dy, -20px), 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Optical centre — true 50% reads low; sit slightly high */
+/* Optical centre - true 50% reads low; sit slightly high */
 .intro-sequence__pair {
   position: absolute;
   top: var(--intro-optical-y);
@@ -141,7 +99,7 @@
 }
 
 /*
- * Glow anchor — fills the orbit; pool is pinned to 50%/50% with margins
+ * Glow anchor - fills the orbit; pool is pinned to 50%/50% with margins
  * (not transform) so GSAP scale never steals the centering translate.
  */
 .intro-sequence__pool-anchor {
@@ -151,14 +109,14 @@
   pointer-events: none;
 }
 
-/* Ambient bloom — 1.3× eye; centred on iris; elliptical via .pool-disk */
+/* Ambient bloom - 1.3× eye; centred on iris; elliptical via .pool-disk */
 .intro-sequence__pool {
   position: absolute;
   left: 50%;
   top: 50%;
   width: 130%;
   height: 130%;
-  /* % margins resolve against containing-block width — square orbit ⇒ true centre */
+  /* % margins resolve against containing-block width - square orbit ⇒ true centre */
   margin-left: -65%;
   margin-top: -65%;
   opacity: 0;
@@ -186,7 +144,7 @@
   filter: blur(18px);
 }
 
-/* Wide bloom — dialled down now that grain no longer muddies the glows */
+/* Wide bloom - soft glow under the eye pair */
 .intro-sequence__bloom {
   background: radial-gradient(
     circle at 50% 50%,
@@ -198,7 +156,7 @@
   transform: scale(1);
 }
 
-/* Mid halo — ~0.8× eye → 0.8/1.3 ≈ 0.62 of pool */
+/* Mid halo - ~0.8× eye → 0.8/1.3 ≈ 0.62 of pool */
 .intro-sequence__halo {
   background: radial-gradient(
     circle at 50% 50%,
@@ -210,7 +168,7 @@
   transform: scale(0.62);
 }
 
-/* Tight core — ~0.35× eye → 0.35/1.3 ≈ 0.27 of pool */
+/* Tight core - ~0.35× eye → 0.35/1.3 ≈ 0.27 of pool */
 .intro-sequence__core {
   background: radial-gradient(
     circle at 50% 50%,
@@ -224,7 +182,7 @@
 }
 
 /*
- * Ground reflection — thin streak BELOW the eye (not the ambient bloom).
+ * Ground reflection - thin streak BELOW the eye (not the ambient bloom).
  * Almond bottom ≈ +0.38 eye-w from centre; +0.55× eye-height (~0.76 eye-w) ≈ +0.80 eye-w.
  */
 .intro-sequence__ground {
@@ -248,7 +206,7 @@
   will-change: opacity;
 }
 
-/* Anamorphic streak — centred via GSAP xPercent/yPercent (scaleX must not drop translate) */
+/* Anamorphic streak - centred via GSAP xPercent/yPercent (scaleX must not drop translate) */
 .intro-sequence__flare {
   position: absolute;
   left: 50%;
@@ -269,7 +227,7 @@
   will-change: transform, opacity;
 }
 
-/* Luminous slit — accent + static drop-shadow (filter not animated) */
+/* Luminous slit - accent + static drop-shadow (filter not animated) */
 .intro-sequence__slit {
   position: absolute;
   left: 50%;
@@ -310,7 +268,7 @@
   shape-rendering: geometricPrecision;
 }
 
-/* Blurred silhouette only — iris/detail stay in an unfiltered sibling */
+/* Blurred silhouette only - iris/detail stay in an unfiltered sibling */
 .intro-eye__glow-halo {
   pointer-events: none;
 }
@@ -328,7 +286,7 @@
 }
 
 .intro-eye__spec {
-  /* Hard specular — no soft blur; reads as HD anime catchlight */
+  /* Hard specular - no soft blur; reads as HD anime catchlight */
   shape-rendering: geometricPrecision;
 }
 
@@ -388,7 +346,7 @@
   );
 }
 
-/* Below the eye pair — clear air under the lids, never between them */
+/* Below the eye pair - clear air under the lids, never between them */
 .intro-sequence__logo {
   --intro-logo-gap: min(clamp(2.5rem, 6vh, 4rem), 7vh);
   position: absolute;
@@ -452,7 +410,7 @@
   pointer-events: none;
 }
 
-/* 1px progress hairline — fills over the full intro duration */
+/* 1px progress hairline - fills over the full intro duration */
 .intro-sequence__progress {
   position: absolute;
   left: 0;
@@ -480,16 +438,15 @@
   bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   z-index: 10;
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(5, 7, 13, 0.72);
-  color: rgba(200, 221, 240, 0.85);
+  /* Material from shared .glass / .glass--chip; keep pill radius + type */
+  --glass-radius: 999px;
+  color: rgba(200, 221, 240, 0.9);
   font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   font-size: 12px;
   letter-spacing: 0.04em;
   padding: 0.55rem 0.85rem;
   min-height: 44px;
   min-width: 44px;
-  border-radius: 999px;
   cursor: pointer;
   opacity: 1;
   visibility: visible;
@@ -503,18 +460,12 @@
 .intro-sequence__skip:focus-visible {
   color: #fff;
   border-color: rgba(34, 211, 238, 0.55);
-  background: rgba(14, 22, 40, 0.9);
+  --glass-tint: rgba(34, 211, 238, 0.1);
   outline: none;
 }
 
 @media (max-width: 480px) {
   .intro-sequence__slit {
     height: 2px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .intro-sequence__dust-p {
-    animation: none;
   }
 }

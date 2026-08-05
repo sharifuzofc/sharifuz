@@ -11,7 +11,7 @@ import "../assets/js/cursor.js";
 import "../assets/js/srf-mark.js";
 import "../assets/js/footer-fx.js";
 
-/* Case pages: no boot intro — ever */
+/* Case pages: no boot intro - ever */
 document.documentElement.classList.add("intro-done", "intro-skip");
 
 /* Slim nav: drawer + glass pill (no scroll-spy sections on case pages) */

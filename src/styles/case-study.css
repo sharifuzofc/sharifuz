@@ -1,5 +1,5 @@
 /* ============================================================
-   Case study pages — premium layout (no heavy 3D)
+   Case study pages - premium layout (no heavy 3D)
    ============================================================ */
 
 .cs-body {
@@ -175,7 +175,7 @@
   font-size: 1rem;
 }
 
-/* Soft draft cue — searchable via [data-draft], never shows "EDIT-ME" text */
+/* Soft draft cue - searchable via [data-draft], never shows "EDIT-ME" text */
 [data-draft="true"].cs-draft-copy,
 p.cs-draft-copy[data-draft="true"],
 .cs-step p[data-draft="true"],

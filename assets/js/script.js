@@ -1,4 +1,16 @@
-"use strict";
+import { isProjectModalClosing } from "./project-modal.js";
+
+/* In-page anchors: bail while project modal restores scroll (avoids jump to #home) */
+document.addEventListener(
+  "click",
+  (e) => {
+    if (!isProjectModalClosing()) return;
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    if (t.closest('a[href^="#"]')) e.preventDefault();
+  },
+  true
+);
 
 /* ============ NAV (3D CSS-dot menu + Liquid Glass scroll + macOS pill) ============ */
 (function initNav() {
@@ -213,7 +225,7 @@
   addEventListener("scroll", onScroll, { passive: true });
 })();
 
-/* ============ HERO NAME — keep structural .line spans; a11y label = full name ============ */
+/* ============ HERO NAME - keep structural .line spans; a11y label = full name ============ */
 const heroName = document.querySelector("[data-hero-name]");
 if (heroName) {
   if (!heroName.getAttribute("aria-label")) {
@@ -278,6 +290,74 @@ if (heroName) {
       { threshold: 0.28, rootMargin: "0px 0px -4% 0px" }
     );
     cards.forEach((c) => liveIo.observe(c));
+  })();
+
+  // Service titles: one-shot scroll glitch + soft hover replay (never infinite)
+  (function initSvcTitleGlitch() {
+    const cards = [...document.querySelectorAll(".svc-card")];
+    if (!cards.length) return;
+
+    const reduced = (() => {
+      try {
+        return matchMedia("(prefers-reduced-motion: reduce)").matches;
+      } catch {
+        return false;
+      }
+    })();
+    if (reduced) return;
+
+    const GLITCH_MS = 1200;
+    /** @type {WeakMap<HTMLElement, number>} */
+    const timers = new WeakMap();
+
+    /**
+     * @param {HTMLElement} title
+     * @param {boolean} soft
+     */
+    const playGlitch = (title, soft) => {
+      if (
+        title.classList.contains("is-glitching") ||
+        title.classList.contains("is-glitching--soft")
+      ) {
+        return;
+      }
+      const prev = timers.get(title);
+      if (prev) window.clearTimeout(prev);
+      title.classList.remove("is-glitching", "is-glitching--soft");
+      // Restart CSS animation
+      void title.offsetWidth;
+      title.classList.add(soft ? "is-glitching--soft" : "is-glitching");
+      const id = window.setTimeout(() => {
+        title.classList.remove("is-glitching", "is-glitching--soft");
+        timers.delete(title);
+      }, GLITCH_MS);
+      timers.set(title, id);
+    };
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const title = entry.target.querySelector(".svc-title");
+            if (!title || title.dataset.glitchSeen === "1") return;
+            title.dataset.glitchSeen = "1";
+            playGlitch(title, false);
+            io.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.4 }
+      );
+      cards.forEach((card) => io.observe(card));
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener("mouseenter", () => {
+        const title = card.querySelector(".svc-title");
+        if (!title) return;
+        playGlitch(title, true);
+      });
+    });
   })();
 
   // SQA gauge: rAF count-up synced to CSS ring timeline (paused off-screen)
@@ -381,24 +461,22 @@ if (heroName) {
     }
   }
 
-  // Settle hero entrance animations — clears transform so glass tiles scroll with the hero
+  // Settle hero glass tiles after entrance (or immediately if skipped)
   document.querySelectorAll(".hero-identity, .hero-cta, .hero-stats").forEach((el) => {
     const settle = () => el.classList.add("is-in");
-    if (reduceMotion) {
+    if (reduceMotion || document.documentElement.classList.contains("entrance-done")) {
       settle();
       return;
     }
-    el.addEventListener("animationend", settle, { once: true });
-    // Fallback if animation already finished before listener attached
-    window.setTimeout(settle, 2400);
+    document.addEventListener("entrance:done", settle, { once: true });
+    window.setTimeout(settle, 2800);
   });
 
-  // Hero stats: count-up after CTA cascade (or static if reduced-motion)
+  // Hero stats: count-up after entrance choreography (or static if reduced-motion)
   const heroCountEls = [...document.querySelectorAll("[data-hero-stats] [data-count]")];
   const COUNT_DUR = 1500;
   const COUNT_STAGGER = 150;
-  // After intro reveal: CTA cascade delay is 1.05s; strip follows at 1.15s
-  const COUNT_AFTER_CTA_MS = 1150;
+  const COUNT_AFTER_CTA_MS = 200;
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
   function runHeroCount(el, delay) {
@@ -435,11 +513,20 @@ if (heroName) {
   }
 
   function scheduleHeroCounts() {
-    if (document.documentElement.classList.contains("intro-done")) {
+    if (
+      document.documentElement.classList.contains("entrance-done") ||
+      document.documentElement.classList.contains("intro-skip")
+    ) {
       startHeroCounts();
       return;
     }
-    document.addEventListener("intro:done", startHeroCounts, { once: true });
+    document.addEventListener("entrance:done", startHeroCounts, { once: true });
+    /* Fallback if entrance never fires (returning session settle) */
+    document.addEventListener("intro:done", () => {
+      if (!document.documentElement.classList.contains("entrance-pending")) {
+        startHeroCounts();
+      }
+    }, { once: true });
   }
 
   if (reduceMotion) {
@@ -665,7 +752,7 @@ if (heroName) {
     visibleCount = PAGE;
 
     if (mqMobile.matches) {
-      // Reset to first page for this category — no FLIP jank needed
+      // Reset to first page for this category - no FLIP jank needed
       projects.forEach((p) => {
         p.classList.remove("is-exiting", "is-page-hidden");
         p.classList.remove("is-in");
@@ -837,7 +924,7 @@ if (heroName) {
         const start = performance.now();
         const tick = (now) => {
           const p = Math.min(1, (now - start) / DUR);
-          // Number only while counting — suffix lands on the final frame
+          // Number only while counting - suffix lands on the final frame
           if (p < 1) {
             el.textContent = String(Math.round(target * easeOut(p)));
             requestAnimationFrame(tick);

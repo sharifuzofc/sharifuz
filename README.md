@@ -1,9 +1,9 @@
-# Sharifuz Zaman — Portfolio
+# Sharifuz Zaman - Portfolio
 
 Live: **[https://sharifuzofc.github.io/](https://sharifuzofc.github.io/)**  
 Also deployable on **Vercel** (see below).
 
-Vite multi-page portfolio (web / SQA / design / video) — proprietary source.
+Vite multi-page portfolio (web / SQA / design / video) - proprietary source.
 
 ## Local development
 
@@ -19,7 +19,7 @@ Node.js **20+** recommended (CI uses Node 20).
 
 ## Deployment (A → Z)
 
-### A. GitHub Pages (primary — sharifuzofc.github.io)
+### A. GitHub Pages (primary - sharifuzofc.github.io)
 
 1. Repo **Settings → Pages → Source: GitHub Actions**
 2. Push to `main` (or run **Actions → Deploy to GitHub Pages** manually)
@@ -29,9 +29,9 @@ Node.js **20+** recommended (CI uses Node 20).
 ### B. Vercel (recommended mirror / preview)
 
 1. [vercel.com/new](https://vercel.com/new) → **Import** this GitHub repo  
-2. Framework preset: **Vite** (or leave blank — `vercel.json` sets it)  
+2. Framework preset: **Vite** (or leave blank - `vercel.json` sets it)  
 3. Build command: `npm run build` · Output: `dist` · Install: `npm ci`  
-4. Deploy — every push to `main` gets a production deployment; PRs get preview URLs  
+4. Deploy - every push to `main` gets a production deployment; PRs get preview URLs  
 
 Config file: **`vercel.json`** (headers, build, output).
 
@@ -56,19 +56,19 @@ Do **not** run that orphan publish against this repo while it still holds the so
 
 Vite copies these as-is (must stay under `public/`):
 
-- `google878e2e14624d19c1.html` — Search Console  
-- `.nojekyll` — Pages / no Jekyll  
+- `google878e2e14624d19c1.html` - Search Console  
+- `.nojekyll` - Pages / no Jekyll  
 - `robots.txt`, `sitemap.xml`, `sitemap-images.xml`, `llms.txt`  
 - `site.webmanifest`, `assets/`, `js/`, `css/`
 
 ## Contact form (Web3Forms)
 
-The “Start a project” form posts JSON to [Web3Forms](https://web3forms.com/) (`https://api.web3forms.com/submit`). There is no app server — the access key is baked into the Vite build via `import.meta.env.VITE_WEB3FORMS_KEY`.
+The “Start a project” form posts JSON to [Web3Forms](https://web3forms.com/) (`https://api.web3forms.com/submit`). There is no app server - the access key is baked into the Vite build via `import.meta.env.VITE_WEB3FORMS_KEY`.
 
 Logic lives in:
 
-- `src/contact/useContactForm.js` — state machine, validation, spam traps, submit  
-- `src/contact/ContactForm.js` — DOM binder / UI states  
+- `src/contact/useContactForm.js` - state machine, validation, spam traps, submit  
+- `src/contact/ContactForm.js` - DOM binder / UI states  
 
 ### Local setup
 
@@ -95,4 +95,4 @@ In the Web3Forms dashboard → your form → **Autoresponse**, enable a short co
 
 ## License
 
-Proprietary — see `LICENSE`. All rights reserved.
+Proprietary - see `LICENSE`. All rights reserved.

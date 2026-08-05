@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Scroll XP Game — session journey with completion celebration + exit.
+ * Scroll XP Game - session journey with completion celebration + exit.
  * XP: monotonic max depth, rAF-throttled, paused when tab hidden.
  */
 (function initScrollXp() {
@@ -12,14 +12,14 @@
   const root = document.querySelector("[data-scroll-xp]");
   if (!root) return;
 
-  /* Session already finished — never mount (no flash; node stays hidden then gone) */
+  /* Session already finished - never mount (no flash; node stays hidden then gone) */
   try {
     if (sessionStorage.getItem(DONE_KEY)) {
       root.remove();
       return;
     }
   } catch {
-    /* private mode — continue without persistence */
+    /* private mode - continue without persistence */
   }
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,8 +32,8 @@
   ];
 
   const BONUSES = [
-    { id: "work", sel: "#work", xp: 5, msg: "+5 XP — found the work" },
-    { id: "contact", sel: "#contact", xp: 5, msg: "+5 XP — reached contact" },
+    { id: "work", sel: "#work", xp: 5, msg: "+5 XP - found the work" },
+    { id: "contact", sel: "#contact", xp: 5, msg: "+5 XP - reached contact" },
   ];
 
   const els = {
@@ -75,7 +75,7 @@
       if (typeof data.maxDepth === "number") maxDepth = Math.min(1, Math.max(0, data.maxDepth));
       if (typeof data.bonusXp === "number") bonusXp = Math.min(10, Math.max(0, data.bonusXp));
       if (data.claimed && typeof data.claimed === "object") claimed = data.claimed;
-      /* Old sessions that already hit 100 without the new exit — mark done, no remount flash */
+      /* Old sessions that already hit 100 without the new exit - mark done, no remount flash */
       if (data.completed) {
         try {
           sessionStorage.setItem(DONE_KEY, "1");
@@ -372,7 +372,7 @@
 
     const copy = document.createElement("p");
     copy.className = "scroll-xp-win-copy";
-    copy.textContent = "You explored 100% — that's the whole story.";
+    copy.textContent = "You explored 100% - that's the whole story.";
 
     const level = document.createElement("p");
     level.className = "scroll-xp-win-level mono";
@@ -519,7 +519,7 @@
 
   lastLevel = levelFor(totalXp()).lv;
 
-  /* Fast scrollers: still play full sequence once — no special skip */
+  /* Fast scrollers: still play full sequence once - no special skip */
   const delay = maxDepth > 0.02 || bonusXp > 0 || reduceMotion ? 0 : 2000;
   window.setTimeout(reveal, delay);
 

@@ -24,3 +24,5 @@ Thumbs.db
 # Local audit outputs
 lighthouse-report.json
 lighthouse-report*.json
+.tmp-lh/
+assets/audit/

@@ -7,10 +7,10 @@ import gsap from "gsap";
 
 export const INTRO_FLAG = "introPlayed";
 export const INTRO_FLAG_ALT = "introSeen";
-export const INTRO_DURATION = 7.15;
-export const FAILSAFE_MS = 9000;
+export const INTRO_DURATION = 7.25;
+export const FAILSAFE_MS = 10000;
 
-/** CSS cubic-bezier(0.16, 1, 0.3, 1) — sharp start, long luxurious settle */
+/** CSS cubic-bezier(0.16, 1, 0.3, 1) - sharp start, long luxurious settle */
 const EYE_OPEN_EASE = cssCubicBezier(0.16, 1, 0.3, 1);
 const SLIT_EASE = "power2.out";
 const IGNITE_EASE = "power2.out";
@@ -85,6 +85,7 @@ export function useIntroSequence() {
       stage,
       progress,
       onReveal,
+      onEntrance,
       onComplete,
       onGlowSpike,
     } = ctx;
@@ -97,7 +98,7 @@ export function useIntroSequence() {
       },
     });
 
-    /* Initial state — pools are CSS-centred in .pool-anchor; GSAP only opacity/scale */
+    /* Initial state - pools are CSS-centred in .pool-anchor; GSAP only opacity/scale */
     gsap.set(root, { opacity: 1 });
     gsap.set(pools, {
       opacity: 0,
@@ -153,7 +154,7 @@ export function useIntroSequence() {
 
     applyWillChange(ctx);
 
-    /* Progress hairline — linear fill across the full sequence */
+    /* Progress hairline - linear fill across the full sequence */
     if (progress) {
       tl.to(
         progress,
@@ -162,13 +163,13 @@ export function useIntroSequence() {
       );
     }
 
-    /* 0.0 – 0.7s: darkness + grain — black holds */
+    /* 0.0 - 0.7s: darkness - black holds */
 
-    /* 0.7 – 1.9s: IGNITION — 1200ms, 120ms L→R stagger, stretched flicker */
+    /* 0.7 - 1.9s: IGNITION - 1200ms, 120ms L→R stagger, stretched flicker */
     ignitePool(tl, pools[0], flares[0], 0.7);
     ignitePool(tl, pools[1], flares[1], 0.82);
 
-    /* 1.9 – 2.6s: SLIT FORMS — core line draws centre → full width */
+    /* 1.9 - 2.6s: SLIT FORMS - core line draws centre → full width */
     slits.forEach((slit, i) => {
       const at = 1.9 + i * 0.08;
       tl.to(
@@ -178,7 +179,7 @@ export function useIntroSequence() {
       );
     });
 
-    /* 2.6 – 4.2s: THE OPEN — 1600ms; irises in the second half only */
+    /* 2.6 - 4.2s: THE OPEN - 1600ms; irises in the second half only */
     tl.to(lids, { scaleY: 1, duration: 1.6, ease: EYE_OPEN_EASE }, 2.6);
     tl.to(slits, { opacity: 0, duration: 0.4, ease: "power2.in" }, 2.75);
     /* Irises appear after the lid is already visibly opening (~halfway) */
@@ -209,7 +210,7 @@ export function useIntroSequence() {
     }
     tl.to(flares, { opacity: 0.08, duration: 0.5, ease: IGNITE_EASE }, 2.75);
 
-    /* 4.2 – 5.0s: IRIS LOCK — spin then settle; 250ms hold at end */
+    /* 4.2 - 5.0s: IRIS LOCK - spin then settle; 250ms hold at end */
     if (rings?.length) {
       rings.forEach((ring, i) => {
         const dir = i % 2 === 0 ? 1 : -1;
@@ -290,16 +291,16 @@ export function useIntroSequence() {
       );
     }
     tl.to(glowGroups, { opacity: 1, duration: 0.5, ease: IGNITE_EASE }, 4.25);
-    /* 4.75 – 5.0s: HOLD — intentional stillness before the blink */
+    /* 4.75 - 5.0s: HOLD - intentional stillness before the blink */
 
     /*
      * BLINK + ARC + LOGO + FADE (from hold end at 5.0s)
-     * +0.00–0.28 close · +0.28–0.42 closed hold · +0.42–0.78 reopen
-     * +0.78–1.10 arc · +1.10–1.75 logo · +1.75–2.15 fade
+     * +0.00-0.28 close · +0.28-0.42 closed hold · +0.42-0.78 reopen
+     * +0.78-1.10 arc · +1.10-1.75 logo · +1.75-2.25 fade (500ms handoff)
      */
     const B = 5.0;
 
-    /* CLOSE — synced lids; light stays as slits; pools dim with the lid */
+    /* CLOSE - synced lids; light stays as slits; pools dim with the lid */
     tl.to(
       lids,
       {
@@ -322,7 +323,7 @@ export function useIntroSequence() {
       tl.to(grounds, { opacity: 0.03, duration: 0.28, ease: "power2.in" }, B);
     }
     tl.to(flares, { opacity: 0.04, duration: 0.28, ease: "power2.in" }, B);
-    /* Slit returns — eye closes, light does not die */
+    /* Slit returns - eye closes, light does not die */
     tl.to(
       slits,
       {
@@ -336,9 +337,9 @@ export function useIntroSequence() {
       B
     );
 
-    /* CLOSED HOLD — 140ms of only the two glowing slits */
+    /* CLOSED HOLD - 140ms of only the two glowing slits */
 
-    /* REOPEN — same luxurious curve as the first open; glow overshoots */
+    /* REOPEN - same luxurious curve as the first open; glow overshoots */
     tl.to(
       lids,
       {
@@ -368,7 +369,7 @@ export function useIntroSequence() {
     tl.to(flares, { opacity: 0.08, duration: 0.3, ease: IGNITE_EASE }, B + 0.45);
     tl.to(slits, { opacity: 0, duration: 0.22, ease: "power2.in" }, B + 0.5);
 
-    /* ENERGY ARC — keep fast */
+    /* ENERGY ARC - keep fast */
     tl.set(arc, { opacity: 1, scaleX: 0 }, B + 0.78);
     tl.to(arc, { scaleX: 1, duration: 0.28, ease: ARC_EASE }, B + 0.78);
     arcSecondaries.forEach((line, i) => {
@@ -391,7 +392,7 @@ export function useIntroSequence() {
       B + 1.02
     );
 
-    /* LOGO RESOLVE — below eyes; eyes recede to frame the mark */
+    /* LOGO RESOLVE - below eyes; eyes recede to frame the mark */
     if (eyes) {
       tl.to(
         eyes,
@@ -437,14 +438,15 @@ export function useIntroSequence() {
       );
     }
 
-    /* FADE OUT — camera push-in; site already revealed underneath */
+    /* FADE OUT - 500ms; home entrance starts ~200ms in (overlay ≈40%) */
     tl.call(() => onReveal?.(), null, B + 1.75);
+    tl.call(() => onEntrance?.({ mode: "full" }), null, B + 1.95);
     tl.to(
       stage,
-      { scale: 1.06, opacity: 0, duration: 0.4, ease: "power2.inOut" },
+      { scale: 1.06, opacity: 0, duration: 0.5, ease: "power2.inOut" },
       B + 1.75
     );
-    tl.to(root, { opacity: 0, duration: 0.4, ease: "power2.inOut" }, B + 1.75);
+    tl.to(root, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, B + 1.75);
 
     return tl;
   };
@@ -474,7 +476,7 @@ export function useIntroSequence() {
 function ignitePool(tl, pool, flare, start) {
   if (!pool) return;
 
-  /* Slow swell out of the void — ~1.0s within the 1.2s ignition window */
+  /* Slow swell out of the void - ~1.0s within the 1.2s ignition window */
   tl.fromTo(
     pool,
     { opacity: 0, scale: 0.35 },
@@ -487,7 +489,7 @@ function ignitePool(tl, pool, flare, start) {
     start
   );
 
-  /* Deliberate pulse — longer windows so it reads as intent, not a glitch */
+  /* Deliberate pulse - longer windows so it reads as intent, not a glitch */
   tl.to(pool, { opacity: 0.28, duration: 0.12, ease: "none" }, start + 0.35);
   tl.to(pool, { opacity: 0.46, duration: 0.14, ease: "none" }, start + 0.47);
   tl.to(pool, { opacity: 0.34, duration: 0.12, ease: "none" }, start + 0.61);
@@ -642,6 +644,7 @@ function clearWillChange(ctx) {
  * @property {HTMLElement} stage
  * @property {HTMLElement | null} [progress]
  * @property {() => void} [onReveal]
+ * @property {(opts?: { mode?: "full" | "compressed" }) => void} [onEntrance]
  * @property {() => void} [onComplete]
  * @property {(eyeIndex: number) => void} [onGlowSpike]
  */

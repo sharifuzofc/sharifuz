@@ -1,6 +1,6 @@
 /**
  * Contact form state machine + validation + Web3Forms submit.
- * Vanilla module (this site is Vite MPA, not React) — same role as a useContactForm hook.
+ * Vanilla module (this site is Vite MPA, not React) - same role as a useContactForm hook.
  *
  * Web3Forms autoresponder (visitor confirmation email):
  * enable under https://web3forms.com/ → your form → Autoresponse.
@@ -40,7 +40,7 @@ const IS_DEV = Boolean(import.meta.env?.DEV);
 const SPAM_GUARDS = !IS_DEV;
 
 /**
- * Sanitise env key — strip whitespace and accidental wrapping quotes.
+ * Sanitise env key - strip whitespace and accidental wrapping quotes.
  * @param {unknown} raw
  */
 function resolveAccessKey(raw) {
@@ -65,7 +65,7 @@ if (IS_DEV) {
         ? "empty string"
         : ACCESS_KEY
           ? `ok (len=${ACCESS_KEY.length}, uuid-like=${/^[0-9a-f-]{36}$/i.test(ACCESS_KEY)})`
-          : "placeholder or invalid — replace .env value and restart Vite"
+          : "placeholder or invalid - replace .env value and restart Vite"
   );
 }
 
@@ -120,7 +120,7 @@ export function validateContactFields(name, email, message, projectType) {
   else if (!EMAIL_RE.test(e)) errors.email = "Enter a valid email address.";
 
   if (!m) errors.message = "Tell me a bit about what you’re building.";
-  else if (m.length < 10) errors.message = "A little more detail helps — 10+ characters.";
+  else if (m.length < 10) errors.message = "A little more detail helps - 10+ characters.";
 
   if (!t) errors.projectType = "Pick a project type.";
 
@@ -133,7 +133,7 @@ export function validateContactFields(name, email, message, projectType) {
 export function createContactFormController(options = {}) {
   const accessKey = resolveAccessKey(options.accessKey ?? ACCESS_KEY);
   const mountedAt = Date.now();
-  /** Sync in-flight guard — state updates alone cannot block a second click */
+  /** Sync in-flight guard - state updates alone cannot block a second click */
   let inFlight = false;
 
   /** @type {ContactFormSnapshot} */
@@ -231,7 +231,7 @@ export function createContactFormController(options = {}) {
     snap.state = "success";
     snap.submittedName = sanitise(snap.values.name, MAX_NAME) || "there";
     snap.submittedEmail = sanitise(snap.values.email, MAX_EMAIL);
-    snap.statusMessage = "Sent — I’ll reply within 24h";
+    snap.statusMessage = "Sent - I’ll reply within 24h";
     snap.errors = {};
     emit();
   }
@@ -273,7 +273,7 @@ export function createContactFormController(options = {}) {
     if (IS_DEV) {
       return `Web3Forms error (${status}): ${data?.message ?? "unknown"}`;
     }
-    return "Couldn't send — please try again, or email me directly at sharifuzofc@gmail.com";
+    return "Couldn't send - please try again, or email me directly at sharifuzofc@gmail.com";
   }
 
   /**
@@ -286,7 +286,7 @@ export function createContactFormController(options = {}) {
     inFlight = true;
 
     try {
-      // Honeypot — client-side only; never send botcheck to the API
+      // Honeypot - client-side only; never send botcheck to the API
       if (sanitise(snap.values.botcheck, 200)) {
         fakeSuccess();
         return { ok: true };
@@ -319,7 +319,7 @@ export function createContactFormController(options = {}) {
         );
         snap.state = "error";
         snap.statusMessage = IS_DEV
-          ? "Form is not configured — set VITE_WEB3FORMS_KEY in .env (real Web3Forms key) and restart Vite."
+          ? "Form is not configured - set VITE_WEB3FORMS_KEY in .env (real Web3Forms key) and restart Vite."
           : "Form is not configured. Please email me directly at sharifuzofc@gmail.com";
         emit();
         return { ok: false };
@@ -340,7 +340,7 @@ export function createContactFormController(options = {}) {
         email,
         message,
         project_type: projectType,
-        subject: `New project inquiry — ${name} (${projectType})`,
+        subject: `New project inquiry - ${name} (${projectType})`,
         from_name: "sharifuz.dev portfolio",
       });
 
@@ -386,7 +386,7 @@ export function createContactFormController(options = {}) {
         snap.state = "success";
         snap.submittedName = name;
         snap.submittedEmail = email;
-        snap.statusMessage = "Sent — I’ll reply within 24h";
+        snap.statusMessage = "Sent - I’ll reply within 24h";
         emit();
         return { ok: true };
       } catch (err) {
@@ -395,7 +395,7 @@ export function createContactFormController(options = {}) {
         snap.state = "error";
         snap.statusMessage = IS_DEV
           ? `Web3Forms error: ${aborted ? "request timed out (15s)" : "network failure"}`
-          : "Couldn't send — please try again, or email me directly at sharifuzofc@gmail.com";
+          : "Couldn't send - please try again, or email me directly at sharifuzofc@gmail.com";
         emit();
         return { ok: false };
       } finally {

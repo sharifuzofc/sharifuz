@@ -1,75 +1,294 @@
 /*
- * Intro handoff + hero entrance cascade.
- * Sequence visuals live in intro-sequence.css.
+ * Intro handoff + home entrance (GSAP-driven).
+ * Initial states in CSS INCLUDING transform - no flash of final layout.
+ * Hidden poses only apply when JS will run the entrance (.js-ready).
+ *
+ * Cause of prior "blur-only" bug: GSAP .to() for transforms started from rest.
+ * CSS now pins the offset; JS uses explicit fromTo for every property.
  */
+
+/* -- Grid rise layer (body grid suppressed while this is armed) -- */
+.site-grid-rise {
+  --grid-mask: 0%;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--grid, rgba(56, 189, 248, 0.08)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid, rgba(56, 189, 248, 0.08)) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px;
+  background-attachment: fixed;
+  opacity: 0;
+  transform: scale(1.04);
+  transform-origin: 50% 48%;
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 48%,
+    #000 0%,
+    #000 var(--grid-mask, 0%),
+    transparent calc(var(--grid-mask, 0%) + 18%)
+  );
+  mask-image: radial-gradient(
+    circle at 50% 48%,
+    #000 0%,
+    #000 var(--grid-mask, 0%),
+    transparent calc(var(--grid-mask, 0%) + 18%)
+  );
+  will-change: transform, opacity, mask-image, -webkit-mask-image;
+}
+
+html.js-ready.entrance-pending body {
+  /* Colour + aurora only - patterned grid comes from .site-grid-rise */
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    rgba(56, 189, 248, 0.18),
+    transparent 55%
+  );
+  background-size: 100% 100%;
+}
 
 /*
- * Hero entrance cascade (after intro wipe handoff):
- *   photo → name → identity/switcher → CTAs → 4 stat tiles
- * JS adds intro-done slightly before overlay clears — slight overlap.
+ * Armed start poses - transform offsets MUST be present before first paint.
+ * No !important on opacity/transform/filter so GSAP can tween them.
+ * Specificity beats base .hero-photo / .hero-name .line rules.
  */
-html:not(.intro-done) .hero-photo {
-  animation: none !important;
+html.js-ready.entrance-pending .entrance-item {
   opacity: 0;
-  transform: scale(0.92) translateY(var(--hero-optical-y, 0.35rem));
-}
-html:not(.intro-done) .hero-name .line {
+  filter: blur(14px);
+  will-change: transform, opacity, filter;
   animation: none !important;
-  opacity: 0;
-  transform: translateY(0.45em);
-}
-html:not(.intro-done) .hero-identity,
-html:not(.intro-done) .hero-cta,
-html:not(.intro-done) .hero-stats {
-  animation: none !important;
-  opacity: 0;
-  transform: translateY(16px);
 }
 
-html.intro-done .hero-photo {
-  animation: heroPhotoIn 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: 0ms;
+html.js-ready.entrance-pending .from-left {
+  transform: translateX(-90px);
 }
-html.intro-done .hero-name .line {
-  animation: heroLineIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: calc(0.28s + var(--line-i, 0) * 80ms);
+
+html.js-ready.entrance-pending .from-right {
+  transform: translateX(110px);
 }
-html.intro-done .hero-identity {
-  animation: fadeUp 0.9s 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+html.js-ready.entrance-pending .from-top {
+  transform: translateY(-55px);
 }
-html.intro-done .hero-cta {
-  animation: fadeUp 0.9s 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+html.js-ready.entrance-pending .from-bottom {
+  transform: translateY(65px);
 }
-html.intro-done .hero-stats {
-  animation: fadeUp 0.9s 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+/* Element-specific offsets (override generic direction when both apply) */
+html.js-ready.entrance-pending .nav,
+html.js-ready.entrance-pending .nav.from-top {
+  opacity: 0;
+  transform: translateY(-55px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero-photo,
+html.js-ready.entrance-pending .hero-photo.from-left {
+  opacity: 0;
+  transform: translateX(-90px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero-name .line,
+html.js-ready.entrance-pending .hero-name .line.from-left {
+  opacity: 0;
+  transform: translateX(-80px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero-switcher-track,
+html.js-ready.entrance-pending .hero-switcher-track.from-bottom {
+  opacity: 0;
+  transform: translateY(65px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero-tagline,
+html.js-ready.entrance-pending .hero-tagline.from-bottom {
+  opacity: 0;
+  transform: translateY(50px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero-identity,
+html.js-ready.entrance-pending .hero-cta,
+html.js-ready.entrance-pending .hero-stats {
+  /* Children travel; wrappers stay for layout */
+  opacity: 1;
+  transform: none;
+  filter: none;
+  animation: none !important;
+}
+
+html.js-ready.entrance-pending .hero-cta .btn-primary,
+html.js-ready.entrance-pending .hero-cta .btn-secondary,
+html.js-ready.entrance-pending .hero-cta .btn-primary.from-bottom,
+html.js-ready.entrance-pending .hero-cta .btn-secondary.from-bottom {
+  opacity: 0;
+  transform: translateY(60px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero-stats .stat-tile,
+html.js-ready.entrance-pending .hero-stats .stat-tile.from-bottom {
+  opacity: 0;
+  transform: translateY(75px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero .scroll-pill,
+html.js-ready.entrance-pending .hero .scroll-pill.from-bottom {
+  opacity: 0;
+  transform: translateY(40px);
+  filter: blur(14px);
+}
+
+html.js-ready.entrance-pending .hero-brand .hero-particles,
+html.js-ready.entrance-pending .hero-brand .bubble-strip.from-left {
+  opacity: 0;
+  transform: translateX(-110px) rotate(-5deg);
+  filter: blur(14px);
+}
+
+/*
+ * 3D shapes live on #hero-canvas. Keep them painted but blurred/scaled so
+ * frame 1 of the entrance shows offset frosted silhouettes — never sharp finals.
+ * (scene3d must NOT set inline opacity:1 while entrance-pending.)
+ */
+html.js-ready.entrance-pending #hero-canvas,
+html.js-ready.entrance-pending #hero-canvas.from-right {
+  opacity: 0.55;
+  transform: scale(0.92);
+  filter: blur(18px);
+}
+
+html.js-ready.entrance-pending .hero-glow,
+html.js-ready.entrance-pending .hero-glow.from-right {
+  opacity: 0;
+  transform: translate(-50%, -50%) translateX(110px) rotate(5deg);
+  filter: blur(14px);
+}
+
+/* Hire me must remain a normal nav child - never force-hidden during entrance */
+html.js-ready.entrance-pending .nav > .nav-hire {
+  /* Inherits parent .nav opacity/transform; do not zero it independently */
+  visibility: visible;
+}
+
+/* -- Settled / returning session: final poses, no keyframe cascade -- */
+html.intro-done:not(.entrance-pending) .hero-photo {
+  animation: none !important;
+  opacity: 1;
+  transform: translateY(var(--hero-optical-y, 0.35rem));
+  filter: none;
+  will-change: auto;
+}
+
+html.intro-done:not(.entrance-pending) .hero-name .line {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+html.intro-done:not(.entrance-pending) .hero-identity,
+html.intro-done:not(.entrance-pending) .hero-cta,
+html.intro-done:not(.entrance-pending) .hero-stats {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+html.intro-done:not(.entrance-pending) .nav {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+html.intro-done:not(.entrance-pending) .nav > .nav-hire {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  filter: none;
+}
+
+html.intro-done:not(.entrance-pending) .hero-switcher-track,
+html.intro-done:not(.entrance-pending) .hero-tagline,
+html.intro-done:not(.entrance-pending) .hero-cta .btn-primary,
+html.intro-done:not(.entrance-pending) .hero-cta .btn-secondary,
+html.intro-done:not(.entrance-pending) .hero-stats .stat-tile,
+html.intro-done:not(.entrance-pending) .hero .scroll-pill {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+html.intro-done:not(.entrance-pending) .hero-brand .hero-particles,
+html.intro-done:not(.entrance-pending) .hero-brand .bubble-strip {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+html.intro-done:not(.entrance-pending) #hero-canvas {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+html.intro-done:not(.entrance-pending) .hero-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not(.intro-done) .hero-name .line,
-  html.intro-done .hero-name .line {
-    animation: none !important;
-    opacity: 1;
-    transform: none;
+  html.entrance-pending .nav,
+  html.entrance-pending .hero-photo,
+  html.entrance-pending .hero-name .line,
+  html.entrance-pending .hero-switcher-track,
+  html.entrance-pending .hero-tagline,
+  html.entrance-pending .hero-cta .btn-primary,
+  html.entrance-pending .hero-cta .btn-secondary,
+  html.entrance-pending .hero-stats .stat-tile,
+  html.entrance-pending .hero .scroll-pill,
+  html.entrance-pending .hero-brand .bubble-strip,
+  html.entrance-pending #hero-canvas,
+  html.entrance-pending .hero-glow,
+  html.entrance-pending .entrance-item {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
   }
-  html:not(.intro-done) .hero-photo,
+
+  html.entrance-pending .hero-photo,
   html.intro-done .hero-photo {
-    animation: none !important;
-    opacity: 1;
-    transform: translateY(var(--hero-optical-y, 0.35rem));
+    transform: translateY(var(--hero-optical-y, 0.35rem)) !important;
   }
-  html:not(.intro-done) .hero-identity,
-  html:not(.intro-done) .hero-cta,
-  html:not(.intro-done) .hero-stats,
-  html.intro-done .hero-identity,
-  html.intro-done .hero-cta,
-  html.intro-done .hero-stats {
-    animation: none !important;
-    opacity: 1;
-    transform: none;
+
+  html.entrance-pending .hero-brand .hero-particles,
+  html.intro-done .hero-brand .hero-particles,
+  html.entrance-pending .hero-brand .bubble-strip,
+  html.intro-done .hero-brand .bubble-strip {
+    transform: none !important;
   }
-  .hero-photo-ring {
+
+  html.entrance-pending .hero-glow,
+  html.intro-done .hero-glow {
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .site-grid-rise {
+    display: none !important;
+  }
+
+  .profile-ring {
     animation: none !important;
   }
+
   .hero-stats .stat-tile-value[data-count="inf"] {
     opacity: 1;
     transition: none;

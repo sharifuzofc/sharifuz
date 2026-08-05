@@ -1,6 +1,6 @@
 /**
  * Dismiss #boot-screen after assets are ready (or when #intro takes over).
- * Classic script — also callable from the module bundle via window.__dismissBootScreen.
+ * Classic script - also callable from the module bundle via window.__dismissBootScreen.
  */
 (function () {
   function dismissBootScreen(immediate) {

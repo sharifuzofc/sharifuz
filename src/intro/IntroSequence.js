@@ -1,5 +1,5 @@
 /**
- * Cinematic full-screen intro — eyes open → energy arc → $SRF → site reveal.
+ * Cinematic full-screen intro - eyes open → energy arc → $SRF → site reveal.
  * Vanilla mount API (not React). Artwork is original brand SVG only.
  */
 
@@ -29,7 +29,6 @@ export function IntroSequence() {
   let savedOverflow = "";
   let savedHtmlOverflow = "";
   let unbindSkip = () => {};
-  let onGrainResize = null;
 
   /** Reveal site under the overlay before the final fade (no blank frame). */
   const revealSite = () => {
@@ -37,10 +36,31 @@ export function IntroSequence() {
     html.classList.remove("awaiting-intro");
   };
 
-  const finishPage = () => {
+  /**
+   * @param {{ unlockScroll?: boolean, entranceMode?: "full" | "compressed" | "none" }} [opts]
+   */
+  const finishPage = (opts = {}) => {
     revealSite();
-    restoreScroll();
+    const mode = opts.entranceMode ?? "none";
+    if (mode !== "none") {
+      document.dispatchEvent(
+        new CustomEvent("intro:entrance", {
+          detail: { mode, scrollY: savedScrollY },
+        })
+      );
+    }
+    if (opts.unlockScroll !== false && mode === "none") {
+      restoreScroll();
+    }
     document.dispatchEvent(new CustomEvent("intro:done"));
+  };
+
+  const fireEntrance = (mode) => {
+    document.dispatchEvent(
+      new CustomEvent("intro:entrance", {
+        detail: { mode, scrollY: savedScrollY },
+      })
+    );
   };
 
   const lockScroll = () => {
@@ -58,10 +78,6 @@ export function IntroSequence() {
   };
 
   const teardown = () => {
-    if (onGrainResize) {
-      window.removeEventListener("resize", onGrainResize);
-      onGrainResize = null;
-    }
     clearTimeout(failsafeTimer);
     try {
       clearTimeout(window.__introFailsafe);
@@ -82,7 +98,9 @@ export function IntroSequence() {
     completed = true;
     api.markPlayed();
     teardown();
-    finishPage();
+    /* Entrance already started mid-fade; keep scroll locked until entrance:done */
+    revealSite();
+    document.dispatchEvent(new CustomEvent("intro:done"));
   };
 
   const skip = () => {
@@ -100,12 +118,12 @@ export function IntroSequence() {
         ease: "power2.inOut",
         onComplete: () => {
           teardown();
-          finishPage();
+          finishPage({ unlockScroll: false, entranceMode: "compressed" });
         },
       });
     } else {
       teardown();
-      finishPage();
+      finishPage({ unlockScroll: false, entranceMode: "compressed" });
     }
   };
 
@@ -123,7 +141,8 @@ export function IntroSequence() {
     } else if (boot) {
       boot.remove();
     }
-    finishPage();
+    /* Returning / reduced-motion: no entrance choreography */
+    finishPage({ unlockScroll: true, entranceMode: "none" });
     return { skip: () => {}, dispose: () => {}, active: false };
   }
 
@@ -179,14 +198,6 @@ export function IntroSequence() {
   const logoText = root.querySelector("[data-intro-logo-text]");
   const stage = root.querySelector("[data-intro-stage]");
   const progress = root.querySelector("[data-intro-progress]");
-  const grainSvg = root.querySelector("[data-intro-grain]");
-
-  /* Size noise texture at devicePixelRatio so Retina doesn't double grain size.
-     Grain seed stays static — animated turbulence reads as video noise and costs frames. */
-  sizeGrainTexture(grainSvg);
-  onGrainResize = () => sizeGrainTexture(grainSvg);
-  window.addEventListener("resize", onGrainResize, { passive: true });
-
   const onGlowSpike = (eyeIndex) => {
     const group = glowGroups[eyeIndex];
     const pool = pools[eyeIndex];
@@ -231,11 +242,21 @@ export function IntroSequence() {
     stage,
     progress,
     onReveal: revealSite,
+    onEntrance: ({ mode } = {}) => fireEntrance(mode || "full"),
     onComplete: complete,
     onGlowSpike,
   });
 
   unbindSkip = bindSkipHandlers(root, skip);
+
+  /* Keep scroll locked through entrance; unlock when choreography finishes */
+  document.addEventListener(
+    "entrance:done",
+    () => {
+      restoreScroll();
+    },
+    { once: true }
+  );
 
   failsafeTimer = setTimeout(() => {
     if (!completed) skip();
@@ -248,7 +269,7 @@ export function IntroSequence() {
         completed = true;
         api.markPlayed();
         teardown();
-        finishPage();
+        finishPage({ unlockScroll: true, entranceMode: "none" });
       }
     },
     active: true,
@@ -258,7 +279,7 @@ export function IntroSequence() {
 function bindSkipHandlers(root, skip) {
   const btn = root.querySelector("[data-intro-skip]");
   const onKey = (e) => {
-    /* Escape, or any key — skip immediately */
+    /* Escape, or any key - skip immediately */
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     skip();
@@ -296,17 +317,6 @@ function buildDom() {
     <div class="intro-sequence__stage" data-intro-stage>
       <div class="intro-sequence__atmosphere" aria-hidden="true">
         <div class="intro-sequence__vignette"></div>
-        <svg class="intro-sequence__grain" data-intro-grain viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <filter id="intro-grain-filter" x="0" y="0" width="100%" height="100%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" stitchTiles="stitch" seed="2" data-intro-grain-seed result="noise"/>
-            <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
-            <feComponentTransfer in="mono" result="grain">
-              <feFuncA type="linear" slope="0.35" intercept="0"/>
-            </feComponentTransfer>
-          </filter>
-          <rect data-intro-grain-rect width="320" height="180" filter="url(#intro-grain-filter)"/>
-        </svg>
-        <div class="intro-sequence__dust" data-intro-dust></div>
       </div>
 
       <div class="intro-sequence__pair" data-intro-eyes aria-hidden="true">
@@ -363,49 +373,12 @@ function buildDom() {
       <span class="intro-sequence__progress-fill" data-intro-progress></span>
     </div>
 
-    <button type="button" class="intro-sequence__skip" data-intro-skip aria-label="Skip intro animation">
+    <button type="button" class="intro-sequence__skip glass glass--chip" data-intro-skip aria-label="Skip intro animation">
       Skip →
     </button>
   `;
 
-  spawnDust(root.querySelector("[data-intro-dust]"));
   return root;
-}
-
-/**
- * Build the grain filter at CSS size × devicePixelRatio so 2x displays
- * keep the same apparent particle size as 1x (no chunky upscaled noise).
- * @param {SVGSVGElement | null} svg
- */
-function sizeGrainTexture(svg) {
-  if (!svg) return;
-  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2.5);
-  const cssW = Math.max(320, Math.min(window.innerWidth || 1280, 2560));
-  const cssH = Math.max(180, Math.min(window.innerHeight || 720, 1440));
-  const w = Math.round(cssW * dpr);
-  const h = Math.round(cssH * dpr);
-  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-  const rect = svg.querySelector("[data-intro-grain-rect]");
-  if (rect) {
-    rect.setAttribute("width", String(w));
-    rect.setAttribute("height", String(h));
-  }
-}
-
-function spawnDust(host) {
-  if (!host) return;
-  const count = 16;
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement("span");
-    p.className = "intro-sequence__dust-p";
-    p.style.left = `${Math.random() * 100}%`;
-    p.style.top = `${Math.random() * 100}%`;
-    p.style.setProperty("--d", `${8 + Math.random() * 18}s`);
-    p.style.setProperty("--dx", `${(Math.random() - 0.5) * 40}px`);
-    p.style.setProperty("--dy", `${(Math.random() - 0.5) * 60}px`);
-    p.style.opacity = String(0.04 + Math.random() * 0.06);
-    host.appendChild(p);
-  }
 }
 
 /* Named exports for reuse */

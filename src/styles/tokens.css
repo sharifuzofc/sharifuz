@@ -1,10 +1,10 @@
 /* ============================================================
-   Design tokens — site + liquid glass dark
+   Design tokens - site + liquid glass dark
    Imported first in main.js / case-study.js
    ============================================================ */
 
 :root {
-  /* Ownership canary #1 — unused token; search: --sz-build-id */
+  /* Ownership canary #1 - unused token; search: --sz-build-id */
   --sz-build-id: "SZ-PORTFOLIO-CANARY-9E2B";
 
   /* Layout */
@@ -33,7 +33,7 @@
   --line: rgba(56, 189, 248, 0.28);
   --grid: rgba(56, 189, 248, 0.08);
 
-  /* Text roles — readability tokens (AA against card glass ≈ #0d1829 / #071220) */
+  /* Text roles - readability tokens (AA against card glass ≈ #0d1829 / #071220) */
   --text-body: #c9d6e4;
   --text-list: #d3dee9;
   --text-chip: #d7e6f4;
@@ -53,7 +53,7 @@
   --mono: "JetBrains Mono", "JetBrains Mono Fallback", "SF Mono", Menlo, Monaco,
     Consolas, "Courier New", monospace;
 
-  /* Liquid glass — dark (re-exported from liquid-glass.css) */
+  /* Liquid glass - dark (re-exported from liquid-glass.css) */
   --lg-blur: 20px;
   --lg-saturate: 160%;
   --lg-bg-top: rgba(20, 30, 48, 0.55);

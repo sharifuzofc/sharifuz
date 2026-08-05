@@ -1,5 +1,5 @@
 /**
- * Ownership canary — harmless fingerprint for provenance / DMCA evidence.
+ * Ownership canary - harmless fingerprint for provenance / DMCA evidence.
  * Search strings:
  *   1) CSS: --sz-build-id: "SZ-PORTFOLIO-CANARY-9E2B"  (src/styles/tokens.css)
  *   2) JS comment: @sz-canary:SZ-PORTFOLIO-CANARY-9E2B

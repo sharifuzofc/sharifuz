@@ -1,6 +1,6 @@
 /**
  * Shared Content-Security-Policy for GitHub Pages (meta http-equiv).
- * script-src has no 'unsafe-inline' — executable scripts are external.
+ * script-src has no 'unsafe-inline' - executable scripts are external.
  * style-src keeps 'unsafe-inline' for design-token style attributes
  * (style="--score:…", SVG stagger, etc.); see deliverable notes.
  */

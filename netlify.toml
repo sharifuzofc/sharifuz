@@ -1,4 +1,4 @@
-# Netlify must run the Vite build — raw GitHub source cannot serve /src/main.js
+# Netlify must run the Vite build - raw GitHub source cannot serve /src/main.js
 [build]
   command = "npm ci && npm run build"
   publish = "dist"

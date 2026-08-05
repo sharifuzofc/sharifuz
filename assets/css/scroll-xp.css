@@ -1,5 +1,5 @@
 /* ============================================================
-   Scroll XP Game — compact liquid-glass journey widget
+   Scroll XP Game - compact liquid-glass journey widget
    ============================================================ */
 
 .scroll-xp {
@@ -379,7 +379,7 @@
   outline-offset: 3px;
 }
 
-/* Confetti — transform/opacity only */
+/* Confetti - transform/opacity only */
 .scroll-xp-confetti {
   position: fixed;
   inset: 0;

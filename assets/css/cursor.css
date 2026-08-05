@@ -1,5 +1,5 @@
 /* ============================================================
-   Premium custom cursor — dark navy + cyan
+   Premium custom cursor - dark navy + cyan
    Enabled via html.has-custom-cursor (fine pointer only)
    ============================================================ */
 
@@ -43,7 +43,7 @@ html.has-custom-cursor [contenteditable="true"] {
   left: 0;
   width: 0;
   height: 0;
-  /* Above project modal (9000) — always the topmost pointer chrome */
+  /* Above project modal (9000) - always the topmost pointer chrome */
   z-index: 9999;
   pointer-events: none;
   opacity: 0;
@@ -124,7 +124,7 @@ html.has-custom-cursor [contenteditable="true"] {
   box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
 }
 
-/* Project / image — VIEW */
+/* Project / image - VIEW */
 .c-cursor.is-view .c-cursor__ring {
   width: 72px;
   height: 72px;
@@ -145,7 +145,7 @@ html.has-custom-cursor [contenteditable="true"] {
   opacity: 0.3;
 }
 
-/* Expertise Live 3D — rotate */
+/* Expertise Live 3D - rotate */
 .c-cursor.is-rotate .c-cursor__ring {
   width: 56px;
   height: 56px;
@@ -169,7 +169,7 @@ html.has-custom-cursor [contenteditable="true"] {
   opacity: 0.25;
 }
 
-/* Headings — soft invert circle */
+/* Headings - soft invert circle */
 .c-cursor.is-invert .c-cursor__ring {
   width: 96px;
   height: 96px;
@@ -218,7 +218,7 @@ html.has-custom-cursor [contenteditable="true"] {
   }
 }
 
-/* Foam bubble trail — under header (100), under custom cursor (9999) */
+/* Foam bubble trail - under header (100), under custom cursor (9999) */
 .c-bubbles {
   position: fixed;
   inset: 0;
@@ -285,7 +285,7 @@ html.has-custom-cursor [contenteditable="true"] {
   box-shadow: inset 0 0 0 1px rgba(254, 215, 170, 0.45);
 }
 
-/* Magnetic targets — transform applied inline by cursor.js */
+/* Magnetic targets - transform applied inline by cursor.js */
 html.has-custom-cursor .c-magnetic {
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -303,7 +303,7 @@ html.has-custom-cursor.is-reduced-cursor .c-bubbles {
   display: none !important;
 }
 
-/* Touch / coarse pointers — no custom cursor, restore native cursor */
+/* Touch / coarse pointers - no custom cursor, restore native cursor */
 @media (hover: none), (pointer: coarse) {
   .c-cursor,
   .c-cursor__dot,

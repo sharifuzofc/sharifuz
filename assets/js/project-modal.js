@@ -1,6 +1,6 @@
 /**
  * Project detail modal (lightbox) for the Work section.
- * Vanilla equivalent of <ProjectModal /> + useProjectModal —
+ * Vanilla equivalent of <ProjectModal /> + useProjectModal -
  * portal into document.body, URL sync, focus trap, scroll lock.
  */
 import { PROJECTS, getProject } from "../../src/data/projects.js";
@@ -10,6 +10,24 @@ const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** @type {ReturnType<typeof createProjectModalApi> | null} */
 let api = null;
+
+/** Module-scoped — anchor/smooth-scroll handlers must bail while true */
+let isClosingModal = false;
+
+/** Browser must not fight our manual scroll restore on popstate */
+try {
+  if (history.scrollRestoration) history.scrollRestoration = "manual";
+} catch {
+  /* unsupported */
+}
+
+/**
+ * True while the project modal is mid-close (URL + scroll restore).
+ * Used by in-page anchor handlers to avoid jump-to-hash.
+ */
+export function isProjectModalClosing() {
+  return isClosingModal;
+}
 
 function esc(s) {
   return String(s)
@@ -46,7 +64,7 @@ function filteredSlugs() {
     out.push(slug);
   };
 
-  /* Featured Finance — include when filter is all or web */
+  /* Featured Finance - include when filter is all or web */
   if (filter === "all" || filter === "web") push("finance");
 
   document.querySelectorAll("[data-projects] .proj").forEach((li) => {
@@ -80,10 +98,14 @@ function createProjectModalApi() {
   let lastFocus = null;
   /** @type {HTMLElement | null} */
   let root = null;
+  /** Captured at open — module-scoped ref, not lost across re-renders */
   let scrollY = 0;
   let padRight = 0;
   let closing = false;
+  /** true when open() used history.pushState (user click) */
   let openedViaPush = false;
+  /** true when modal opened from ?project= on first paint */
+  let openedFromDirectUrl = false;
   /** @type {EventTarget | null} */
   let pointerDownTarget = null;
 
@@ -105,7 +127,32 @@ function createProjectModalApi() {
     document.documentElement.classList.add("project-modal-open");
   }
 
+  /** Instant restore — global `scroll-behavior: smooth` must not animate this */
+  function scrollToY(y) {
+    const html = document.documentElement;
+    const prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    try {
+      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+    } catch {
+      window.scrollTo(0, y);
+    }
+    /* Double-apply next frame in case a late layout pass nudged scroll */
+    requestAnimationFrame(() => {
+      try {
+        window.scrollTo({ top: y, left: 0, behavior: "instant" });
+      } catch {
+        window.scrollTo(0, y);
+      }
+      html.style.scrollBehavior = prev;
+    });
+  }
+
   function unlockScroll() {
+    const y = scrollY;
+    const landOnWork = openedFromDirectUrl;
+    openedFromDirectUrl = false;
+
     document.body.style.position = "";
     document.body.style.top = "";
     document.body.style.left = "";
@@ -113,11 +160,22 @@ function createProjectModalApi() {
     document.body.style.width = "";
     document.body.style.paddingRight = "";
     document.documentElement.classList.remove("project-modal-open");
-    window.scrollTo(0, scrollY);
+
+    if (landOnWork) {
+      const work = document.getElementById("work");
+      if (work) {
+        const top =
+          work.getBoundingClientRect().top +
+          (window.scrollY || document.documentElement.scrollTop || 0);
+        scrollToY(Math.max(0, top));
+        return;
+      }
+    }
+    scrollToY(y);
   }
 
   function setBackgroundHidden(hidden) {
-    /* Never aria-hide document.body — the custom cursor portal lives there */
+    /* Never aria-hide document.body - the custom cursor portal lives there */
     const targets = [
       document.querySelector("header"),
       document.querySelector("main"),
@@ -196,10 +254,6 @@ function createProjectModalApi() {
         <span class="lg-shine" aria-hidden="true"></span>
         <span class="pm-nav-ico" aria-hidden="true">→</span>
       </button>
-      <button type="button" class="pm-close liquid-glass liquid-glass--cyan" data-pm-close aria-label="Close project details">
-        <span class="lg-shine" aria-hidden="true"></span>
-        <span class="pm-close-ico" aria-hidden="true">×</span>
-      </button>
       <div
         class="pm-panel liquid-glass liquid-glass--card"
         role="dialog"
@@ -209,6 +263,10 @@ function createProjectModalApi() {
         tabindex="-1"
         data-pm-panel
       >
+        <button type="button" class="pm-close liquid-glass liquid-glass--cyan" data-pm-close aria-label="Close project details">
+          <span class="lg-shine" aria-hidden="true"></span>
+          <span class="pm-close-ico" aria-hidden="true">×</span>
+        </button>
         <div class="pm-layout">
           <div class="pm-visual" data-pm-visual>
             <div class="pm-visual-frame">
@@ -386,6 +444,18 @@ function createProjectModalApi() {
     }
   }
 
+  /** Strip ?project= without touching an unrelated hash (and without back()) */
+  function replaceUrlClearProject() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has(PARAM)) return;
+    url.searchParams.delete(PARAM);
+    /* Direct-load close: pathname only — never leave the site via back() */
+    const next = openedFromDirectUrl
+      ? url.pathname + (url.search || "")
+      : url.pathname + url.search + url.hash;
+    history.replaceState({ projectModal: null }, "", next);
+  }
+
   function open(slug, { fromPop = false, fromLoad = false } = {}) {
     const project = getProject(slug);
     if (!project) return;
@@ -394,8 +464,14 @@ function createProjectModalApi() {
 
     const alreadyOpen = !!activeSlug;
     if (!alreadyOpen) {
-      lastFocus =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      /* Prefer the click trigger captured in onTriggerClick; else activeElement */
+      if (!(lastFocus instanceof HTMLElement) || !document.contains(lastFocus)) {
+        lastFocus =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+      }
+      if (fromLoad) openedFromDirectUrl = true;
       lockScroll();
       setBackgroundHidden(true);
     }
@@ -411,6 +487,7 @@ function createProjectModalApi() {
   function teardown(focusBack) {
     if (!root && !activeSlug) {
       closing = false;
+      isClosingModal = false;
       return;
     }
     activeSlug = null;
@@ -418,51 +495,60 @@ function createProjectModalApi() {
     unlockScroll();
     setBackgroundHidden(false);
     pointerDownTarget = null;
+
+    const focusEl =
+      focusBack instanceof HTMLElement && document.contains(focusBack)
+        ? focusBack
+        : null;
+
     window.setTimeout(() => {
       closing = false;
-      if (focusBack && document.contains(focusBack)) {
-        focusBack.focus({ preventScroll: true });
+      /* Skip focus entirely if trigger is gone — never focus <body>/html */
+      if (
+        focusEl &&
+        document.contains(focusEl) &&
+        focusEl !== document.body &&
+        focusEl !== document.documentElement &&
+        typeof focusEl.focus === "function"
+      ) {
+        focusEl.focus({ preventScroll: true });
       }
+      requestAnimationFrame(() => {
+        isClosingModal = false;
+      });
     }, REDUCE.matches ? 0 : 170);
   }
 
   function close({ fromPop = false } = {}) {
     if (!activeSlug || closing) return;
     closing = true;
+    isClosingModal = true;
     const focusBack = lastFocus;
 
     /*
-     * If we pushed history on open, prefer history.back() so the stack stays clean.
-     * Teardown runs from popstate (fromPop) to avoid scroll jumping twice.
+     * Click-opened (we pushed): history.back() is safe — popstate tears down.
+     * Direct URL / replace-only: never back() — visitor would leave the site.
      */
-    if (!fromPop && openedViaPush && new URL(location.href).searchParams.has(PARAM)) {
+    if (
+      !fromPop &&
+      openedViaPush &&
+      !openedFromDirectUrl &&
+      new URL(location.href).searchParams.has(PARAM)
+    ) {
       openedViaPush = false;
       history.back();
-      /* Fallback if popstate is swallowed — still tear down + clean URL */
+      /* Fallback if popstate is swallowed */
       window.setTimeout(() => {
         if (!document.querySelector("[data-pm-root]")) return;
-        const url = new URL(location.href);
-        url.searchParams.delete(PARAM);
-        history.replaceState(
-          { projectModal: null },
-          "",
-          url.pathname + url.search + url.hash
-        );
+        replaceUrlClearProject();
         teardown(focusBack);
       }, 120);
       return;
     }
 
     if (!fromPop) {
-      const url = new URL(location.href);
-      if (url.searchParams.has(PARAM)) {
-        url.searchParams.delete(PARAM);
-        history.replaceState(
-          { projectModal: null },
-          "",
-          url.pathname + url.search + url.hash
-        );
-      }
+      openedViaPush = false;
+      replaceUrlClearProject();
     }
 
     teardown(focusBack);
@@ -492,7 +578,10 @@ function createProjectModalApi() {
     }
     if (activeSlug || closing) {
       const focusBack = lastFocus;
-      if (!closing) closing = true;
+      if (!closing) {
+        closing = true;
+        isClosingModal = true;
+      }
       openedViaPush = false;
       teardown(focusBack);
     }
@@ -502,6 +591,14 @@ function createProjectModalApi() {
     const t = e.target;
     if (!(t instanceof Element)) return;
     if (t.closest("[data-pm-root]")) return;
+    /* While closing, block in-page hash jumps that fight scroll restore */
+    if (isClosingModal) {
+      const hashLink = t.closest('a[href^="#"]');
+      if (hashLink) {
+        e.preventDefault();
+        return;
+      }
+    }
 
     const openBtn = t.closest("[data-project-open]");
     const flagship = t.closest("[data-flagship]");
@@ -539,6 +636,19 @@ function createProjectModalApi() {
 
   function bindTriggers() {
     document.addEventListener("click", onTriggerClick);
+
+    /* Suppress hash-anchor smooth scroll while modal close restores scrollY */
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (!isClosingModal) return;
+        const t = e.target;
+        if (!(t instanceof Element)) return;
+        const a = t.closest('a[href^="#"]');
+        if (a) e.preventDefault();
+      },
+      true
+    );
 
     const flagship = document.querySelector("[data-flagship]");
     if (flagship instanceof HTMLElement) {
@@ -581,7 +691,7 @@ function createProjectModalApi() {
   };
 }
 
-/** useProjectModal() — singleton hook-style API */
+/** useProjectModal() - singleton hook-style API */
 export function useProjectModal() {
   if (!api) api = createProjectModalApi();
   return api;

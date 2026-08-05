@@ -1,5 +1,5 @@
 /**
- * Developer eye — original brand SVG (cyan #22d3ee).
+ * Developer eye - original brand SVG (cyan #22d3ee).
  * Concentric dashed rings + angle brackets + terminal caret.
  * Not derived from any copyrighted eye design.
  */
@@ -90,7 +90,7 @@ export function createDevEye(opts = {}) {
       style: "transform-box: fill-box; transform-origin: 50% 50%;",
     },
     [
-      /* Opacity group — filter lives on silhouette sibling so iris stays vector-crisp */
+      /* Opacity group - filter lives on silhouette sibling so iris stays vector-crisp */
       el("g", { class: "intro-eye__glow", "data-eye-glow": "" }, [
         el(
           "g",
@@ -163,7 +163,7 @@ export function createDevEye(opts = {}) {
                 rx: "0.3",
                 fill: ACCENT,
               }),
-              /* Hard catchlight — high opacity, small, no soft haze */
+              /* Hard catchlight - high opacity, small, no soft haze */
               el("ellipse", {
                 class: "intro-eye__spec",
                 cx: "38.5",
@@ -237,7 +237,7 @@ function buildIris(reduced) {
       const x = 50 + Math.cos(angle) * r;
       const y = 50 + Math.sin(angle) * r;
       const isOpen = i % 2 === 0;
-      /* Tiny chevron paths — code brackets, not decorative glyphs from media */
+      /* Tiny chevron paths - code brackets, not decorative glyphs from media */
       const d = isOpen
         ? `M ${x - 2.2} ${y - 2.4} L ${x + 1.6} ${y} L ${x - 2.2} ${y + 2.4}`
         : `M ${x + 2.2} ${y - 2.4} L ${x - 1.6} ${y} L ${x + 2.2} ${y + 2.4}`;

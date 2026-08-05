@@ -20,26 +20,32 @@ Sharifuz Zaman (also: sharifuzofc) delivers one accountable pipeline: build → 
 - Contact: https://sharifuzofc.github.io/#contact
 
 ## Case studies
-- Finance — Fintech Web App: https://sharifuzofc.github.io/work/finance.html
-- Pulse — Analytics Dashboard: https://sharifuzofc.github.io/work/pulse.html
-- Orizon — Travel Platform: https://sharifuzofc.github.io/work/orizon.html
-- Fundo — Brand Design: https://sharifuzofc.github.io/work/fundo.html
-- Brawlhalla — Mobile App QA: https://sharifuzofc.github.io/work/brawlhalla.html
-- DSM. — Product Branding: https://sharifuzofc.github.io/work/dsm.html
-- MetaSpark — Visuals & Video: https://sharifuzofc.github.io/work/metaspark.html
-- Summary — SaaS App: https://sharifuzofc.github.io/work/summary.html
-- TaskFlow — API Testing: https://sharifuzofc.github.io/work/taskflow.html
-- Arrival — Campaign Site: https://sharifuzofc.github.io/work/arrival.html
-- ShopLane — Checkout QA: https://sharifuzofc.github.io/work/shoplane.html
-- Lumen — Social Brand Kit: https://sharifuzofc.github.io/work/lumen.html
+- Finance - Fintech Web App: https://sharifuzofc.github.io/work/finance.html
+- Pulse - Analytics Dashboard: https://sharifuzofc.github.io/work/pulse.html
+- Orizon - Travel Platform: https://sharifuzofc.github.io/work/orizon.html
+- Fundo - Brand Design: https://sharifuzofc.github.io/work/fundo.html
+- Brawlhalla - Mobile App QA: https://sharifuzofc.github.io/work/brawlhalla.html
+- DSM. - Product Branding: https://sharifuzofc.github.io/work/dsm.html
+- MetaSpark - Visuals & Video: https://sharifuzofc.github.io/work/metaspark.html
+- Summary - SaaS App: https://sharifuzofc.github.io/work/summary.html
+- TaskFlow - API Testing: https://sharifuzofc.github.io/work/taskflow.html
+- Arrival - Campaign Site: https://sharifuzofc.github.io/work/arrival.html
+- ShopLane - Checkout QA: https://sharifuzofc.github.io/work/shoplane.html
+- Lumen - Social Brand Kit: https://sharifuzofc.github.io/work/lumen.html
 
 ## Contact
 - Email: sharifuzofc@gmail.com
 - Phone: +880 1919-729159
 - GitHub: https://github.com/sharifuzofc
 - LinkedIn: https://www.linkedin.com/in/sharifuzofc/
+- Facebook: https://www.facebook.com/sharifuzz/
+- Instagram: https://www.instagram.com/muhammad_sharifuz/
 - Location: Dhaka, Bangladesh · Worldwide remote
+
+## Profiles (entity consolidation)
+Use the same website URL (https://sharifuzofc.github.io/) on every platform profile.
 
 ## Optional
 - Sitemap: https://sharifuzofc.github.io/sitemap.xml
 - Image sitemap: https://sharifuzofc.github.io/sitemap-images.xml
+- robots.txt: https://sharifuzofc.github.io/robots.txt

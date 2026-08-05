@@ -17,7 +17,7 @@ const CASES = [
   {
     slug: "finance",
     short: "Finance",
-    title: "Finance — Fintech Web App",
+    title: "Finance - Fintech Web App",
     cat: "web",
     outcome: "90+ Lighthouse · responsive UI + REST integration shipped",
     year: "2025",
@@ -31,7 +31,7 @@ const CASES = [
       { n: "III", t: "API Wire-up", d: "Integrated REST endpoints for balances, transfers, and live chart data." },
       { n: "IV", t: "Polish & Ship", d: "Lighthouse pass, cross-browser QA, then production deploy." },
     ],
-    brief: "A fintech product needed a clear, mobile-ready dashboard that stayed fast under real API load — not a slide-deck mock.",
+    brief: "A fintech product needed a clear, mobile-ready dashboard that stayed fast under real API load - not a slide-deck mock.",
     myRole: "End-to-end web build: UI architecture, REST integration, responsive polish, and pre-launch performance QA.",
     result: "Delivered a production-ready fintech UI with Core Web Vitals in the green and a maintainable component stack for future features.",
     stats: [
@@ -50,7 +50,7 @@ const CASES = [
   {
     slug: "pulse",
     short: "Pulse",
-    title: "Pulse — Analytics Dashboard",
+    title: "Pulse - Analytics Dashboard",
     cat: "web",
     // EDIT-ME: refine outcome when metrics are client-approved
     outcome: "Built real-time charts UI with role-based views",
@@ -67,8 +67,8 @@ const CASES = [
       { n: "IV", t: "Handoff QA", d: "Performance pass, empty/error states, and responsive checks before launch." },
     ],
     brief: "<!-- EDIT-ME: replace with the real product brief -->",
-    myRole: "Built the analytics UI end-to-end — chart composition, role-based views, and REST-backed live panels.",
-    result: "A dark analytics dashboard where operators see live KPIs and charts filtered to their role — without a slide-deck mock feeling.",
+    myRole: "Built the analytics UI end-to-end - chart composition, role-based views, and REST-backed live panels.",
+    result: "A dark analytics dashboard where operators see live KPIs and charts filtered to their role - without a slide-deck mock feeling.",
     stats: [
       { v: "Live", l: "Chart UI" },
       { v: "RBAC", l: "Role views" },
@@ -77,8 +77,8 @@ const CASES = [
     proof: {
       kind: "web",
       lighthouse: 91,
-      before: "—",
-      after: "—",
+      before: "-",
+      after: "-",
       stack: ["React", "Chart.js", "REST API"],
     },
     draft: true,
@@ -86,7 +86,7 @@ const CASES = [
   {
     slug: "orizon",
     short: "Orizon",
-    title: "Orizon — Travel Platform",
+    title: "Orizon - Travel Platform",
     cat: "web",
     outcome: "Shipped booking UI with live analytics views",
     year: "2025",
@@ -111,8 +111,8 @@ const CASES = [
     proof: {
       kind: "web",
       lighthouse: 90,
-      before: "—",
-      after: "—",
+      before: "-",
+      after: "-",
       stack: ["React", "JavaScript", "REST API"],
     },
     draft: true,
@@ -120,7 +120,7 @@ const CASES = [
   {
     slug: "fundo",
     short: "Fundo",
-    title: "Fundo — Brand Design",
+    title: "Fundo - Brand Design",
     cat: "design",
     outcome: "Crafted brand identity + web visual system",
     year: "2024",
@@ -135,7 +135,7 @@ const CASES = [
       { n: "IV", t: "Delivery", d: "Export-ready kits and usage notes for handoff." },
     ],
     brief: "<!-- EDIT-ME: replace with the real brand brief -->",
-    myRole: "Owned identity direction through delivery — logo, palette, type, and web-ready visual system.",
+    myRole: "Owned identity direction through delivery - logo, palette, type, and web-ready visual system.",
     result: "A cohesive brand kit that scales from logo lockups to web and social assets without looking patchworked.",
     stats: [
       { v: "Full", l: "Brand kit" },
@@ -153,7 +153,7 @@ const CASES = [
   {
     slug: "brawlhalla",
     short: "Brawlhalla",
-    title: "Brawlhalla — Mobile App QA",
+    title: "Brawlhalla - Mobile App QA",
     cat: "sqa",
     outcome: "98% pass rate · 120+ automated regression cases",
     year: "2025",
@@ -168,7 +168,7 @@ const CASES = [
       { n: "IV", t: "Report", d: "JIRA defects with repro steps; pass-rate summary for stakeholders." },
     ],
     brief: "<!-- EDIT-ME: replace with the real QA engagement brief -->",
-    myRole: "Owned manual + automation coverage — plan, cases, Cypress suite, and defect reporting in JIRA.",
+    myRole: "Owned manual + automation coverage - plan, cases, Cypress suite, and defect reporting in JIRA.",
     result: "Regression confidence before ship: 120+ automated cases with a 98% pass rate and clear defect triage.",
     stats: [
       { v: "98%", l: "Pass rate" },
@@ -191,7 +191,7 @@ const CASES = [
   {
     slug: "dsm",
     short: "DSM.",
-    title: "DSM. — Product Branding",
+    title: "DSM. - Product Branding",
     cat: "design",
     outcome: "Designed product brand system for launch kits",
     year: "2024",
@@ -224,7 +224,7 @@ const CASES = [
   {
     slug: "metaspark",
     short: "MetaSpark",
-    title: "MetaSpark — Visuals & Video",
+    title: "MetaSpark - Visuals & Video",
     cat: "video",
     outcome: "Edited motion creatives + campaign visuals",
     year: "2025",
@@ -239,7 +239,7 @@ const CASES = [
       { n: "IV", t: "Deliver", d: "Export packs for Reels and 4K masters." },
     ],
     brief: "<!-- EDIT-ME: replace with the real campaign brief -->",
-    myRole: "Edited campaign motion creatives — hooks, captions, grade, and multi-format delivery.",
+    myRole: "Edited campaign motion creatives - hooks, captions, grade, and multi-format delivery.",
     result: "Retention-first edits packaged for social and master delivery without re-cutting from scratch.",
     stats: [
       { v: "3s", l: "Hook focus" },
@@ -250,14 +250,14 @@ const CASES = [
       kind: "video",
       retention: "Hook in 3s",
       formats: ["Reels / Shorts", "4K master", "Captioned cut"],
-      runtime: "15–45s variants",
+      runtime: "15-45s variants",
     },
     draft: true,
   },
   {
     slug: "summary",
     short: "Summary",
-    title: "Summary — SaaS App",
+    title: "Summary - SaaS App",
     cat: "web",
     outcome: "Built SaaS UI with performance-first layout",
     year: "2025",
@@ -282,8 +282,8 @@ const CASES = [
     proof: {
       kind: "web",
       lighthouse: 91,
-      before: "—",
-      after: "—",
+      before: "-",
+      after: "-",
       stack: ["JavaScript", "CSS3", "SEO"],
     },
     draft: true,
@@ -291,7 +291,7 @@ const CASES = [
   {
     slug: "taskflow",
     short: "TaskFlow",
-    title: "TaskFlow — API Testing",
+    title: "TaskFlow - API Testing",
     cat: "sqa",
     outcome: "Validated 80+ API flows with Postman & JMeter",
     year: "2025",
@@ -306,7 +306,7 @@ const CASES = [
       { n: "IV", t: "Traceability", d: "TestRail cases linked to defects and results." },
     ],
     brief: "<!-- EDIT-ME: replace with the real API testing brief -->",
-    myRole: "Designed and executed API validation — Postman flows, JMeter smoke, TestRail traceability.",
+    myRole: "Designed and executed API validation - Postman flows, JMeter smoke, TestRail traceability.",
     result: "80+ API flows validated with clear pass/fail evidence before the UI team leaned on the contract.",
     stats: [
       { v: "80+", l: "API flows" },
@@ -329,7 +329,7 @@ const CASES = [
   {
     slug: "arrival",
     short: "Arrival",
-    title: "Arrival — Campaign Site",
+    title: "Arrival - Campaign Site",
     cat: "web",
     outcome: "Coded campaign site with scroll-driven motion",
     year: "2024",
@@ -344,7 +344,7 @@ const CASES = [
       { n: "IV", t: "Launch QA", d: "Device pass + Lighthouse check." },
     ],
     brief: "<!-- EDIT-ME: replace with the real campaign site brief -->",
-    myRole: "Coded the campaign experience — scroll-driven motion, responsive layout, and performance guardrails.",
+    myRole: "Coded the campaign experience - scroll-driven motion, responsive layout, and performance guardrails.",
     result: "A campaign landing that feels alive on scroll without tanking Core Web Vitals.",
     stats: [
       { v: "Scroll", l: "Motion story" },
@@ -354,8 +354,8 @@ const CASES = [
     proof: {
       kind: "web",
       lighthouse: 90,
-      before: "—",
-      after: "—",
+      before: "-",
+      after: "-",
       stack: ["JavaScript", "CSS3", "Performance"],
     },
     draft: true,
@@ -363,7 +363,7 @@ const CASES = [
   {
     slug: "shoplane",
     short: "ShopLane",
-    title: "ShopLane — Checkout QA",
+    title: "ShopLane - Checkout QA",
     cat: "sqa",
     outcome: "96% pass rate · end-to-end checkout smoke across devices",
     year: "2025",
@@ -378,7 +378,7 @@ const CASES = [
       { n: "IV", t: "Report", d: "TestRail runs + JIRA bugs with screenshots." },
     ],
     brief: "<!-- EDIT-ME: replace with the real checkout QA brief -->",
-    myRole: "Ran end-to-end checkout smoke across devices — Selenium automation, TestRail, JIRA defects.",
+    myRole: "Ran end-to-end checkout smoke across devices - Selenium automation, TestRail, JIRA defects.",
     result: "Checkout confidence before promo traffic: 96% pass rate with prioritized defect clear-down.",
     stats: [
       { v: "96%", l: "Pass rate" },
@@ -401,7 +401,7 @@ const CASES = [
   {
     slug: "lumen",
     short: "Lumen",
-    title: "Lumen — Social Brand Kit",
+    title: "Lumen - Social Brand Kit",
     cat: "design",
     outcome: "Designed social kit + thumbnail system for launch",
     year: "2024",
@@ -416,7 +416,7 @@ const CASES = [
       { n: "IV", t: "Launch Pack", d: "Export set ready for first posting week." },
     ],
     brief: "<!-- EDIT-ME: replace with the real social kit brief -->",
-    myRole: "Designed the social brand kit and thumbnail system — templates, type, and export-ready assets.",
+    myRole: "Designed the social brand kit and thumbnail system - templates, type, and export-ready assets.",
     result: "A thumbnail + social system that stays on-brand at every crop and platform size.",
     stats: [
       { v: "Kit", l: "Social system" },

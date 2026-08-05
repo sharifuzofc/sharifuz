@@ -1,5 +1,5 @@
 /* ============================================================
-   Mobile header — liquid-glass 3D CSS-sphere dot menu + panel
+   Mobile header - liquid-glass 3D CSS-sphere dot menu + panel
    Breakpoint: max-width 899px
    Capsule: same .liquid-glass recipe as the SRF mark
    Dots: CSS glass micro-spheres (cheaper than a Three.js scene)
@@ -9,7 +9,7 @@
    Specificity (.nav-dots.liquid-glass) beats base .liquid-glass so fill/rim/size
    cannot diverge between the header dots and the overlay ✕. */
 .nav-dots.liquid-glass {
-  /* Same liquid-glass tokens as .srf-mark__chip — slightly lifted fill so
+  /* Same liquid-glass tokens as .srf-mark__chip - slightly lifted fill so
      the square still reads as glass over the dark header bar */
   --lg-radius: 16px;
   --lg-blur: 16px;
@@ -67,7 +67,7 @@
     0 8px 24px rgba(0, 0, 0, 0.4),
     0 0 20px rgba(34, 211, 238, 0.14);
 }
-/* Same as SRF: no edge-lensing ::after — keeps the 1px rim crisp */
+/* Same as SRF: no edge-lensing ::after - keeps the 1px rim crisp */
 .nav-dots.liquid-glass::after {
   content: none;
   display: none;
@@ -109,25 +109,28 @@
     padding-inline: 1rem;
   }
 
-  /* Compact hanging SRF — sibling glass language to .nav-dots */
+  /* Compact SRF chip — keep full "$ SRF" readable */
   .srf-mark {
-    padding-top: 10px;
+    --srf-wire-h: 10px;
+    --srf-hang: -1.5deg;
+    min-width: 7.25rem;
   }
-  .srf-mark::before {
-    height: 10px;
+  .nav.scrolled .srf-mark,
+  .nav.is-scrolled .srf-mark {
+    --srf-wire-h: 6px;
   }
   .srf-mark__chip {
-    width: 90px;
+    min-width: 7.25rem;
     height: 48px;
-    padding: 0 12px;
-    --lg-radius: 16px;
+    padding: 0 0.85rem;
+    --glass-radius: 0.85rem;
   }
   .srf-mark__prompt {
     font-size: 14px;
   }
   .srf-mark__text {
     font-size: 16px;
-    width: 2.9em;
+    min-width: 3.25em;
   }
 
   .nav-desktop,
@@ -168,7 +171,7 @@
     0 0 20px rgba(34, 211, 238, 0.14);
 }
 
-/* 6px glass micro-spheres — 7px edge gaps → 32px stack */
+/* 6px glass micro-spheres - 7px edge gaps → 32px stack */
 .nav-dots__scene {
   position: relative;
   width: 14px;
@@ -235,7 +238,7 @@
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(2px, 3px, 0); }
 }
-/* Opacity pulse on middle dot — “tap me” (no scale) */
+/* Opacity pulse on middle dot - “tap me” (no scale) */
 @keyframes nav-dot-glow-pulse {
   0%, 70%, 100% {
     opacity: 1;
@@ -255,7 +258,7 @@
   }
 }
 
-/* Opening burst — dots fly apart while panel unfolds */
+/* Opening burst - dots fly apart while panel unfolds */
 .nav-dots.is-opening .nav-dots__dot {
   animation: none;
 }
@@ -278,7 +281,7 @@ html.menu-open .nav > [data-burger] {
   pointer-events: none;
 }
 
-/* ---- Overlay ✕: placement/visibility only — NO size/fill/border overrides ---- */
+/* ---- Overlay ✕: placement/visibility only - NO size/fill/border overrides ---- */
 .nav-drawer .menu-close.nav-dots {
   position: absolute;
   top: calc((var(--nav-h, 76px) - 52px) / 2);

@@ -69,15 +69,23 @@
 }
 
 .pm-panel {
-  --lg-radius: 1.25rem;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-blur: 24px;
+  --glass-radius: 1.25rem;
   position: relative;
   z-index: 1; /* stacking above backdrop within .pm-root (≈9001) */
   width: min(92vw, 1100px);
   max-height: min(88dvh, 900px);
-  border-radius: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  /* Opaque enough for AA body text over blurred page */
-  background: rgba(11, 31, 56, 0.96);
+  border-radius: var(--glass-radius);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  background:
+    linear-gradient(var(--glass-tint, transparent), var(--glass-tint, transparent)),
+    var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 32px rgba(0, 0, 0, 0.24);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -87,6 +95,27 @@
     opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
   outline: none;
+}
+.pm-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pm-panel {
+    background: rgba(255, 255, 255, 0.07);
+  }
 }
 
 .pm-root.is-open .pm-panel {
@@ -106,22 +135,14 @@
   transition: opacity 120ms ease;
 }
 
-/* Close sits on .pm-root — pinned to the panel’s top-right (lower, not viewport top) */
+/* Close sits INSIDE .pm-panel (position: relative) — not on the backdrop */
 .pm-close {
   --lg-radius: 999px;
   --lg-blur: 18px;
-  --pm-panel-w: min(92vw, 1100px);
-  --pm-panel-h: min(88dvh, 900px);
   position: absolute;
-  top: max(
-    calc(env(safe-area-inset-top, 0px) + 1rem),
-    calc((100% - var(--pm-panel-h)) / 2 + 2.35rem)
-  );
-  right: max(
-    0.75rem,
-    calc((100% - var(--pm-panel-w)) / 2 + 1.15rem)
-  );
-  z-index: 5;
+  top: clamp(0.75rem, 1.5vh, 1.25rem);
+  right: clamp(0.75rem, 1.5vw, 1.25rem);
+  z-index: 6; /* above scrollable .pm-body copy */
   width: 44px;
   height: 44px;
   min-width: 44px;
@@ -176,14 +197,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Keep visible — .lg-shine clips itself; don't crop ← → glyphs */
+  /* Keep visible - .lg-shine clips itself; don't crop ← → glyphs */
   overflow: visible;
   transform: translateY(-50%);
   transition:
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s ease,
     filter 0.3s ease;
-  /* Soft float — motion glass presence */
+  /* Soft float - motion glass presence */
   animation: pm-nav-float 4.5s ease-in-out infinite;
 }
 
@@ -309,12 +330,12 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  /* Firefox — thin cyan/violet line */
+  /* Firefox - thin cyan/violet line */
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--pm-scroll-a) 75%, var(--pm-scroll-b)) transparent;
 }
 
-/* WebKit — ultra-thin graphic line scrollbar */
+/* WebKit - ultra-thin graphic line scrollbar */
 .pm-body::-webkit-scrollbar {
   width: 2px;
 }
@@ -586,7 +607,7 @@
   }
 }
 
-/* Short viewports — keep panel inside dvh */
+/* Short viewports - keep panel inside dvh */
 @media (max-height: 820px) {
   .pm-panel {
     max-height: min(92dvh, 900px);

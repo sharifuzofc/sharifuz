@@ -4,7 +4,7 @@
 # (e.g. sharifuzofc/portfolio) and PAGES_DEPLOY_TOKEN can write to
 # sharifuzofc/sharifuzofc.github.io.
 #
-# Do NOT enable this on sharifuzofc.github.io itself with force_orphan —
+# Do NOT enable this on sharifuzofc.github.io itself with force_orphan -
 # that would wipe the source tree from main.
 #
 # For the current public user-site repo, prefer:
