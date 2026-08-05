@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # Pages lives on sharifuzofc.github.io; portfolio publishes via deploy.yml instead.
+    if: github.repository == 'sharifuzofc/sharifuzofc.github.io'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -52,6 +54,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.repository == 'sharifuzofc/sharifuzofc.github.io'
     needs: build
     runs-on: ubuntu-latest
     permissions:
