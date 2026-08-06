@@ -7,10 +7,10 @@
  * Free tier supports a simple confirmation template; no extra payload required.
  *
  * @typedef {'idle' | 'submitting' | 'success' | 'error'} ContactFormState
- * @typedef {{ name?: string, email?: string, message?: string, projectType?: string, rateLimit?: string }} ContactFieldErrors
+ * @typedef {{ name?: string, email?: string, message?: string, projectTypes?: string, rateLimit?: string }} ContactFieldErrors
  * @typedef {{
  *   state: ContactFormState,
- *   values: { name: string, email: string, message: string, projectType: string, botcheck: string },
+ *   values: { name: string, email: string, message: string, projectTypes: string[], botcheck: string },
  *   errors: ContactFieldErrors,
  *   submittedName: string,
  *   submittedEmail: string,
@@ -70,6 +70,25 @@ if (IS_DEV) {
 }
 
 /**
+ * Keep only known types, preserve PROJECT_TYPES order, dedupe.
+ * @param {unknown} raw
+ * @returns {string[]}
+ */
+export function normaliseProjectTypes(raw) {
+  const list = Array.isArray(raw)
+    ? raw
+    : typeof raw === "string"
+      ? raw.split(/[,|]/).map((s) => s.trim()).filter(Boolean)
+      : [];
+  const set = new Set(
+    list.filter((t) =>
+      PROJECT_TYPES.includes(/** @type {typeof PROJECT_TYPES[number]} */ (t))
+    )
+  );
+  return PROJECT_TYPES.filter((t) => set.has(t));
+}
+
+/**
  * @param {string} value
  * @param {number} maxLen
  */
@@ -97,21 +116,19 @@ function buildPayload(fields) {
 }
 
 /**
+ * Project type is optional — empty selection is valid.
  * @param {string} name
  * @param {string} email
  * @param {string} message
- * @param {string} projectType
+ * @param {string[]} [_projectTypes]
  * @returns {ContactFieldErrors}
  */
-export function validateContactFields(name, email, message, projectType) {
+export function validateContactFields(name, email, message, _projectTypes = []) {
   /** @type {ContactFieldErrors} */
   const errors = {};
   const n = sanitise(name, MAX_NAME);
   const e = sanitise(email, MAX_EMAIL);
   const m = sanitise(message, MAX_MESSAGE);
-  const t = PROJECT_TYPES.includes(/** @type {typeof PROJECT_TYPES[number]} */ (projectType))
-    ? projectType
-    : "Web";
 
   if (!n) errors.name = "Please enter your name.";
   else if (n.length < 2) errors.name = "Name needs at least 2 characters.";
@@ -121,8 +138,6 @@ export function validateContactFields(name, email, message, projectType) {
 
   if (!m) errors.message = "Tell me a bit about what you’re building.";
   else if (m.length < 10) errors.message = "A little more detail helps - 10+ characters.";
-
-  if (!t) errors.projectType = "Pick a project type.";
 
   return errors;
 }
@@ -143,7 +158,7 @@ export function createContactFormController(options = {}) {
       name: "",
       email: "",
       message: "",
-      projectType: "Web",
+      projectTypes: [],
       botcheck: "",
     },
     errors: {},
@@ -159,7 +174,10 @@ export function createContactFormController(options = {}) {
   function getSnapshot() {
     return {
       state: snap.state,
-      values: { ...snap.values },
+      values: {
+        ...snap.values,
+        projectTypes: [...snap.values.projectTypes],
+      },
       errors: { ...snap.errors },
       submittedName: snap.submittedName,
       submittedEmail: snap.submittedEmail,
@@ -171,18 +189,40 @@ export function createContactFormController(options = {}) {
    * @param {Partial<ContactFormSnapshot['values']>} patch
    */
   function setValues(patch) {
-    snap.values = { ...snap.values, ...patch };
+    const next = { ...snap.values, ...patch };
+    if (patch.projectTypes !== undefined) {
+      next.projectTypes = normaliseProjectTypes(patch.projectTypes);
+    }
+    snap.values = next;
   }
 
   /**
-   * @param {'name' | 'email' | 'message' | 'projectType'} field
+   * Toggle a project type in/out of the multi-select list.
+   * @param {string} type
+   */
+  function toggleProjectType(type) {
+    const label = PROJECT_TYPES.includes(/** @type {any} */ (type)) ? type : "";
+    if (!label) return;
+    const prev = snap.values.projectTypes;
+    const next = prev.includes(label)
+      ? prev.filter((t) => t !== label)
+      : [...prev, label];
+    snap.values = {
+      ...snap.values,
+      projectTypes: normaliseProjectTypes(next),
+    };
+    emit();
+  }
+
+  /**
+   * @param {'name' | 'email' | 'message' | 'projectTypes'} field
    */
   function validateField(field) {
     const all = validateContactFields(
       snap.values.name,
       snap.values.email,
       snap.values.message,
-      snap.values.projectType
+      snap.values.projectTypes
     );
     if (all[field]) {
       snap.errors = { ...snap.errors, [field]: all[field] };
@@ -200,7 +240,7 @@ export function createContactFormController(options = {}) {
       snap.values.name,
       snap.values.email,
       snap.values.message,
-      snap.values.projectType
+      snap.values.projectTypes
     );
     emit();
     return Object.keys(snap.errors).length === 0;
@@ -243,7 +283,7 @@ export function createContactFormController(options = {}) {
         name: "",
         email: "",
         message: "",
-        projectType: "Web",
+        projectTypes: [],
         botcheck: "",
       },
       errors: {},
@@ -308,7 +348,7 @@ export function createContactFormController(options = {}) {
       }
 
       if (!validateAll()) {
-        const order = /** @type {const} */ (["name", "email", "message", "projectType"]);
+        const order = /** @type {const} */ (["name", "email", "message"]);
         const firstInvalid = order.find((k) => snap.errors[k]);
         return { ok: false, firstInvalid };
       }
@@ -328,19 +368,18 @@ export function createContactFormController(options = {}) {
       const name = sanitise(snap.values.name, MAX_NAME);
       const email = sanitise(snap.values.email, MAX_EMAIL);
       const message = sanitise(snap.values.message, MAX_MESSAGE);
-      const projectType = PROJECT_TYPES.includes(
-        /** @type {typeof PROJECT_TYPES[number]} */ (snap.values.projectType)
-      )
-        ? snap.values.projectType
-        : "Web";
+      const projectTypes = normaliseProjectTypes(snap.values.projectTypes);
+      const projectTypeStr = projectTypes.join(", ");
 
       const payload = buildPayload({
         access_key: accessKey,
         name,
         email,
         message,
-        project_type: projectType,
-        subject: `New project inquiry - ${name} (${projectType})`,
+        project_type: projectTypeStr,
+        subject: projectTypeStr
+          ? `New project inquiry - ${name} (${projectTypeStr})`
+          : `New project inquiry - ${name}`,
         from_name: "sharifuz.dev portfolio",
       });
 
@@ -409,6 +448,7 @@ export function createContactFormController(options = {}) {
   return {
     getSnapshot,
     setValues,
+    toggleProjectType,
     validateField,
     validateAll,
     submit,

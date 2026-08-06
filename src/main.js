@@ -10,6 +10,7 @@ import "../assets/css/bubble-strip.css";
 import "../assets/css/scroll-xp.css";
 import "../assets/css/nav-mobile.css";
 import "../assets/css/project-modal.css";
+import "../assets/css/scroll-reveal.css";
 
 /* Ownership canary - bundles comment + data-sz-canary on <html> */
 import "../assets/js/canary.js";
@@ -28,6 +29,7 @@ import "../assets/js/srf-mark.js";
 import "../assets/js/scroll-xp.js";
 import "../assets/js/cursor.js";
 import "../assets/js/bubble-strip.js";
+import "../assets/js/scroll-reveal.js";
 import "../assets/js/project-modal.js";
 
 /* Module CSS applied - reveal page chrome; dismiss FOUC shield if intro skipped */

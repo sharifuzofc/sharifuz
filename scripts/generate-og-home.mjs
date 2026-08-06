@@ -87,7 +87,7 @@ const html = `<!DOCTYPE html>
     <h1>Sharifuz Zaman</h1>
     <p class="roles">Freelance Web Developer &amp; SQA Engineer · Design &amp; Video</p>
     <div class="meta">
-      <span class="pill">Dhaka — Worldwide</span>
+      <span class="pill">Dhaka - Worldwide</span>
       <span class="pill dim">sharifuzofc.github.io</span>
     </div>
   </div>

@@ -1,152 +1,241 @@
 "use strict";
 
 /**
- * Section bubble strips - calm drifting foam + pointer repulsion.
- * One shared rAF updates only viewport-visible strips (IO-gated).
- * Bubbles = pooled divs (CSS glass recipe matches cursor trail; avoids
- * per-frame gradient redraw that a canvas approach would need).
+ * Site-wide atmospheric particles — one canvas + shared rAF per strip.
+ * Soft motes rise with a fade envelope; never pop in/out.
+ * Gated by IntersectionObserver + document.visibilityState.
  */
 (function initBubbleStrips() {
   const roots = [...document.querySelectorAll("[data-bubble-strip]")];
   if (!roots.length) return;
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
-  const mobileMq = matchMedia("(max-width: 767px)");
-  const TINT_POOL = ["green", "violet", "orange"];
+  const mobileMq = matchMedia("(max-width: 1023px)");
 
-  const REPEL_R = 90;
-  const REPEL_R2 = REPEL_R * REPEL_R;
-  const REPEL_MAX = 40;
-  const PUSH_LERP = 0.16;
-  const STRIP_H = 64;
+  const TINTS = [
+    [56, 189, 248],
+    [52, 211, 153],
+    [167, 139, 250],
+    [251, 146, 60],
+  ];
 
-  const pointer = { x: 0, y: 0, on: false };
   let rafId = 0;
   let lastT = 0;
-  let moveRaf = 0;
   let geometryDirty = true;
 
-  /** @type {{ el: HTMLElement, bubbles: any[], visible: boolean, w: number, h: number, left: number, top: number }[]} */
+  /** @type {Strip[]} */
   const strips = [];
 
-  function countForViewport(el) {
-    const isHero = el.classList.contains("hero-particles");
-    if (isHero) {
-      /* Sparse field around the portrait — fewer reads calmer behind the photo */
-      if (mobileMq.matches) return 4;
-      return 5 + ((Math.random() * 2) | 0); /* 5-6 */
-    }
-    if (mobileMq.matches) return 14;
-    return 22 + ((Math.random() * 9) | 0); /* 22-30 */
+  /**
+   * @typedef {{
+   *   el: HTMLElement,
+   *   canvas: HTMLCanvasElement,
+   *   ctx: CanvasRenderingContext2D,
+   *   particles: Particle[],
+   *   visible: boolean,
+   *   w: number,
+   *   h: number,
+   *   dpr: number,
+   *   isHero: boolean,
+   * }} Strip
+   */
+
+  /**
+   * @typedef {{
+   *   x: number,
+   *   y: number,
+   *   baseX: number,
+   *   size: number,
+   *   targetOp: number,
+   *   life: number,
+   *   duration: number,
+   *   amp: number,
+   *   phase: number,
+   *   omega: number,
+   *   tint: number[],
+   *   travel: number,
+   *   startY: number,
+   * }} Particle
+   */
+
+  function particleCount() {
+    const area = Math.max(1, innerWidth * innerHeight);
+    return Math.max(12, Math.min(40, Math.round(area / 45000)));
   }
 
-  function makeBubble(stripEl, w, h) {
-    const size = 3 + Math.random() * 7; /* 3-10px */
+  function sizeRange() {
+    return mobileMq.matches
+      ? { min: 1.5, max: 3.5 }
+      : { min: 2, max: 5 };
+  }
+
+  /** Opacity envelope: fade in 0–15%, hold, fade out 70–100%. */
+  function lifeEnvelope(p) {
+    if (p < 0.15) return p / 0.15;
+    if (p > 0.7) return (1 - p) / 0.3;
+    return 1;
+  }
+
+  /**
+   * @param {Strip} strip
+   * @param {Particle} [reuse]
+   * @returns {Particle}
+   */
+  function spawnParticle(strip, reuse) {
+    const { min, max } = sizeRange();
+    const size = min + Math.random() * (max - min);
+    const duration = 12 + Math.random() * 13; /* 12–25s full life */
+    const travel = strip.h + size * 4;
+    const startY = strip.h + size + Math.random() * size * 2;
+    const baseX = Math.random() * strip.w;
     const tint =
-      Math.random() < 0.2
-        ? TINT_POOL[(Math.random() * TINT_POOL.length) | 0]
-        : "cyan";
-    const el = document.createElement("div");
-    el.className = `sb-bubble sb-bubble--${tint}`;
-    el.style.width = `${size}px`;
-    el.style.height = `${size}px`;
-    stripEl.appendChild(el);
-
-    const period = 6 + Math.random() * 6; /* 6-12s */
-    return {
-      el,
-      size,
-      half: size * 0.5,
-      /* Anchor in strip local space */
-      ax: Math.random() * w,
-      ay: Math.random() * h,
-      ampX: 3 + Math.random() * 3, /* ±6px peak */
-      ampY: 3 + Math.random() * 3,
-      phaseX: Math.random() * Math.PI * 2,
-      phaseY: Math.random() * Math.PI * 2,
-      omegaX: (Math.PI * 2) / period,
-      omegaY: (Math.PI * 2) / (period * (0.85 + Math.random() * 0.3)),
-      rise: 4 + Math.random() * 10, /* px/s upward bias */
-      pushX: 0,
-      pushY: 0,
-      /* Prebuilt transform buffer pieces - avoid object alloc in tick */
-      _tx: 0,
-      _ty: 0,
-    };
+      Math.random() < 0.22
+        ? TINTS[(Math.random() * TINTS.length) | 0]
+        : TINTS[0];
+    const p = reuse || /** @type {Particle} */ ({});
+    p.x = baseX;
+    p.y = startY;
+    p.baseX = baseX;
+    p.size = size;
+    p.targetOp = 0.15 + Math.random() * 0.25; /* 0.15–0.40 */
+    p.life = Math.random(); /* stagger initial ages so field isn't synced */
+    p.duration = duration;
+    p.amp = 4 + Math.random() * 14; /* < 20px wander */
+    p.phase = Math.random() * Math.PI * 2;
+    p.omega = (Math.PI * 2) / (4 + Math.random() * 6);
+    p.tint = tint;
+    p.travel = travel;
+    p.startY = startY;
+    return p;
   }
 
-  function stripHeight(el) {
-    return Math.max(el.clientHeight || el.getBoundingClientRect().height || STRIP_H, 1);
-  }
-
-  function measure(strip) {
-    const r = strip.el.getBoundingClientRect();
-    strip.w = r.width || strip.el.clientWidth || 320;
-    strip.h = stripHeight(strip.el);
-    strip.left = r.left;
-    strip.top = r.top;
-  }
-
-  const BASE_OP = 0.72;
-  const HERO_OP = 0.48;
-
-  /** Fade envelope: 0→1 over first 15%, 1→0 over last 20% of vertical lifetime */
-  function lifeOpacity(ay, h, size, baseOp = BASE_OP) {
-    const span = h + size * 2;
-    if (span <= 0) return baseOp;
-    const p = Math.min(1, Math.max(0, (h + size - ay) / span));
-    let env = 1;
-    if (p < 0.15) env = p / 0.15;
-    else if (p > 0.8) env = (1 - p) / 0.2;
-    return baseOp * env;
-  }
-
-  function paintStatic(strip) {
-    const { bubbles, h } = strip;
-    const baseOp = strip.heroOp ? HERO_OP : BASE_OP;
-    for (let i = 0; i < bubbles.length; i++) {
-      const b = bubbles[i];
-      const x = b.ax - b.half;
-      const y = b.ay - b.half;
-      b.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      if (strip.fadeEnvelope) {
-        b.el.style.opacity = lifeOpacity(b.ay, h, b.size, baseOp).toFixed(3);
-      }
-    }
-  }
-
+  /**
+   * @param {HTMLElement} el
+   * @returns {Strip}
+   */
   function buildStrip(el) {
     el.replaceChildren();
-    const w = Math.max(el.clientWidth || el.getBoundingClientRect().width || 0, 1);
-    const h = stripHeight(el);
-    const n = countForViewport(el);
-    const bubbles = new Array(n);
-    for (let i = 0; i < n; i++) bubbles[i] = makeBubble(el, w, h);
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.className = "sb-canvas";
+    el.appendChild(canvas);
+    const ctx = canvas.getContext("2d", { alpha: true });
     const isHero =
       el.classList.contains("hero-particles") || !!el.closest(".hero-visual");
+
+    /** @type {Strip} */
     const strip = {
       el,
-      bubbles,
+      canvas,
+      ctx: /** @type {CanvasRenderingContext2D} */ (ctx),
+      particles: [],
       visible: false,
-      w,
-      h,
-      left: 0,
-      top: 0,
-      /* Hero particles: fade in/out so wraps never read as hard cuts */
-      fadeEnvelope: isHero,
-      heroOp: isHero,
+      w: 1,
+      h: 1,
+      dpr: 1,
+      isHero,
     };
-    measure(strip);
+    resizeStrip(strip);
+    const n = particleCount();
+    strip.particles = new Array(n);
+    for (let i = 0; i < n; i++) strip.particles[i] = spawnParticle(strip);
     if (reduceMotion) paintStatic(strip);
     return strip;
   }
 
-  roots.forEach((el) => {
-    strips.push(buildStrip(el));
-  });
+  /** @param {Strip} strip */
+  function resizeStrip(strip) {
+    const r = strip.el.getBoundingClientRect();
+    let w = Math.max(1, Math.round(r.width || strip.el.clientWidth || 1));
+    let h = Math.max(1, Math.round(r.height || strip.el.clientHeight || 1));
+    /* Section fields: viewport-tall bitmap at the top of the section */
+    if (!strip.isHero) {
+      const sectionH = Math.max(
+        1,
+        Math.round(strip.el.offsetHeight || r.height || 1)
+      );
+      w = Math.max(1, Math.round(strip.el.clientWidth || r.width || 1));
+      h = Math.max(1, Math.min(sectionH, Math.round(innerHeight || 1)));
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    strip.w = w;
+    strip.h = h;
+    strip.dpr = dpr;
+    const canvas = strip.canvas;
+    const bw = Math.round(w * dpr);
+    const bh = Math.round(h * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    strip.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /** @param {Strip} strip */
+  function paintStatic(strip) {
+    const { ctx, w, h, particles } = strip;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      /* Rest mid-life so static motes are visible but calm */
+      const progress = 0.35 + (i / particles.length) * 0.3;
+      const y = p.startY - progress * p.travel;
+      const x = p.baseX + Math.sin(p.phase) * p.amp * 0.35;
+      const scale = 1 + 0.15 * progress;
+      const op = p.targetOp * lifeEnvelope(progress);
+      drawMote(ctx, x, y, p.size * scale, p.tint, op);
+    }
+  }
+
+  /**
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {number} x
+   * @param {number} y
+   * @param {number} diameter
+   * @param {number[]} tint
+   * @param {number} op
+   */
+  function drawMote(ctx, x, y, diameter, tint, op) {
+    if (op < 0.01 || diameter < 0.4) return;
+    const r = diameter * 0.5;
+    const [cr, cg, cb] = tint;
+    /* Tight radial — reads as a fine mote, not a soft blob */
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${cr},${cg},${cb},${op.toFixed(3)})`);
+    g.addColorStop(0.65, `rgba(${cr},${cg},${cb},${(op * 0.55).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+    ctx.beginPath();
+    ctx.fillStyle = g;
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /** @param {Strip} strip @param {number} dt */
+  function updateStrip(strip, dt) {
+    const { ctx, w, h, particles } = strip;
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.life += dt / p.duration;
+      if (p.life >= 1) {
+        spawnParticle(strip, p);
+        p.life = 0;
+      }
+      const progress = p.life;
+      const y = p.startY - progress * p.travel;
+      const x =
+        p.baseX + Math.sin(progress * p.omega * p.duration + p.phase) * p.amp;
+      const scale = 1 + 0.15 * progress;
+      const op = p.targetOp * lifeEnvelope(progress);
+      drawMote(ctx, x, y, p.size * scale, p.tint, op);
+    }
+  }
 
   function anyVisible() {
+    if (document.hidden) return false;
     for (let i = 0; i < strips.length; i++) {
       if (strips[i].visible) return true;
     }
@@ -164,61 +253,12 @@
   function syncGeometry() {
     if (!geometryDirty) return;
     for (let i = 0; i < strips.length; i++) {
-      if (strips[i].visible) measure(strips[i]);
+      if (strips[i].visible) resizeStrip(strips[i]);
     }
     geometryDirty = false;
   }
 
-  function updateStrip(strip, t, dt) {
-    const { bubbles, w, h, left, top } = strip;
-    const px = pointer.x - left;
-    const py = pointer.y - top;
-    const canRepel = finePointer.matches && pointer.on;
-
-    for (let i = 0; i < bubbles.length; i++) {
-      const b = bubbles[i];
-
-      /* Upward bias + wrap (staggered via per-bubble rise rate) */
-      b.ay -= b.rise * dt;
-      if (b.ay < -b.size) b.ay = h + b.size;
-
-      const driftX = Math.sin(t * b.omegaX + b.phaseX) * b.ampX;
-      const driftY = Math.sin(t * b.omegaY + b.phaseY) * b.ampY;
-
-      let tx = 0;
-      let ty = 0;
-      if (canRepel) {
-        const cx = b.ax + driftX;
-        const cy = b.ay + driftY;
-        const dx = cx - px;
-        const dy = cy - py;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < REPEL_R2 && d2 > 0.25) {
-          const d = Math.sqrt(d2);
-          const fall = 1 - d / REPEL_R;
-          /* Squared falloff ≈ inverse-square soft rim */
-          const mag = REPEL_MAX * fall * fall;
-          tx = (dx / d) * mag;
-          ty = (dy / d) * mag;
-        }
-      }
-      b.pushX += (tx - b.pushX) * PUSH_LERP;
-      b.pushY += (ty - b.pushY) * PUSH_LERP;
-
-      /* Keep soft horizontal wrap inside strip */
-      let x = b.ax + driftX + b.pushX;
-      if (x < -b.size) x += w + b.size * 2;
-      else if (x > w + b.size) x -= w + b.size * 2;
-      const y = b.ay + driftY + b.pushY;
-
-      b.el.style.transform = `translate3d(${(x - b.half).toFixed(2)}px, ${(y - b.half).toFixed(2)}px, 0)`;
-      if (strip.fadeEnvelope) {
-        const baseOp = strip.heroOp ? HERO_OP : BASE_OP;
-        b.el.style.opacity = lifeOpacity(b.ay, h, b.size, baseOp).toFixed(3);
-      }
-    }
-  }
-
+  /** @param {number} now */
   function tick(now) {
     rafId = 0;
     if (reduceMotion || !anyVisible()) {
@@ -227,15 +267,18 @@
     }
     const dt = Math.min(0.05, (now - lastT) / 1000) || 0.016;
     lastT = now;
-    const t = now * 0.001;
     syncGeometry();
 
     for (let i = 0; i < strips.length; i++) {
-      if (strips[i].visible) updateStrip(strips[i], t, dt);
+      if (strips[i].visible) updateStrip(strips[i], dt);
     }
 
     if (anyVisible()) rafId = requestAnimationFrame(tick);
   }
+
+  roots.forEach((el) => {
+    strips.push(buildStrip(el));
+  });
 
   const stripByEl = new Map();
   strips.forEach((s) => stripByEl.set(s.el, s));
@@ -247,7 +290,13 @@
         const strip = stripByEl.get(entry.target);
         if (!strip) continue;
         strip.visible = entry.isIntersecting && entry.intersectionRatio > 0;
-        if (strip.visible) geometryDirty = true;
+        if (strip.visible) {
+          geometryDirty = true;
+          if (reduceMotion) {
+            resizeStrip(strip);
+            paintStatic(strip);
+          }
+        }
       }
       if (anyVisible()) ensureLoop();
       else if (rafId) {
@@ -255,49 +304,23 @@
         rafId = 0;
       }
     },
-    { root: null, rootMargin: "40px 0px", threshold: 0 }
+    { root: null, rootMargin: "48px 0px", threshold: 0 }
   );
 
   strips.forEach((s) => io.observe(s.el));
 
-  if (!reduceMotion) {
-    addEventListener(
-      "pointermove",
-      (e) => {
-        if (!finePointer.matches) return;
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        pointer.on = true;
-        if (moveRaf) return;
-        moveRaf = requestAnimationFrame(() => {
-          moveRaf = 0;
-        });
-        ensureLoop();
-      },
-      { passive: true }
-    );
-
-    addEventListener(
-      "scroll",
-      () => {
-        geometryDirty = true;
-      },
-      { passive: true }
-    );
-
-    document.documentElement.addEventListener("mouseleave", () => {
-      pointer.on = false;
-    });
-    document.documentElement.addEventListener("mouseenter", () => {
-      pointer.on = true;
-    });
-  }
+  addEventListener(
+    "scroll",
+    () => {
+      geometryDirty = true;
+    },
+    { passive: true }
+  );
 
   let resizeT = 0;
   addEventListener("resize", () => {
     clearTimeout(resizeT);
     resizeT = setTimeout(() => {
-      /* Rebuild counts/layout on breakpoint change */
       for (let i = 0; i < strips.length; i++) {
         const wasVisible = strips[i].visible;
         const el = strips[i].el;
@@ -307,7 +330,7 @@
         strips[i].visible = wasVisible;
         stripByEl.set(el, strips[i]);
         io.observe(el);
-        if (reduceMotion) paintStatic(strips[i]);
+        if (reduceMotion && wasVisible) paintStatic(strips[i]);
       }
       geometryDirty = true;
       ensureLoop();
@@ -321,16 +344,27 @@
         rafId = 0;
       }
     } else {
+      geometryDirty = true;
       ensureLoop();
+      if (reduceMotion) {
+        strips.forEach((s) => {
+          if (s.visible) {
+            resizeStrip(s);
+            paintStatic(s);
+          }
+        });
+      }
     }
   });
 
-  /* Kick if any already in view (e.g. hero) */
   requestAnimationFrame(() => {
     strips.forEach((s) => {
       const r = s.el.getBoundingClientRect();
       s.visible = r.bottom > 0 && r.top < innerHeight;
-      if (s.visible) measure(s);
+      if (s.visible) {
+        resizeStrip(s);
+        if (reduceMotion) paintStatic(s);
+      }
     });
     ensureLoop();
   });

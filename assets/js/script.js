@@ -1,5 +1,13 @@
 import { isProjectModalClosing } from "./project-modal.js";
 
+/* Pause continuous header idle motion when the tab is not visible */
+document.addEventListener("visibilitychange", () => {
+  document.documentElement.classList.toggle("tab-hidden", document.hidden);
+});
+if (document.hidden) {
+  document.documentElement.classList.add("tab-hidden");
+}
+
 /* In-page anchors: bail while project modal restores scroll (avoids jump to #home) */
 document.addEventListener(
   "click",
@@ -22,12 +30,44 @@ document.addEventListener(
   const links = desktop
     ? [...desktop.querySelectorAll("[data-nav-link]")]
     : [];
+  const drawerLinks = drawer
+    ? [...drawer.querySelectorAll("[data-drawer-link][data-section]")]
+    : [];
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PILL_BASE = 100;
   let menuOpen = false;
+  /** @type {"idle" | "opening" | "open" | "closing"} */
+  let menuAnim = "idle";
   let openTimer = 0;
+  /** @type {string | null} */
+  let pendingScrollSection = null;
+  /** @type {Array<() => void>} */
+  let animCleanups = [];
 
   const closeBtn = drawer?.querySelector("[data-menu-close]");
+  const panel = drawer?.querySelector("[data-drawer-panel]");
+  const backdrop = drawer?.querySelector(".nav-drawer__backdrop");
+  /** @type {number} */
+  let menuScrollY = 0;
+  /** @type {number} */
+  let menuScrollbarGap = 0;
+
+  const inertTargets = () =>
+    [...document.body.children].filter(
+      (el) => el !== drawer && el.id !== "nav-drawer"
+    );
+
+  const setBackgroundInert = (inert) => {
+    inertTargets().forEach((el) => {
+      if (inert) {
+        el.setAttribute("aria-hidden", "true");
+        el.inert = true;
+      } else {
+        el.removeAttribute("aria-hidden");
+        el.inert = false;
+      }
+    });
+  };
 
   const focusables = () => {
     if (!drawer) return [];
@@ -35,102 +75,191 @@ document.addEventListener(
       ...drawer.querySelectorAll(
         'a[href], button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])'
       ),
-    ].filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+    ].filter((el) => {
+      if (el.hasAttribute("disabled")) return false;
+      const cs = getComputedStyle(el);
+      return cs.visibility !== "hidden" && cs.display !== "none";
+    });
   };
 
-  const setOpen = (open) => {
+  const lockMenuScroll = () => {
+    menuScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    menuScrollbarGap = Math.max(
+      0,
+      window.innerWidth - document.documentElement.clientWidth
+    );
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${menuScrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+    if (menuScrollbarGap) {
+      document.body.style.paddingRight = `${menuScrollbarGap}px`;
+      if (nav) nav.style.paddingRight = `${menuScrollbarGap}px`;
+    }
+  };
+
+  const unlockMenuScroll = () => {
+    const y = menuScrollY;
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    document.body.style.paddingRight = "";
+    if (nav) nav.style.paddingRight = "";
+    window.scrollTo({ top: y, left: 0, behavior: "instant" });
+  };
+
+  const clearAnimCleanups = () => {
+    animCleanups.forEach((fn) => fn());
+    animCleanups = [];
+  };
+
+  /**
+   * Wait for transitionend on specific properties; safety timeout as fallback.
+   * @param {Element | null} el
+   * @param {string[]} props
+   * @param {() => void} cb
+   * @param {number} fallbackMs
+   */
+  const afterTransition = (el, props, cb, fallbackMs) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      cb();
+    };
+    if (reduceMotion || !el) {
+      finish();
+      return;
+    }
+    const needed = new Set(props);
+    const seen = new Set();
+    const onEnd = (e) => {
+      if (e.target !== el) return;
+      if (!needed.has(e.propertyName)) return;
+      seen.add(e.propertyName);
+      if (seen.size >= needed.size) finish();
+    };
+    el.addEventListener("transitionend", onEnd);
+    const t = window.setTimeout(finish, fallbackMs);
+    animCleanups.push(() => {
+      el.removeEventListener("transitionend", onEnd);
+      clearTimeout(t);
+    });
+  };
+
+  const finishCloseTeardown = () => {
+    clearAnimCleanups();
+    if (!drawer) return;
+    drawer.hidden = true;
+    drawer.classList.remove("is-closing", "is-open", "is-animating");
+    document.documentElement.classList.remove("menu-open");
+    setBackgroundInert(false);
+    unlockMenuScroll();
+    menuAnim = "idle";
+    menuOpen = false;
+    burger?.setAttribute("aria-expanded", "false");
+    burger?.focus({ preventScroll: true });
+    const sectionId = pendingScrollSection;
+    pendingScrollSection = null;
+    if (sectionId) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() =>
+          navigateToSection(sectionId, { instant: true })
+        );
+      });
+    }
+  };
+
+  const setOpen = (wantOpen) => {
     if (!burger || !drawer) return;
-    if (open === menuOpen) return;
-    menuOpen = open;
 
+    if (wantOpen) {
+      if (menuAnim === "open" || menuAnim === "opening") return;
+    } else if (menuAnim === "idle" || menuAnim === "closing") {
+      return;
+    }
+
+    clearAnimCleanups();
     clearTimeout(openTimer);
-    burger.classList.toggle("is-open", open);
-    burger.setAttribute("aria-expanded", open ? "true" : "false");
-    burger.setAttribute("aria-label", "Menu");
-    document.documentElement.classList.toggle("menu-open", open);
 
-    if (open) {
-      drawer.hidden = false;
-      // force reflow so open transition plays
+    if (wantOpen) {
+      menuOpen = true;
+      menuAnim = "opening";
+      burger.classList.add("is-open");
+      burger.setAttribute("aria-expanded", "true");
+      document.documentElement.classList.add("menu-open");
+      drawer.classList.remove("is-closing");
+      drawer.classList.add("is-animating");
+
+      if (drawer.hidden) {
+        lockMenuScroll();
+        setBackgroundInert(true);
+        try {
+          history.pushState({ navMenu: true }, "");
+        } catch {
+          /* ignore */
+        }
+        drawer.hidden = false;
+      }
+
       void drawer.offsetWidth;
       drawer.classList.add("is-open");
+
       if (!reduceMotion) {
         burger.classList.add("is-opening");
         openTimer = window.setTimeout(() => burger.classList.remove("is-opening"), 380);
       }
-      window.setTimeout(() => {
-        const target = closeBtn || focusables()[0];
-        target?.focus({ preventScroll: true, focusVisible: false });
-      }, reduceMotion ? 0 : 80);
-    } else {
-      drawer.classList.remove("is-open");
-      burger.classList.remove("is-opening");
-      const hide = () => {
-        if (!menuOpen) drawer.hidden = true;
-      };
-      if (reduceMotion) hide();
-      else openTimer = window.setTimeout(hide, 380);
-      burger.focus({ preventScroll: true });
+
+      afterTransition(
+        panel,
+        ["transform", "opacity"],
+        () => {
+          if (menuAnim !== "opening") return;
+          menuAnim = "open";
+          drawer.classList.remove("is-animating");
+          const target = closeBtn || focusables()[0];
+          target?.focus({ preventScroll: true });
+        },
+        reduceMotion ? 140 : 560
+      );
+      return;
     }
+
+    // Close (or reverse mid-open)
+    menuOpen = false;
+    menuAnim = "closing";
+    burger.classList.remove("is-open", "is-opening");
+    burger.setAttribute("aria-expanded", "false");
+    drawer.classList.add("is-animating", "is-closing");
+    drawer.classList.remove("is-open");
+
+    afterTransition(
+      backdrop,
+      ["opacity"],
+      () => {
+        if (menuAnim !== "closing") return;
+        finishCloseTeardown();
+      },
+      reduceMotion ? 140 : 450
+    );
   };
-
-  if (burger && drawer) {
-    let pressTimer = 0;
-    burger.addEventListener("click", () => {
-      const willOpen = !menuOpen;
-      if (reduceMotion) {
-        setOpen(willOpen);
-        return;
-      }
-      clearTimeout(pressTimer);
-      burger.classList.add("is-pressing");
-      if (willOpen) burger.classList.add("is-rim-flash");
-      pressTimer = window.setTimeout(() => {
-        burger.classList.remove("is-pressing");
-        setOpen(willOpen);
-        if (willOpen) {
-          window.setTimeout(() => burger.classList.remove("is-rim-flash"), 400);
-        }
-      }, 90);
-    });
-    drawer.querySelectorAll("[data-drawer-close]").forEach((el) => {
-      el.addEventListener("click", () => setOpen(false));
-    });
-    drawer.querySelectorAll("[data-drawer-link]").forEach((a) => {
-      a.addEventListener("click", () => setOpen(false));
-    });
-    addEventListener("keydown", (e) => {
-      if (!menuOpen) return;
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setOpen(false);
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const items = focusables();
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    });
-    // Close if resized up to desktop
-    const mq = matchMedia("(min-width: 900px)");
-    const onBp = () => {
-      if (mq.matches) setOpen(false);
-    };
-    mq.addEventListener?.("change", onBp);
-  }
-
-  if (!nav) return;
 
   let activeLink = links[0] || null;
   let hovering = false;
+  /** @type {number} */
+  let spyPausedUntil = 0;
+
+  const syncDrawerActive = (sectionId) => {
+    drawerLinks.forEach((a) => {
+      const on = a.getAttribute("data-section") === sectionId;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+  };
 
   const movePillTo = (link, instant) => {
     if (!pill || !desktop || !link) return;
@@ -152,9 +281,126 @@ document.addEventListener(
   const setActiveLink = (link, instant) => {
     if (!link) return;
     activeLink = link;
-    links.forEach((a) => a.classList.toggle("is-active", a === link));
+    const sectionId = link.getAttribute("data-section") || "";
+    links.forEach((a) => {
+      const on = a === link;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+    syncDrawerActive(sectionId);
     if (!hovering) movePillTo(link, instant);
   };
+
+  const pauseSpy = (ms = 700) => {
+    spyPausedUntil = performance.now() + ms;
+  };
+
+  const sectionIdFromHref = (href) => {
+    if (!href) return "";
+    const i = href.indexOf("#");
+    return i >= 0 ? href.slice(i + 1) : "";
+  };
+
+  const linkForSection = (sectionId) =>
+    links.find((a) => a.getAttribute("data-section") === sectionId) ||
+    links.find((a) => sectionIdFromHref(a.getAttribute("href") || "") === sectionId) ||
+    null;
+
+  const navigateToSection = (sectionId, { instant = false } = {}) => {
+    if (!sectionId) return;
+    const link = linkForSection(sectionId);
+    if (link) setActiveLink(link, true);
+    else syncDrawerActive(sectionId);
+    pauseSpy(instant ? 400 : 2500);
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    const top = Math.max(
+      0,
+      el.getBoundingClientRect().top + window.scrollY - margin
+    );
+    const behavior =
+      instant || reduceMotion ? "instant" : "smooth";
+    try {
+      window.scrollTo({ top, left: 0, behavior });
+    } catch {
+      window.scrollTo(0, top);
+    }
+  };
+
+  if (burger && drawer) {
+    let pressTimer = 0;
+    burger.addEventListener("click", () => {
+      const willOpen = menuAnim === "idle" || menuAnim === "closing";
+      if (reduceMotion) {
+        setOpen(willOpen);
+        return;
+      }
+      clearTimeout(pressTimer);
+      burger.classList.add("is-pressing");
+      if (willOpen) burger.classList.add("is-rim-flash");
+      pressTimer = window.setTimeout(() => {
+        burger.classList.remove("is-pressing");
+        setOpen(willOpen);
+        if (willOpen) {
+          window.setTimeout(() => burger.classList.remove("is-rim-flash"), 400);
+        }
+      }, 90);
+    });
+    drawer.querySelectorAll("[data-drawer-close]").forEach((el) => {
+      el.addEventListener("click", () => setOpen(false));
+    });
+    drawer.querySelectorAll("[data-drawer-link]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        const sectionId =
+          a.getAttribute("data-section") ||
+          sectionIdFromHref(a.getAttribute("href") || "");
+        const target = sectionId ? document.getElementById(sectionId) : null;
+        if (target) {
+          e.preventDefault();
+          // highlight → animated close → scroll (after teardown)
+          const link = linkForSection(sectionId);
+          if (link) setActiveLink(link, true);
+          else syncDrawerActive(sectionId);
+          pendingScrollSection = sectionId;
+          setOpen(false);
+          return;
+        }
+        setOpen(false);
+      });
+    });
+    addEventListener("keydown", (e) => {
+      if (menuAnim !== "open" && menuAnim !== "opening") return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      if (menuAnim !== "open") return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+    const mq = matchMedia("(min-width: 1024px)");
+    mq.addEventListener?.("change", () => {
+      if (mq.matches) setOpen(false);
+    });
+    addEventListener("popstate", () => {
+      if (menuAnim === "open" || menuAnim === "opening") setOpen(false);
+    });
+  }
+
+  if (!nav) return;
 
   if (pill && links.length) {
     links.forEach((link) => {
@@ -165,6 +411,10 @@ document.addEventListener(
       link.addEventListener("focus", () => {
         hovering = true;
         movePillTo(link, false);
+      });
+      link.addEventListener("click", () => {
+        setActiveLink(link, true);
+        pauseSpy(700);
       });
     });
     desktop.addEventListener("mouseleave", () => {
@@ -180,33 +430,31 @@ document.addEventListener(
     addEventListener("resize", () => movePillTo(activeLink, true));
   }
 
-  // Scroll-spy: sync active section + pill
-  const sections = links
-    .map((a) => {
-      const id = (a.getAttribute("href") || "").slice(1);
-      const el = id ? document.getElementById(id) : null;
-      return el ? { link: a, el } : null;
-    })
+  // Scroll-spy via IntersectionObserver (mid-band) — no scroll-position polling
+  const sectionEls = [
+    "home",
+    "services",
+    "work",
+    "process",
+    "about",
+    "contact",
+  ]
+    .map((id) => document.getElementById(id))
     .filter(Boolean);
 
-  const navOffset = () => {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue("--nav-h");
-    const h = parseFloat(raw);
-    return (Number.isFinite(h) ? h : 104) + 16;
-  };
-
-  const syncSpy = () => {
-    if (!sections.length) return;
-    const marker = window.scrollY + navOffset();
-    let current = sections[0];
-    for (const item of sections) {
-      if (item.el.offsetTop <= marker) current = item;
-    }
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
-      current = sections[sections.length - 1];
-    }
-    setActiveLink(current.link, false);
-  };
+  if (sectionEls.length && typeof IntersectionObserver === "function") {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        if (performance.now() < spyPausedUntil) return;
+        const hit = entries.find((entry) => entry.isIntersecting);
+        if (!hit?.target?.id) return;
+        const link = linkForSection(hit.target.id);
+        if (link) setActiveLink(link, false);
+      },
+      { root: null, rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+    );
+    sectionEls.forEach((el) => spy.observe(el));
+  }
 
   let ticking = false;
   const onScroll = () => {
@@ -216,11 +464,11 @@ document.addEventListener(
       const scrolled = window.scrollY > 24;
       nav.classList.toggle("scrolled", scrolled);
       nav.classList.toggle("is-scrolled", scrolled);
-      syncSpy();
       ticking = false;
     });
   };
   onScroll();
+  if (activeLink) setActiveLink(activeLink, true);
   movePillTo(activeLink, true);
   addEventListener("scroll", onScroll, { passive: true });
 })();
@@ -241,24 +489,7 @@ if (heroName) {
 (function initScrollAnimations() {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Section headings: fade up + slight scale
-  document
-    .querySelectorAll(".big-title, .contact-left > h2, .footer-title")
-    .forEach((el) => el.classList.add("reveal-title"));
-
-  // Cards / list items: stagger within each group
-  const staggerGroups = [
-    { sel: ".stat", step: 100 },
-    { sel: ".contact-card", step: 0 },
-  ];
-  staggerGroups.forEach(({ sel, step }) => {
-    document.querySelectorAll(sel).forEach((el, i) => {
-      el.classList.add("reveal-card");
-      el.style.setProperty("--stagger", `${i * step}ms`);
-    });
-  });
-
-  // Service cards: 80ms stagger reveal + viewport-gated poster .live
+  // Service cards: viewport-gated poster .live (reveal motion → scroll-reveal.js)
   (function initSvcReveal() {
     const cards = [...document.querySelectorAll(".svc-card")];
     if (!cards.length) return;
@@ -266,20 +497,6 @@ if (heroName) {
       cards.forEach((c) => c.classList.add("is-in"));
       return;
     }
-    const grid = document.querySelector("[data-svc-grid]");
-    const revealIo = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          cards.forEach((c, i) => {
-            window.setTimeout(() => c.classList.add("is-in"), i * 80);
-          });
-          revealIo.disconnect();
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
-    );
-    revealIo.observe(grid || cards[0]);
 
     const liveIo = new IntersectionObserver(
       (entries) => {
@@ -530,20 +747,11 @@ if (heroName) {
   }
 
   if (reduceMotion) {
-    animated.forEach((el) => el.classList.add("in"));
+    animated.forEach((el) => el.classList.add("in", "is-in"));
     document.querySelectorAll("[data-count]").forEach(finalizeStat);
+    scheduleHeroCounts();
   } else {
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("in");
-          revealObserver.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-    );
-    animated.forEach((el) => revealObserver.observe(el));
+    /* Section/card blur reveals → assets/js/scroll-reveal.js */
     scheduleHeroCounts();
   }
 })();
@@ -955,9 +1163,7 @@ if (heroName) {
   }
 
   function reveal() {
-    steps.forEach((el, i) => {
-      window.setTimeout(() => el.classList.add("is-in"), i * 80);
-    });
+    /* Card blur/fade is owned by scroll-reveal.js; keep pipeline + counts here */
     if (rail) {
       window.setTimeout(() => {
         rail.classList.add("is-drawn");
@@ -966,16 +1172,7 @@ if (heroName) {
     } else {
       lightPipeline();
     }
-    proofs.forEach((el, i) => {
-      window.setTimeout(() => el.classList.add("is-in"), 80 * steps.length + i * 80);
-    });
-    engages.forEach((el, i) => {
-      window.setTimeout(
-        () => el.classList.add("is-in"),
-        80 * (steps.length + proofs.length) + i * 80
-      );
-    });
-    window.setTimeout(runCounts, reduceMotion ? 0 : 80 * steps.length);
+    window.setTimeout(runCounts, reduceMotion ? 0 : 80 * Math.max(1, steps.length));
   }
 
   if (reduceMotion) {

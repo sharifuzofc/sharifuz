@@ -5,6 +5,7 @@ import "../assets/css/style.css";
 import "../assets/css/liquid-glass.css";
 import "../assets/css/cursor.css";
 import "../assets/css/not-found.css";
+import "../assets/css/scroll-reveal.css";
 import "./styles/case-study.css";
 import "../assets/js/canary.js";
 import "../assets/js/cursor.js";
@@ -162,20 +163,41 @@ document.documentElement.classList.add("intro-done", "intro-skip");
 (function initReveals() {
   const nodes = [...document.querySelectorAll(".cs-reveal")];
   if (!nodes.length) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    nodes.forEach((n) => n.classList.add("is-in"));
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) {
+    nodes.forEach((n) => n.classList.add("is-in", "sz-reveal", "is-visible"));
     return;
   }
+
+  nodes.forEach((n, i) => {
+    n.classList.add("sz-reveal", "is-pending");
+    n.style.setProperty("--sz-reveal-delay", `${Math.min(i * 120, 480)}ms`);
+  });
+
+  if (typeof IntersectionObserver !== "function") {
+    nodes.forEach((n) => {
+      n.classList.add("is-in", "is-visible");
+      n.classList.remove("is-pending");
+    });
+    return;
+  }
+
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const delay = parseFloat(el.style.getPropertyValue("--sz-reveal-delay")) || 0;
+        window.setTimeout(() => {
+          el.classList.add("is-in", "is-visible");
+          el.classList.remove("is-pending");
+          el.style.willChange = "auto";
+        }, delay);
+        io.unobserve(el);
       });
     },
-    { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    { threshold: 0.15, rootMargin: "0px 0px -10% 0px" }
   );
   nodes.forEach((n) => io.observe(n));
 })();

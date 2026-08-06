@@ -1,17 +1,28 @@
 /* ============================================================
-   Section bubble strips - decorative foam fields above headings.
-   Div pool + shared rAF (gated by IntersectionObserver).
+   Site-wide atmospheric particles (canvas).
+   One shared module — hero + every section field.
    ============================================================ */
 
 .bubble-strip {
-  position: relative;
-  width: 100%;
-  height: 64px;
-  margin: 0 0 12px;
-  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
   pointer-events: none;
-  contain: layout style;
+  z-index: 0;
   background: transparent;
+  contain: style;
+  max-width: 100%;
+}
+
+.bubble-strip .sb-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /*
@@ -27,10 +38,9 @@
 }
 
 /*
- * Particle field extends past the photo (negative inset) so bubbles drift
+ * Particle field extends past the photo (negative inset) so motes drift
  * in/out naturally. overflow:visible — no hard edge cut-off.
- * z-index 0 stays below .hero-photo so bubbles never paint over the portrait
- * or its RGB ring / glow.
+ * z-index 0 stays below .hero-photo so they never paint over the portrait.
  */
 .hero-visual .hero-particles,
 .hero-brand .hero-particles {
@@ -53,83 +63,55 @@
   z-index: 2;
 }
 
-/* Quieter behind the portrait — still readable, less “in front” of the glow */
-.hero-visual .hero-particles .sb-bubble {
-  opacity: 0.48;
+/* Section hosts — particles cover the section without reserving layout */
+.expertise,
+.work,
+.process,
+.about,
+.contact {
+  position: relative;
 }
 
-/*
- * Contact foam - out of flex flow so left column tops align with the form card.
- */
-.contact-left .bubble-strip {
+/* Absolute field must not steal a grid/flex track (esp. .contact) */
+.expertise > .bubble-strip,
+.work > .bubble-strip,
+.process > .bubble-strip,
+.about > .bubble-strip,
+.contact > .bubble-strip {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: min(100%, 28rem);
-  height: min(40px, 5vh);
+  inset: 0;
+  width: auto;
+  height: auto;
   margin: 0;
   z-index: 0;
   pointer-events: none;
+  /* Sticky child paints a viewport-tall field while the section scrolls */
+  overflow: visible;
 }
 
-.sb-bubble {
+.contact > .bubble-strip {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+}
+
+.expertise > .bubble-strip .sb-canvas,
+.work > .bubble-strip .sb-canvas,
+.process > .bubble-strip .sb-canvas,
+.about > .bubble-strip .sb-canvas,
+.contact > .bubble-strip .sb-canvas {
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  will-change: transform, opacity;
-  box-sizing: border-box;
-  opacity: 0.72;
+  width: 100%;
+  /* Height set in JS to min(section, viewport) — avoids %/sticky collapse */
+  height: auto;
 }
 
-/* Same liquid-glass micro-bubble recipe as the cursor trail */
-.sb-bubble--cyan {
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(56, 189, 248, 0.35) 42%,
-    rgba(56, 189, 248, 0.08) 68%,
-    transparent 78%
-  );
-  box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.45);
-}
-
-.sb-bubble--green {
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(52, 211, 153, 0.38) 42%,
-    rgba(52, 211, 153, 0.08) 68%,
-    transparent 78%
-  );
-  box-shadow: inset 0 0 0 1px rgba(167, 243, 208, 0.45);
-}
-
-.sb-bubble--violet {
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(167, 139, 250, 0.38) 42%,
-    rgba(167, 139, 250, 0.08) 68%,
-    transparent 78%
-  );
-  box-shadow: inset 0 0 0 1px rgba(221, 214, 254, 0.45);
-}
-
-.sb-bubble--orange {
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(251, 146, 60, 0.38) 42%,
-    rgba(251, 146, 60, 0.08) 68%,
-    transparent 78%
-  );
-  box-shadow: inset 0 0 0 1px rgba(254, 215, 170, 0.45);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sb-bubble {
-    will-change: auto;
-  }
+.expertise > *:not(.bubble-strip),
+.work > *:not(.bubble-strip),
+.process > *:not(.bubble-strip),
+.about > *:not(.bubble-strip),
+.contact > *:not(.bubble-strip) {
+  position: relative;
+  z-index: 1;
 }

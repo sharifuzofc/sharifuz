@@ -531,16 +531,10 @@ p.cs-draft-copy[data-draft="true"],
   color: var(--sky-soft);
 }
 
-/* Scroll reveals */
-.cs-reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+/* Scroll reveals — blur + fade via scroll-reveal.css (.sz-reveal) */
 .cs-reveal.is-in {
   opacity: 1;
-  transform: none;
+  filter: none;
 }
 
 @media (max-width: 900px) {
@@ -569,9 +563,11 @@ p.cs-draft-copy[data-draft="true"],
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .cs-reveal,
+  .cs-reveal.is-in {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

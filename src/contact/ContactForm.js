@@ -5,7 +5,7 @@
 
 import {
   createContactFormController,
-  PROJECT_TYPES,
+  normaliseProjectTypes,
 } from "./useContactForm.js";
 
 const REDUCE_MOTION = () =>
@@ -35,7 +35,7 @@ export function mountContactForm(form, signal) {
   );
   const botEl = /** @type {HTMLInputElement | null} */ (form.querySelector("#contact-botcheck"));
   const typeInput = /** @type {HTMLInputElement | null} */ (form.querySelector("#contact-type"));
-  const typeRow = form.querySelector('[role="radiogroup"]');
+  const typeRow = form.querySelector('[role="group"]');
   const pills = /** @type {HTMLButtonElement[]} */ ([
     ...form.querySelectorAll(".contact-type-pill"),
   ]);
@@ -93,30 +93,34 @@ export function mountContactForm(form, signal) {
   }
 
   /**
-   * @param {string} type
-   * @param {{ focus?: boolean }} [opts]
+   * Sync pill aria-pressed + hidden input from selection array.
+   * @param {string[]} types
    */
-  function selectType(type, opts = {}) {
-    const label = PROJECT_TYPES.includes(/** @type {any} */ (type)) ? type : "Web";
-    controller.setValues({ projectType: label });
-    if (typeInput) typeInput.value = label;
+  function syncTypeUi(types) {
+    const selected = normaliseProjectTypes(types);
     pills.forEach((pill) => {
-      const onPill = (pill.dataset.type || "") === label;
-      pill.setAttribute("aria-checked", onPill ? "true" : "false");
-      pill.tabIndex = onPill ? 0 : -1;
-      pill.removeAttribute("aria-pressed");
-      if (onPill && opts.focus) pill.focus({ preventScroll: false });
+      const isOn = selected.includes(pill.dataset.type || "");
+      pill.setAttribute("aria-pressed", isOn ? "true" : "false");
+      pill.removeAttribute("aria-checked");
+      pill.removeAttribute("role");
+      pill.tabIndex = 0;
     });
-    controller.validateField("projectType");
+    if (typeInput) typeInput.value = selected.join(", ");
   }
 
   function syncInputsFromDom() {
+    const selected = pills
+      .filter((p) => p.getAttribute("aria-pressed") === "true")
+      .map((p) => p.dataset.type || "")
+      .filter(Boolean);
     controller.setValues({
       name: nameEl?.value || "",
       email: emailEl?.value || "",
       message: messageEl?.value || "",
       botcheck: botEl?.value || "",
-      projectType: typeInput?.value || "Web",
+      projectTypes: selected.length
+        ? selected
+        : normaliseProjectTypes(typeInput?.value || ""),
     });
   }
 
@@ -161,20 +165,12 @@ export function mountContactForm(form, signal) {
       }
     }
 
-    pills.forEach((pill) => {
-      const onPill = (pill.dataset.type || "") === snap.values.projectType;
-      pill.setAttribute("aria-checked", onPill ? "true" : "false");
-      pill.removeAttribute("aria-pressed");
-      if (!pills.includes(/** @type {HTMLButtonElement} */ (document.activeElement))) {
-        pill.tabIndex = onPill ? 0 : -1;
-      }
-    });
-    if (typeInput) typeInput.value = snap.values.projectType;
+    syncTypeUi(snap.values.projectTypes);
 
     setFieldError(nameEl, nameErr, snap.errors.name);
     setFieldError(emailEl, emailErr, snap.errors.email);
     setFieldError(messageEl, messageErr, snap.errors.message);
-    setFieldError(typeRow, typeErr, snap.errors.projectType);
+    setFieldError(typeRow, typeErr, snap.errors.projectTypes);
 
     if (submitBtn) {
       submitBtn.setAttribute("aria-busy", busy ? "true" : "false");
@@ -249,7 +245,7 @@ export function mountContactForm(form, signal) {
     }
   }
 
-  selectType("Web");
+  syncTypeUi([]);
   autosize();
   render(controller.getSnapshot());
 
@@ -308,11 +304,12 @@ export function mountContactForm(form, signal) {
   );
 
   pills.forEach((pill, index) => {
-    pill.setAttribute("role", "radio");
+    pill.type = "button";
+    pill.removeAttribute("role");
     pill.addEventListener(
       "click",
       () => {
-        selectType(pill.dataset.type || "Web", { focus: true });
+        controller.toggleProjectType(pill.dataset.type || "");
         controller.clearErrorBanner();
       },
       on
@@ -321,23 +318,17 @@ export function mountContactForm(form, signal) {
       "keydown",
       (e) => {
         const key = e.key;
-        if (
-          !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", " "].includes(key)
-        ) {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key)) {
           return;
         }
         e.preventDefault();
-        if (key === " ") {
-          selectType(pill.dataset.type || "Web", { focus: true });
-          return;
-        }
         let next = index;
         if (key === "ArrowRight" || key === "ArrowDown") next = (index + 1) % pills.length;
         if (key === "ArrowLeft" || key === "ArrowUp")
           next = (index - 1 + pills.length) % pills.length;
         if (key === "Home") next = 0;
         if (key === "End") next = pills.length - 1;
-        selectType(pills[next].dataset.type || "Web", { focus: true });
+        pills[next]?.focus({ preventScroll: false });
       },
       on
     );
@@ -355,8 +346,6 @@ export function mountContactForm(form, signal) {
           name: nameEl,
           email: emailEl,
           message: messageEl,
-          projectType:
-            pills.find((p) => p.getAttribute("aria-checked") === "true") || pills[0],
         };
         const target = map[result.firstInvalid];
         if (target && typeof target.focus === "function") {
@@ -372,7 +361,7 @@ export function mountContactForm(form, signal) {
     (e) => {
       e.preventDefault();
       controller.reset();
-      selectType("Web");
+      syncTypeUi([]);
       nameEl?.focus({ preventScroll: false });
     },
     on

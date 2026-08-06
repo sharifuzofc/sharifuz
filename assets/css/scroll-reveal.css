@@ -1,0 +1,85 @@
+/* ============================================================
+   Scroll reveal — blur + fade + slight rise
+   Hidden only when JS is ready; no-JS / failed JS stays visible.
+   ============================================================ */
+
+html.js-ready .sz-reveal {
+  --sz-reveal-dur: 700ms;
+  transition:
+    opacity var(--sz-reveal-dur) cubic-bezier(0.16, 1, 0.3, 1),
+    filter var(--sz-reveal-dur) cubic-bezier(0.16, 1, 0.3, 1),
+    transform var(--sz-reveal-dur) cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--sz-reveal-delay, 0ms);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+html.js-ready .sz-reveal.is-pending {
+  --sz-reveal-y: 1rem; /* ~translate-y-4 */
+  --sz-reveal-blur: 8px;
+  opacity: 0;
+  filter: blur(var(--sz-reveal-blur));
+  transform: translate3d(0, var(--sz-reveal-y), 0) scale(0.98);
+  will-change: opacity, filter, transform;
+}
+
+/* First paint: hide instantly, then enable the reveal transition */
+html.js-ready .sz-reveal.is-pending.sz-reveal--boot {
+  transition: none !important;
+}
+
+html.js-ready .sz-reveal.is-pending.sz-reveal--none {
+  --sz-reveal-y: 0px;
+  transform: translate3d(0, 0, 0) scale(0.98);
+}
+
+@media (min-width: 768px) {
+  html.js-ready .sz-reveal {
+    --sz-reveal-dur: 900ms;
+  }
+  html.js-ready .sz-reveal.is-pending {
+    --sz-reveal-y: 1.5rem; /* ~translate-y-6 */
+    --sz-reveal-blur: 12px;
+  }
+}
+
+/* Visible: clear blur/fade. Leave transform unset so card hover lifts still work. */
+html.js-ready .sz-reveal.is-in,
+html.js-ready .sz-reveal.in,
+html.js-ready .sz-reveal.is-visible {
+  opacity: 1;
+  filter: none;
+  will-change: auto;
+}
+
+html.js-ready .sz-reveal.is-in:not(:hover),
+html.js-ready .sz-reveal.in:not(:hover),
+html.js-ready .sz-reveal.is-visible:not(:hover) {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Do not blur the fixed header or hero (above-the-fold) */
+.nav.sz-reveal,
+.hero.sz-reveal,
+.hero .sz-reveal {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  will-change: auto !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-ready .sz-reveal,
+  html.js-ready .sz-reveal.is-pending,
+  html.js-ready .sz-reveal.is-in,
+  html.js-ready .sz-reveal.in,
+  html.js-ready .sz-reveal.is-visible {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
